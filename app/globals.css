@@ -2609,3 +2609,22 @@ details.tech[open] > summary::before {
 .continue-card.is-jahin .cc-bar > span {
   background: #b0442e;
 }
+
+/* ===================== تسجيلات من زمن فات ===================== */
+.dash-btn.is-tasgeelat {
+  border-color: color-mix(in srgb, #8a6a2f 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #8a6a2f 13%, transparent));
+}
+.tasgeelat-mark {
+  background: color-mix(in srgb, #8a6a2f 16%, transparent);
+}
+.tasgeelat .tafsir-sub,
+.continue-card.is-tasgeelat .cc-kicker {
+  color: #8a6a2f;
+}
+.continue-card.is-tasgeelat {
+  border-color: color-mix(in srgb, #8a6a2f 45%, var(--line));
+}
+.continue-card.is-tasgeelat .cc-bar > span {
+  background: #8a6a2f;
+}

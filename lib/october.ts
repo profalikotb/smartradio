@@ -349,7 +349,97 @@ export const JAHIN = createCollection({
   unit: "episode",
 });
 
-export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN } as const;
+/**
+ * «تسجيلات من زمن فات» — إعداد وتقديم مشيرة كامل، البرنامج العام. 97 archive items (many re-uploads and
+ * batches) reduced to 63 unique episodes by duration; each titled from its item description (the programs
+ * and guests it contains), dated from the upload identifier when it carries one, oldest first.
+ */
+export const TASGEELAT_SONGS: ColSong[] = [
+  { n: 1, title: "حديث الذكريات: د. مصطفى محمود (وجدي الحكيم)", singer: "", note: "حلقة 04/01/2008", parts: [{ item: "Tasgeelat_01_04_2008", file: "Tasgeelat_01_04_2009_vbr.mp3", dur: 3610 }] },
+  { n: 2, title: "الظاهر بيبرس – الجزء الأول (بيرم التونسي)", singer: "", note: "حلقة 26/08/2008", parts: [{ item: "TasgeelatMenZamanFat08262008", file: "TasgeelatMenZamanFat_08_26_2008.mp3", dur: 4291 }] },
+  { n: 3, title: "الظاهر بيبرس – الجزء الثاني (بيرم التونسي)", singer: "", note: "حلقة 02/11/2008", parts: [{ item: "Tasgeelat11022008", file: "Tasgeelat_11_02_2008.mp3", dur: 4890 }] },
+  { n: 4, title: "سيرة بني هلال (الأبنودي وسيد الضوي) · منتهى الصراحة", singer: "", note: "حلقة 16/11/2008", parts: [{ item: "TasgeelatMenZamanFaat_11_16_2008", file: "Tasgeelat_11_16_2008_vbr.mp3", dur: 4623 }] },
+  { n: 5, title: "سهرة مع فيروز والرحبانية (1957) · أول مرة: عمر خورشيد", singer: "", note: "حلقة 14/12/2008", parts: [{ item: "TasgeelatMenZamanFaat_12_14_2008", file: "Tasgeelat_12_14_2008_vbr.mp3", dur: 4737 }] },
+  { n: 6, title: "المؤرخ الموسيقي محمود كامل", singer: "", note: "حلقة 21/12/2008", parts: [{ item: "TasgeelatMenZamanFat_12_21_2008", file: "Tasgeelat_12_21_2008.mp3", dur: 4547 }] },
+  { n: 7, title: "مهرجان النجوم: شادية", singer: "", note: "حلقة 08/02/2009", parts: [{ item: "TasgeelatMenZamanFat_Feb_08_2009", file: "TasgeelatMenZamanFat_Feb_08_2009_vbr.mp3", dur: 3736 }] },
+  { n: 8, title: "إني أعترف: قصة حياة علوية جميل", singer: "", note: "حلقة 22/02/2009", parts: [{ item: "TasgeelatMenZamanFat_Feb_22_2009", file: "TasgeelatMenZamanFat_Feb_22_2009_vbr.mp3", dur: 3660 }] },
+  { n: 9, title: "إني أعترف: قصة حياة ماري منيب", singer: "", note: "حلقة 01/03/2009", parts: [{ item: "Tasgeelat_Mar_01_2009", file: "Tasgeelat_Mar_01_2009_vbr.mp3", dur: 3538 }] },
+  { n: 10, title: "هؤلاء والقمر: محمود حسن إسماعيل وفؤاد المهندس", singer: "", note: "حلقة 08/03/2009", parts: [{ item: "TasgeelatMar082009", file: "Tasgeelat_Mar_08_2009.mp3", dur: 3603 }] },
+  { n: 11, title: "حياتي: قصة حياة محمد عبد الوهاب (الحلقات الأخيرة)", singer: "", note: "حلقة 15/03/2009", parts: [{ item: "Tasgeelat_Mar_15_2009", file: "Tasgeelat_Mar_15_2009_vbr.mp3", dur: 3640 }] },
+  { n: 12, title: "عبد الحليم حافظ: آخر لقاء مع آيات الحمصاني", singer: "", note: "حلقة 29/03/2009", parts: [{ item: "TasgeelatMar292009", file: "Tasgeelat_Mar_29_2009.mp3", dur: 3583 }] },
+  { n: 13, title: "فنجان شاي: رمزي يسى · ظرفاء من مصر", singer: "", note: "حلقة 19/04/2009", parts: [{ item: "Tasgeelat_Apr_19_2009", file: "Tasgeelat_Apr_19_2009_vbr.mp3", dur: 4172 }] },
+  { n: 14, title: "كاريكاتور: صلاح جاهين وكمال الطويل وسعاد حسني", singer: "", note: "حلقة 26/04/2009", parts: [{ item: "Tasgeelat_Apr_26_2009", file: "Tasgeelat_Apr_26_2009_vbr.mp3", dur: 5197 }] },
+  { n: 15, title: "صباح الخير · حديث الذكريات: شكري سرحان · افتح يا سمسم", singer: "", note: "حلقة 07/06/2009", parts: [{ item: "Tasgeelat_Jun_07_2009", file: "Tasgeelat_Jun_07_2009.mp3", dur: 4948 }] },
+  { n: 16, title: "فنجان شاي: أكمل الدين إحسان أوغلو · كان زمان", singer: "", note: "حلقة 14/06/2009", parts: [{ item: "Tasgeelat_Jun_14_2009", file: "Tasgeelat_Jun_14_2009.mp3", dur: 5042 }] },
+  { n: 17, title: "المطربة رجاء عبده: لقاء الأجيال وساعة زمان", singer: "", note: "حلقة 05/07/2009", parts: [{ item: "Tasgeelat_Jul_05_2009", file: "Tasgeelat_Jul_05_2009.mp3", dur: 5023 }] },
+  { n: 18, title: "مطبات في الهوا: المليجي وعباس فارس وكاريمان", singer: "", note: "حلقة 12/07/2009", parts: [{ item: "Tasgeelat_Jul_12_2009", file: "Tasgeelat_Jul_12_2009.mp3", dur: 5036 }] },
+  { n: 19, title: "مسرح الفكاهة · أيام زمان: عباس فارس والمولد", singer: "", note: "حلقة 20/09/2009", parts: [{ item: "Tasgeelat_Sep_20_2009", file: "Tasgeelat_Sep_20_2009_vbr.mp3", dur: 5172 }] },
+  { n: 20, title: "وجدي الحكيم مع بليغ حمدي · ساعة زمان: هدى سلطان", singer: "", note: "حلقة 27/09/2009", parts: [{ item: "Tasgeelat_Sep_27_2009", file: "Tasgeelat_Sep_27_2009.mp3", dur: 5488 }] },
+  { n: 21, title: "رياض السنباطي: من بين السطور ولقاء الأجيال", singer: "", note: "حلقة 11/10/2009", parts: [{ item: "tasgeelat_Oct_11_2009_201709", file: "tasgeelat_Oct_11_2009.mp3", dur: 5284 }] },
+  { n: 22, title: "ساعة زمان: الصحفي موسى صبري", singer: "", note: "حلقة 22/11/2009", parts: [{ item: "Tasgeelat_Nov_22_2009", file: "Tasgeelat_Nov_22_2009_vbr.mp3", dur: 5452 }] },
+  { n: 23, title: "هؤلاء والقمر: أحمد رجب · مهرجان النجوم: صباح · ماري منيب", singer: "", note: "حلقة 06/12/2009", parts: [{ item: "TasgeelatDec062009", file: "Tasgeelat_Dec_06_2009.mp3", dur: 5351 }] },
+  { n: 24, title: "العالم بين يديك: صلاح السقا · مطبات في الهوا", singer: "", note: "حلقة 03/10/2010", parts: [{ item: "Tasgeelat_Oct_03_2010", file: "Tasgeelat_Oct_03_2010.mp3", dur: 5387 }] },
+  { n: 25, title: "هكذا نحيا: يوميات أمشير (أحمد شكري ومدبولي)", singer: "", note: "حلقة 17/10/2010", parts: [{ item: "Tasgeelat_Oct_17_2010", file: "Tasgeelat_Oct_17_2010.mp3", dur: 5418 }] },
+  { n: 26, title: "أيام مع الميكروفون: طاهر أبو فاشا · منتهى الصراحة: فايزة أحمد", singer: "", note: "حلقة 24/10/2010", parts: [{ item: "TasgeelatOct242010", file: "Tasgeelat_Oct_24_2010.mp3", dur: 5421 }] },
+  { n: 27, title: "إلى بيت الله: الشيخ عطية صقر · د. مصطفى محمود", singer: "", note: "حلقة 31/10/2010", parts: [{ item: "TasgeelatOct312010", file: "Tasgeelat_Oct_31_2010.mp3", dur: 5378 }] },
+  { n: 28, title: "شاهد على العصر: عبد الرحمن الشرقاوي · 4 شارع الشريفين", singer: "", note: "حلقة 07/11/2010", parts: [{ item: "Tasgeelat_Nov_07_2010", file: "Tasgeelat_Nov_07_2010.mp3", dur: 5297 }] },
+  { n: 29, title: "ساعة زمان: سعد الدين وهبة", singer: "", note: "حلقة 21/11/2010", parts: [{ item: "Tasgeelat_Nov_21_2010", file: "Tasgeelat_Nov_21_2010.mp3", dur: 4184 }] },
+  { n: 30, title: "ساعة زمان: ليلى مراد", singer: "", note: "حلقة 28/11/2010", parts: [{ item: "Tasgeelat_Nov_28_2010", file: "Tasgeelat_Nov_28_2010.mp3", dur: 5433 }] },
+  { n: 31, title: "فنجان شاي: زكي طليمات · جرب حظك: بديع خيري ولبنى عبد العزيز", singer: "", note: "حلقة 23/01/2011", parts: [{ item: "TasgeelatJan232011", file: "Tasgeelat_Jan_23_2011.mp3", dur: 4914 }] },
+  { n: 32, title: "أدعية بأصوات عبد الحليم محمود ومصطفى محمود ويوسف السباعي", singer: "", note: "حلقة 13/02/2011", parts: [{ item: "Tasgeelat_Feb_13_2011", file: "Tasgeelat_Feb_13_2011.mp3", dur: 5343 }] },
+  { n: 33, title: "مصر كل شيء (الحلقة السادسة)", singer: "", note: "حلقة 03/04/2011", parts: [{ item: "Tasgeelat_Apr_03_2011", file: "Tasgeelat_Apr_03_2011.mp3", dur: 5410 }] },
+  { n: 34, title: "مصر كل شيء · حلقات أخرى", singer: "", note: "حلقة 10/04/2011", parts: [{ item: "Tasgeelat_Apr_10_2011", file: "Tasgeelat_Apr_10_2011.mp3", dur: 4588 }] },
+  { n: 35, title: "مصر كل شيء (الحلقة الثامنة)", singer: "", note: "حلقة 17/04/2011", parts: [{ item: "Tasgeelat_Apr_17_2011", file: "Tasgeelat_Apr_17_2011.mp3", dur: 4251 }] },
+  { n: 36, title: "مصر كل شيء (الحلقة التاسعة)", singer: "", note: "حلقة 24/04/2011", parts: [{ item: "Tasgeelat_Apr_24_2011", file: "Tasgeelat_Apr_24_2011.mp3", dur: 4013 }] },
+  { n: 37, title: "مصر كل شيء (بخيت بيومي وبليغ حمدي ومحمد رشدي)", singer: "", note: "حلقة 01/05/2011", parts: [{ item: "Tasgeelat_May_01_2011", file: "Tasgeelat_May_01_2011.mp3", dur: 3285 }] },
+  { n: 38, title: "حديث الذكريات: أحمد مظهر", singer: "", note: "حلقة 08/05/2011", parts: [{ item: "Tasgeelat_May_08_2011", file: "Tasgeelat_May_08_2011.mp3", dur: 3050 }] },
+  { n: 39, title: "ساعة زمان: نزار قباني", singer: "", note: "حلقة 15/05/2011", parts: [{ item: "Tasgeelat_May_15_2011", file: "Tasgeelat_May_15_2011.mp3", dur: 2352 }] },
+  { n: 40, title: "البدوي غالية (محمد الموجي)", singer: "", note: "حلقة 22/05/2011", parts: [{ item: "Tasgeelat_May_22_2011", file: "Tasgeelat_May_22_2011.mp3", dur: 1975 }] },
+  { n: 41, title: "منتهى الصراحة: خيري شلبي (وجدي الحكيم)", singer: "", note: "حلقة 25/09/2011", parts: [{ item: "TasgeelatSep252011", file: "Tasgeelat_Sep_25_2011.mp3", dur: 4552 }] },
+  { n: 42, title: "شاهد على العصر: أحمد بهجت · اضحك مع الناس", singer: "", note: "حلقة 25/12/2011", parts: [{ item: "Tasgeelat_Dec_25_2011", file: "Tasgeelat_Dec_25_2011.mp3", dur: 4138 }] },
+  { n: 43, title: "فريد الأطرش: نجوم الغناء ونصف ساعة مع", singer: "", note: "حلقة 01/01/2012", parts: [{ item: "tasgeelat_Jan_01_2012", file: "tasgeelat_Jan_01_2012.mp3", dur: 4439 }] },
+  { n: 44, title: "جرب حظك: صلاح جاهين", singer: "", note: "حلقة 19/08/2012", parts: [{ item: "Tasgeelat_Aug_19_2012", file: "Tasgeelat_Aug_19_2012.mp3", dur: 3437 }] },
+  { n: 45, title: "النادي الثقافي: عبد الفتاح مصطفى · جرب حظك: أحمد رامي", singer: "", note: "حلقة 02/09/2012", parts: [{ item: "Tasgeelat_Sep_02_2012", file: "Tasgeelat_Sep_02_2012.mp3", dur: 1634 }] },
+  { n: 46, title: "4 شارع الشريفين: مشكلة ميراث", singer: "", note: "حلقة 30/09/2012", parts: [{ item: "Tasgeelat_Sep_30_2012", file: "Tasgeelat_Sep_30_2012.mp3", dur: 3291 }] },
+  { n: 47, title: "أم كلثوم في اليوبيل الفضي للإذاعة · الشجاعي · شهريار", singer: "", note: "حلقة 01/06/2021", parts: [{ item: "1-6-2021_202106", file: "تسجيلات من زمن فات 1-6-2021.mp3", dur: 3347 }] },
+  { n: 48, title: "يوميات أمشير · الميكروفون مع أحمد رامي", singer: "", note: "حلقة 03/06/2021", parts: [{ item: "3-6-2021_20210618", file: "تسجيلات من زمن فات ( يوميات امشير ) 3-6-2021.mp3", dur: 3469 }] },
+  { n: 49, title: "قصة حياة بديع خيري", singer: "", note: "حلقة 05/06/2021", parts: [{ item: "5-6-2021_20210622", file: "تسجيلات من زمن فات ( قصة حياة بديع خيرى ) 5-6-2021.mp3", dur: 3630 }] },
+  { n: 50, title: "ليالي الشرق: أمينة السعيد ومحمود المليجي", singer: "", note: "حلقة 06/06/2021", parts: [{ item: "6-6-2021_20210622_2127", file: "تسجيلات من زمن فات ( الصحفية امينة السعيد & محمود المليجى )  6-6-2021.mp3", dur: 3620 }] },
+  { n: 51, title: "إسماعيل ياسين في إذاعة الشرق الأوسط", singer: "", note: "حلقة 02/07/2021", parts: [{ item: "2-7-2021_20210723", file: "تسجيلات من زمن فات ( اسماعيل ياسين فى اذاعة الشرق الاوسط ) 2-7-2021.mp3", dur: 3406 }] },
+  { n: 52, title: "قصة حياتي: عبد الحليم حافظ · أم كلثوم في ليبيا", singer: "", note: "حلقة 04/07/2021", parts: [{ item: "4-7-2021", file: "تسجيلات من زمن فات ( قصة حياتى عبد الحليم حافظ للمخرج محمد علوان & كوكب الشرق ام كلثوم من باريس ) 4-7-2021.mp3", dur: 3392 }] },
+  { n: 53, title: "أوبريت الشاطر حسن (بديع خيري وداود حسني)", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMenZamanFat_201709", file: "TasgeelatMenZamanFat.mp3", dur: 5593 }] },
+  { n: 54, title: "ساعة زمان مع صلاح جاهين ويحيى حقي ونجيب محفوظ", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "moharram1000_gmail_Live", file: "live.mp3", dur: 5215 }] },
+  { n: 55, title: "جرب حظك: أمينة رزق · حكايات زمان: زاوية الطفيليين", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMenZamanFat_20170912", file: "TasgeelatMinZamanFaat.mp3", dur: 5232 }] },
+  { n: 56, title: "اللؤلؤة المسحورة · تحية كاريوكا مع سامية صادق", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMenZamanFaat0810", file: "TasgeelatMenZamanFaat0810.mp3", dur: 4778 }] },
+  { n: 57, title: "قصة حياة محمود المليجي · محمود السعدني · الطفلة فيروز", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMenZamanFat_20170912_0355", file: "TasgeelatMenZamanFat.mp3", dur: 4972 }] },
+  { n: 58, title: "ذكرى الموسيقار محمد الموجي", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "20210618_20210618_0506", file: "تسجيلات من زمن فات ( ذكرى الموسيقار محمد الموجى ) 2-6-2021.mp3", dur: 3557 }] },
+  { n: 59, title: "منتهى الصراحة: حسن الإمام ومدبولي ومحمد عوض", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "OldRecords_Radio_Cairo", file: "TasgeelatMenZamanFat_vbr.mp3", dur: 5050 }] },
+  { n: 60, title: "أم كلثوم كما عرفتها: رامي ومصطفى إسماعيل وفاتن حمامة", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMnZamanFaat1019", file: "Tasgeelat10192008_vbr.mp3", dur: 2319 }] },
+  { n: 61, title: "ليلة سهر: عمار الشريعي وشريهان وحسين كمال", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMnZamanFaat0817", file: "Tasgeelat_08_17_08_vbr.mp3", dur: 4541 }] },
+  { n: 62, title: "مشوار حياتي: يوسف إدريس (الجزء الثاني) · مطبات في الهوا", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMnZamanFaat", file: "TasgeelatMenZamnFat_vbr.mp3", dur: 4962 }] },
+  { n: 63, title: "وجدي الحكيم مع بليغ حمدي · ما يطلبه المستمعون: فيروز", singer: "", note: "تسجيلات من زمن فات", parts: [{ item: "TasgeelatMnZamanFaat0910", file: "Tasgeelat_08_24_2008_vbr.mp3", dur: 4684 }] },
+];
+
+export const TASGEELAT = createCollection({
+  slug: "tasgeelat",
+  route: "/tasgeelat",
+  prefix: "tasgeelat:",
+  item: "OldRecords_Radio_Cairo",
+  file: () => "",
+  titleAr: "تسجيلات من زمن فات – مشيرة كامل",
+  titleEn: "Tasgeelat Men Zaman Fat — Mushira Kamel",
+  subAr: "كنوز مكتبة الإذاعة: لقاءات ومسلسلات وبرامج غنائية نادرة · البرنامج العام",
+  subEn: "Rare treasures from the Radio Cairo library",
+  mark: "📼",
+  sourceNameAr: "تسجيلات من زمن فات (عدة مجموعات)",
+  storeKeys: ["smart-radio:tasgeelat-progress:v1", "tasgeelat-progress"],
+  songs: TASGEELAT_SONGS,
+  category: "culture",
+  unit: "episode",
+  search: true,
+});
+
+export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

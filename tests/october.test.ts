@@ -69,3 +69,14 @@ describe("صلاح جاهين", () => {
     expect(JAHIN.idsOf(JAHIN_SONGS[0]!)).toHaveLength(2);
   });
 });
+
+import { TASGEELAT, TASGEELAT_SONGS } from "@/lib/october";
+describe("تسجيلات من زمن فات", () => {
+  it("unique titled episodes with dd/MM/yyyy dates", () => {
+    expect(TASGEELAT_SONGS.length).toBe(63);
+    expect(new Set(TASGEELAT_SONGS.map((s) => s.title)).size).toBe(63);
+    expect(TASGEELAT_SONGS.every((s) => !/\\d{4}-\\d\\d/.test(s.note ?? ""))).toBe(true);
+    expect(TASGEELAT_SONGS.some((s) => /^حلقة \d\d\/\d\d\/\d{4}$/.test(s.note ?? ""))).toBe(true);
+    expect(TASGEELAT.cfg.search).toBe(true);
+  });
+});

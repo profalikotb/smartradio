@@ -27,7 +27,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
         (s) =>
           (!singer || s.singer.includes(singer)) &&
           (!favOnly || progress.favIds.includes(c.epId(s.n))) &&
-          (!nq || normalize(`${s.title} ${s.parts?.map((p) => p.title ?? "").join(" ") ?? ""}`).includes(nq)),
+          (!nq || normalize(`${s.title} ${s.note ?? ""} ${s.parts?.map((p) => p.title ?? "").join(" ") ?? ""}`).includes(nq)),
       );
     },
     [cfg.songs, singer, favOnly, progress.favIds, c, q],
@@ -58,7 +58,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
       {cfg.search && (
         <label className="search-box">
           <Icon name="search" size={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث باسم الضيف…" : "Search…"} aria-label={ar ? "بحث" : "Search"} inputMode="search" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث باسم الضيف أو البرنامج…" : "Search…"} aria-label={ar ? "بحث" : "Search"} inputMode="search" />
         </label>
       )}
       <div className="chips" role="group" aria-label={ar ? "تصفية" : "Filter"}>
