@@ -6,6 +6,7 @@ import { COLLECTIONS, type CollectionSlug } from "@/lib/october";
 import { player, usePlayer } from "@/lib/player/controller";
 import { toggleFavId } from "@/lib/tafsir/progress";
 import { useLang } from "@/lib/ui";
+import { normalize } from "@/lib/search/normalize";
 
 export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const c = COLLECTIONS[slug];
@@ -15,12 +16,21 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const progress = c.store.use((p) => p);
   const [singer, setSinger] = useState<string>("");
   const [favOnly, setFavOnly] = useState(false);
+  const [q, setQ] = useState("");
   const playingId = snap.station?.id.startsWith(cfg.prefix) ? snap.station.streams[snap.streamIndex]?.id : undefined;
   const active = snap.status === "playing" || snap.status === "buffering";
   const ep1 = cfg.unit === "episode";
   const list = useMemo(
-    () => cfg.songs.filter((s) => (!singer || s.singer.includes(singer)) && (!favOnly || progress.favIds.includes(c.epId(s.n)))),
-    [cfg.songs, singer, favOnly, progress.favIds, c],
+    () => {
+      const nq = normalize(q.trim());
+      return cfg.songs.filter(
+        (s) =>
+          (!singer || s.singer.includes(singer)) &&
+          (!favOnly || progress.favIds.includes(c.epId(s.n))) &&
+          (!nq || normalize(`${s.title} ${s.parts?.map((p) => p.title ?? "").join(" ") ?? ""}`).includes(nq)),
+      );
+    },
+    [cfg.songs, singer, favOnly, progress.favIds, c, q],
   );
   return (
     <div className={`page tafsir collection ${slug}`}>
@@ -45,6 +55,12 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
         </button>
       </div>
 
+      {cfg.search && (
+        <label className="search-box">
+          <Icon name="search" size={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث باسم الضيف…" : "Search…"} aria-label={ar ? "بحث" : "Search"} inputMode="search" />
+        </label>
+      )}
       <div className="chips" role="group" aria-label={ar ? "تصفية" : "Filter"}>
         {cfg.singers && (
           <>

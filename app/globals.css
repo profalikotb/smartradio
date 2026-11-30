@@ -2549,3 +2549,25 @@ details.tech[open] > summary::before {
 .continue-card.is-laugh .cc-bar > span {
   background: #d08a16;
 }
+
+/* ===================== حديث الذكريات ===================== */
+.dash-btn.is-zekrayat {
+  border-color: color-mix(in srgb, #7a4fa3 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #7a4fa3 13%, transparent));
+}
+.zekrayat-mark {
+  background: color-mix(in srgb, #7a4fa3 16%, transparent);
+}
+.zekrayat .tafsir-sub,
+.continue-card.is-zekrayat .cc-kicker {
+  color: #7a4fa3;
+}
+.continue-card.is-zekrayat {
+  border-color: color-mix(in srgb, #7a4fa3 45%, var(--line));
+}
+.continue-card.is-zekrayat .cc-bar > span {
+  background: #7a4fa3;
+}
+.collection .search-box {
+  margin: 8px 0;
+}

@@ -7,7 +7,7 @@ import { TafsirContinue } from "@/components/TafsirContinue";
 import { ArtistContinue } from "@/components/artist/ArtistContinue";
 import { KhilafaContinue } from "@/components/KhilafaContinue";
 import { OctoberContinue } from "@/components/OctoberContinue";
-import { continueOctober, LAUGH, octoberStore, WATANIYAT } from "@/lib/october";
+import { continueOctober, LAUGH, octoberStore, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
 import { useK } from "@/lib/khilafa";
 import { useRouter } from "next/navigation";
@@ -46,6 +46,7 @@ export default function Home() {
   const octoberLast = octoberStore.use((p) => p.last);
   const wataniyatLast = WATANIYAT.store.use((p) => p.last);
   const laughLast = LAUGH.store.use((p) => p.last);
+  const zekrayatLast = ZEKRAYAT.store.use((p) => p.last);
   const router = useRouter();
   CLIENTS.umm.useLibrary(); // warm the singer libraries so "continue" works in one tap
   CLIENTS.halim.useLibrary();
@@ -63,6 +64,7 @@ export default function Home() {
       ["october", octoberLast?.at ?? 0],
       ["wataniyat", wataniyatLast?.at ?? 0],
       ["laugh", laughLast?.at ?? 0],
+      ["zekrayat", zekrayatLast?.at ?? 0],
     ] as const
   )
     .filter(([, at]) => at > 0)
@@ -109,6 +111,10 @@ export default function Home() {
           <span className="dash-ico" aria-hidden>🌙</span>
           <span>{lang === "ar" ? "فيروز" : "Fairuz"}</span>
         </Link>
+        <Link href="/zekrayat" className="dash-btn is-zekrayat">
+          <span className="dash-ico" aria-hidden>🎙️</span>
+          <span>{lang === "ar" ? "حديث الذكريات" : "Memories talk"}</span>
+        </Link>
         <Link href="/laugh" className="dash-btn is-laugh">
           <span className="dash-ico" aria-hidden>😄</span>
           <span>{lang === "ar" ? "ساعة لقلبك" : "Saa Le Albak"}</span>
@@ -135,6 +141,10 @@ export default function Home() {
           onClick={() => {
             // Most recent of Tafsir / Umm Kulthum / Abdel Halim, then the last radio station.
             for (const k of latest) {
+              if (k === "zekrayat") {
+                if (ZEKRAYAT.continueLast()) return;
+                continue;
+              }
               if (k === "laugh") {
                 if (LAUGH.continueLast()) return;
                 continue;
@@ -164,7 +174,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>

@@ -149,7 +149,90 @@ export const LAUGH = createCollection({
   unit: "episode",
 });
 
-export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH } as const;
+/**
+ * «حديث الذكريات» — أمينة صبري، البرنامج العام. Every guest found on the Internet Archive, one episode per
+ * guest (longest copy kept): the 17 full episodes of item "01._20190802_20190802_1725", single episodes
+ * uploaded by راديو زمان, and the remaining guests of "moharram1965_gmail_01". Episodes credited to other
+ * presenters (وجدي الحكيم، كامل البيطار، نادية صالح) are left out.
+ */
+export const ZEKRAYAT_SONGS: ColSong[] = [
+  { n: 1, title: "أحمد حسن الباقوري", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "26 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ أحمد حسن الباقوري.mp3", dur: 706 }] },
+  { n: 2, title: "أحمد رامي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "09 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ أحمد رامي.mp3", dur: 726 }] },
+  { n: 3, title: "أحمد فؤاد حسن", singer: "", parts: [{ item: "1132020._202003", file: "حديث الذكريات_الآربعاء 11-3-2020_مع أ. أمينة صبرى ولقاء مع الفنان أحمد فؤاد حسن.mp3", dur: 3154 }] },
+  { n: 4, title: "أحمد مظهر", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "19 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ أحمد مظهر.mp3", dur: 822 }] },
+  { n: 5, title: "أسامة أنور عكاشة", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "16 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ أسامة أنور عكاشة.mp3", dur: 736 }] },
+  { n: 6, title: "أمين الهنيدي", singer: "", parts: [{ item: "5-12-2020_20201222", file: "حديث الذكريات ( امين الهنيدى ) 5-12-2020.mp3", dur: 3602 }] },
+  { n: 7, title: "أمينة رزق", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "27 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ أمينة رزق.mp3", dur: 766 }] },
+  { n: 8, title: "السيد بدير", singer: "", parts: [{ item: "2112018_201912", file: "حديث الذكريات  مع الفنان السيد بدير    21-1-2018.mp3", dur: 3663 }] },
+  { n: 9, title: "بخيت بيومي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "03 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ بخيت بيومي.mp3", dur: 2130 }] },
+  { n: 10, title: "بطرس غالي", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "02. البرنامج الإذاعي׃ حديث الذكريات ˖˖ بطرس غالي.mp3", dur: 3171 }] },
+  { n: 11, title: "توفيق الدقن", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "15. البرنامج الإذاعي׃ حديث الذكريات ˖˖ توفيق الدقن.mp3", dur: 2445 }] },
+  { n: 12, title: "حسن الإمام", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "25 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ حسن الإمام.mp3", dur: 1338 }] },
+  { n: 13, title: "حسن فايق", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "23 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ حسن فايق.mp3", dur: 934 }] },
+  { n: 14, title: "حسين السيد", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "06 - البرنامج الإاعي׃ حديث الذكريات ˖˖ حسين السيد.mp3", dur: 1035 }] },
+  { n: 15, title: "د. محمد محمود الصياد", singer: "", parts: [{ item: "132020_20200310", file: "حديث الذكريات ( د . محمد محمود الصياد ) 1-3-2020.mp3", dur: 3227 }] },
+  { n: 16, title: "د. مصطفى محمود", singer: "", parts: [{ item: "2-11-2020_202011", file: "حديث الذكريات ( د . مصطفى محمود) 2-11-2020.mp3", dur: 3524 }] },
+  { n: 17, title: "دولت أبيض", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "05. البرنامج الإذاعي׃ حديث الذكريات ˖˖ دولت أبيض.mp3", dur: 2561 }] },
+  { n: 18, title: "رتيبة الحفني", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "24 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ رتيبة الحفني.mp3", dur: 1104 }] },
+  { n: 19, title: "زكي نجيب محمود", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "04 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ زكي نجيب محمود.mp3", dur: 844 }] },
+  { n: 20, title: "سعد الدين وهبة", singer: "", parts: [{ item: "9-12-2020", file: "حديث الذكريات ( سعد الدين وهبة ) 9-12-2020.mp3", dur: 3780 }] },
+  { n: 21, title: "سهير القلماوي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "15 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ سهير القلماوي.mp3", dur: 728 }] },
+  { n: 22, title: "شادية", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "14. البرنامج الإذاعي׃ حديث الذكريات ˖˖ شادية.mp3", dur: 3333 }] },
+  { n: 23, title: "شفيق جلال", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "06. البرنامج الإذاعي׃ حديث الذكريات ˖˖ شفيق جلال.mp3", dur: 3425 }] },
+  { n: 24, title: "شفيق نور الدين", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "17 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ شفيق نور الدين.mp3", dur: 712 }] },
+  { n: 25, title: "شكري سرحان", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "10. البرنامج الإذاعي׃ حديث الذكريات ˖˖ شكري سرحان.mp3", dur: 3005 }] },
+  { n: 26, title: "صالح سليم", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "01 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ صالح سليم.mp3", dur: 2688 }] },
+  { n: 27, title: "صلاح أبو سيف", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "14 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ صلاح أبو سيف.mp3", dur: 1220 }] },
+  { n: 28, title: "صلاح ذو الفقار", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "09. البرنامج الإذاعي׃ حديث الذكريات ˖˖ صلاح ذو الفقار.mp3", dur: 3221 }] },
+  { n: 29, title: "صلاح قابيل", singer: "", parts: [{ item: "2-2020_20201218", file: "حديث الذكريات ( صلاح قابيل ) 2 ديسمبر 2020.mp3", dur: 3575 }] },
+  { n: 30, title: "صلاح منصور", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "13 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ صلاح منصور.mp3", dur: 1092 }] },
+  { n: 31, title: "طاهر أبو فاشا", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "01. البرنامج الإذاعي׃ حديث الذكريات ˖˖ طاهر أبو فاشا.mp3", dur: 2905 }] },
+  { n: 32, title: "عبد الرحمن الأبنودي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "20 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ عبد الرحمن الأبنودي.mp3", dur: 998 }] },
+  { n: 33, title: "عبد الرحيم الزرقاني", singer: "", parts: [{ item: "27-8-2019_202009", file: "حديث الذكريات ( الفنان عبد الرحيم الزرقانى ) 27-8-2019.mp3", dur: 3683 }] },
+  { n: 34, title: "عبد الله أحمد عبد الله", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "13. البرنامج الإذاعي׃ حديث الذكريات ˖˖ عبد الله أحمد عبد الله.mp3", dur: 3001 }] },
+  { n: 35, title: "عبد المنعم مدبولي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "21 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ عبد المنعم مدبولي.mp3", dur: 652 }] },
+  { n: 36, title: "عبد الوارث عسر", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "03. البرنامج الإذاعي׃ حديث الذكريات ˖˖ عبد الوارث عسر.mp3", dur: 3251 }] },
+  { n: 37, title: "عزيز الشوان", singer: "", parts: [{ item: "20201218_20201218_0644", file: "حديث الذكريات ( عزيز الشوان ) 3-12-2020.mp3", dur: 3573 }] },
+  { n: 38, title: "عماد حمدي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "02 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ عماد حمدي.mp3", dur: 2570 }] },
+  { n: 39, title: "فريد الأطرش", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "07 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ فريد الأطرش.mp3", dur: 722 }] },
+  { n: 40, title: "فهمي عمر", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "12. البرنامج الإذاعي׃ حديث الذكريات ˖˖ فهمي عمر.mp3", dur: 3157 }] },
+  { n: 41, title: "كمال الشناوي", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "08. البرنامج الإذاعي׃ حديث الذكريات ˖˖ كمال الشناوي.mp3", dur: 2983 }] },
+  { n: 42, title: "ماجدة", singer: "", parts: [{ item: "3-12-2020_202012", file: "حديث الذكريات ( ماجدة ) 3-12-2020.mp3", dur: 3702 }] },
+  { n: 43, title: "محسن سرحان", singer: "", parts: [{ item: "10-11-2020_20201111", file: "حديث الذكريات (  محسن سرحان ) 10-11-2020.mp3", dur: 3585 }] },
+  { n: 44, title: "محمد السبع", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "07. البرنامج الإذاعي׃ حديث الذكريات ˖˖ محمد السبع.mp3", dur: 3141 }] },
+  { n: 45, title: "محمد الموجي", singer: "", parts: [{ item: "2332017_201705", file: "حديث الذكريات( محمد الموجى ) 23-3-2017.mp3", dur: 2675 }] },
+  { n: 46, title: "محمد توفيق", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "04. البرنامج الإذاعي׃ حديث الذكريات ˖˖ محمد توفيق.mp3", dur: 3483 }] },
+  { n: 47, title: "محمد رضا", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "16. البرنامج الإذاعي׃ حديث الذكريات ˖˖ محمد رضا.mp3", dur: 3489 }] },
+  { n: 48, title: "محمد لطيف", singer: "", parts: [{ item: "9-12-2019", file: "حديث الذكريات ( كابتن محمد لطيف )9-12-2019.mp3", dur: 3595 }] },
+  { n: 49, title: "محمود ياسين", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "11. البرنامج الإذاعي׃ حديث الذكريات ˖˖ محمود ياسين.mp3", dur: 3323 }] },
+  { n: 50, title: "مريم فخر الدين", singer: "", parts: [{ item: "19-11-2018", file: "حديث الذكريات ( مريم فخر الدين  ) 19-11-2018.mp3", dur: 3507 }] },
+  { n: 51, title: "نزار قباني", singer: "", parts: [{ item: "19-1-2019", file: "حديث الذكريات (نزار قبانى ) 19-1-2019.mp3", dur: 3402 }] },
+  { n: 52, title: "هنري بركات", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "29 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ هنري بركات.mp3", dur: 1780 }] },
+  { n: 53, title: "وردة الجزائرية", singer: "", parts: [{ item: "7-3-2017", file: "حديث الذكريات ( وردة الجزائرية )   7-3-2017.mp3", dur: 3401 }] },
+  { n: 54, title: "وسيم السيسي", singer: "", parts: [{ item: "moharram1965_gmail_01", file: "28 - البرنامج الإذاعي׃ حديث الذكريات ˖˖ وسيم السيسي.mp3", dur: 2544 }] },
+  { n: 55, title: "يوسف إدريس", singer: "", parts: [{ item: "01._20190802_20190802_1725", file: "17. البرنامج الإذاعي׃ حديث الذكريات ˖˖ يوسف إدريس.mp3", dur: 3339 }] },
+];
+
+export const ZEKRAYAT = createCollection({
+  slug: "zekrayat",
+  route: "/zekrayat",
+  prefix: "zekrayat:",
+  item: "moharram1965_gmail_01",
+  file: () => "",
+  titleAr: "حديث الذكريات – أمينة صبري",
+  titleEn: "Hadith El-Zekrayat — Amina Sabry",
+  subAr: "لقاءات إذاعية مع نجوم الفن والأدب والرياضة · البرنامج العام",
+  subEn: "Radio memoirs with stars of art, letters and sport",
+  mark: "🎙️",
+  sourceNameAr: "حديث الذكريات (عدة مجموعات)",
+  storeKeys: ["smart-radio:zekrayat-progress:v1", "zekrayat-progress"],
+  songs: ZEKRAYAT_SONGS,
+  category: "culture",
+  unit: "episode",
+  search: true,
+});
+
+export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

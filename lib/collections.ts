@@ -15,7 +15,7 @@ export interface ColSong {
   /** Exact file name in the item when it isn't cfg.file(n). */
   file?: string;
   /** An episode made of several consecutive files, played back to back (seconds per part). */
-  parts?: { file: string; dur: number; title?: string }[];
+  parts?: { file: string; dur: number; title?: string; /** Another archive item than cfg.item. */ item?: string }[];
   /** Short description shown under the title. */
   note?: string;
 }
@@ -41,6 +41,8 @@ export interface CollectionConfig {
   category?: "music" | "culture";
   /** Wording: «أغنية» (default) or «حلقة». */
   unit?: "song" | "episode";
+  /** Show a search box over the list. */
+  search?: boolean;
 }
 
 export interface Collection {
@@ -73,7 +75,7 @@ export function createCollection(cfg: CollectionConfig): Collection {
 
   const partsOf = (s: ColSong) =>
     s.parts?.length
-      ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${cfg.item}/${p.file}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
+      ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${p.item ?? cfg.item}/${encodeURIComponent(p.file)}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
       : [{ url: urlOf(s), id: epId(s.n), seconds: undefined as number | undefined, label: label(s) }];
   const idsOf = (s: ColSong) => partsOf(s).map((p) => p.id);
   const songOf = (id: string) => {

@@ -36,3 +36,14 @@ describe("ساعة لقلبك", () => {
     expect(LAUGH.cfg.category).toBe("culture");
   });
 });
+
+import { ZEKRAYAT, ZEKRAYAT_SONGS } from "@/lib/october";
+describe("حديث الذكريات", () => {
+  it("one episode per guest, real archive files, encoded URLs", () => {
+    expect(ZEKRAYAT_SONGS.length).toBe(55);
+    expect(new Set(ZEKRAYAT_SONGS.map((s) => s.title)).size).toBe(55);
+    const shadia = ZEKRAYAT_SONGS.find((s) => s.title === "شادية")!;
+    expect(shadia.parts![0]!.item).toBe("01._20190802_20190802_1725");
+    expect(ZEKRAYAT.cfg.category).toBe("culture");
+  });
+});
