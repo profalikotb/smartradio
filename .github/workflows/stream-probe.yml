@@ -18,6 +18,7 @@ jobs:
           ls a | wc -l
           cat > t.py <<'PY'
           import json, os, subprocess, sys
+          import numpy as np
           from faster_whisper import WhisperModel
           m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4)
           out = {}
@@ -26,8 +27,10 @@ jobs:
               p = f"a/{n}"
               dur = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip() or 0)
               def seg(ss, t):
-                  subprocess.run(["ffmpeg","-v","error","-y","-ss",str(ss),"-t",str(t),"-i",p,"-ac","1","-ar","16000","/tmp/s.wav"])
-                  segs, _ = m.transcribe("/tmp/s.wav", language="ar", beam_size=1, vad_filter=True)
+                  raw = subprocess.run(["ffmpeg","-v","error","-ss",str(ss),"-t",str(t),"-i",p,"-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout
+                  audio = np.frombuffer(raw, dtype=np.float32)
+                  if audio.size < 16000: return ""
+                  segs, _ = m.transcribe(audio, language="ar", beam_size=1, vad_filter=True)
                   return " ".join(s.text.strip() for s in segs)
               head = seg(0, 75)
               tail = seg(max(0, dur-35), 35) if dur > 110 else ""
