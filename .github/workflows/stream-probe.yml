@@ -5,13 +5,21 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - shell: bash {0}
         run: |
-          for term in "سيد الجندي" "سيد الجندى" "السيد الجندي" "السيد الجندى" "الجندى" "الجندي"; do
-            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"title:(\"{t}\") OR description:(\"{t}\")"))' "$term")
-            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&fl[]=mediatype&rows=300&output=json" -o s.json
+          for term in "تسجيلات من زمن فات" "مشيرة كامل" "Tasgeelat"; do
+            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:(\"{t}\") OR description:(\"{t}\") OR subject:(\"{t}\") OR identifier:({t}*)) AND mediatype:audio"))' "$term")
+            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&fl[]=date&rows=500&output=json" -o s.json
             echo "### TERM $term $(jq -r '.response.numFound' s.json)"
-            jq -r '.response.docs[] | [.identifier, .mediatype, (.title|tostring)] | @tsv' s.json | grep -E "شاهد|بطيشة|العصر|الجند" | head -40
+            jq -r '.response.docs[] | [.identifier, (.title|tostring)] | @tsv' s.json >> all.tsv
+          done
+          sort -u all.tsv > u.tsv; wc -l u.tsv
+          for id in $(cut -f1 u.tsv); do
+            echo "=== ITEM $id"
+            curl -sS -m 60 "https://archive.org/metadata/$id" -o m.json
+            jq -r '[.metadata.title, (.metadata.description//"" | tostring | gsub("[\n\r]";" ") | .[0:400])] | @tsv' m.json
+            jq -r '.files[] | select(.source=="original") | select(.format|test("MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A";"i")) | [.name, .format, (.title//""), (.length//"")] | @tsv' m.json | head -200
+            jq -r '.files[] | select(.source=="derivative" and .format=="VBR MP3") | "DERIV\t"+.name+"\t"+(.original//"")' m.json | head -200
           done
