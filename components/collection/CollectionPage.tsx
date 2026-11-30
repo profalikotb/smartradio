@@ -1,0 +1,108 @@
+"use client";
+import { useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { CollectionContinue } from "./CollectionContinue";
+import { COLLECTIONS, type CollectionSlug } from "@/lib/october";
+import { player, usePlayer } from "@/lib/player/controller";
+import { toggleFavId } from "@/lib/tafsir/progress";
+import { useLang } from "@/lib/ui";
+
+export function CollectionPage({ slug }: { slug: CollectionSlug }) {
+  const c = COLLECTIONS[slug];
+  const cfg = c.cfg;
+  const ar = useLang() === "ar";
+  const snap = usePlayer();
+  const progress = c.store.use((p) => p);
+  const [singer, setSinger] = useState<string>("");
+  const [favOnly, setFavOnly] = useState(false);
+  const playingId = snap.station?.id.startsWith(cfg.prefix) ? snap.station.streams[snap.streamIndex]?.id : undefined;
+  const active = snap.status === "playing" || snap.status === "buffering";
+  const list = useMemo(
+    () => cfg.songs.filter((s) => (!singer || s.singer.includes(singer)) && (!favOnly || progress.favIds.includes(c.epId(s.n)))),
+    [cfg.songs, singer, favOnly, progress.favIds, c],
+  );
+  return (
+    <div className={`page tafsir collection ${slug}`}>
+      <header className="tafsir-hero">
+        <span className={`tafsir-mark ${slug}-mark`} aria-hidden>
+          {cfg.mark}
+        </span>
+        <div>
+          <h1 className="page-title">{ar ? cfg.titleAr : cfg.titleEn}</h1>
+          <p className="tafsir-sub">{ar ? cfg.subAr : cfg.subEn}</p>
+        </div>
+      </header>
+
+      <CollectionContinue slug={slug} />
+
+      <div className="chips" role="group" style={{ margin: "8px 0" }}>
+        <button className="btn btn-gold" disabled={!list.length} onClick={() => c.play(0, { fromStart: true, songs: list })}>
+          <Icon name="play" size={18} /> {ar ? "تشغيل الكل بالترتيب" : "Play all"}
+        </button>
+        <button className="btn" disabled={!list.length} onClick={() => c.play(0, { shuffle: true, fromStart: true, songs: list })}>
+          🔀 {ar ? "عشوائي" : "Shuffle"}
+        </button>
+      </div>
+
+      <div className="chips" role="group" aria-label={ar ? "تصفية" : "Filter"}>
+        {cfg.singers && (
+          <>
+            <button className={`chip-btn ${!singer ? "is-on" : ""}`} aria-pressed={!singer} onClick={() => setSinger("")}>
+              {ar ? "الكل" : "All"} <span className="muted">({cfg.songs.length})</span>
+            </button>
+            {cfg.singers.map((sg) => (
+              <button key={sg} className={`chip-btn ${singer === sg ? "is-on" : ""}`} aria-pressed={singer === sg} onClick={() => setSinger(sg)}>
+                {sg} <span className="muted">({cfg.songs.filter((s) => s.singer.includes(sg)).length})</span>
+              </button>
+            ))}
+          </>
+        )}
+        <button className={`chip-btn ${favOnly ? "is-on" : ""}`} aria-pressed={favOnly} onClick={() => setFavOnly((v) => !v)}>
+          ★ {ar ? "المفضلة" : "Favorites"}
+        </button>
+      </div>
+
+      <ul className="surah-list">
+        {list.map((s, i) => {
+          const id = c.epId(s.n);
+          const ep = progress.episodes[id];
+          const fav = progress.favIds.includes(id);
+          const now = playingId === id;
+          const pct = ep?.done ? 100 : ep?.dur ? Math.min(100, (ep.pos / ep.dur) * 100) : 0;
+          return (
+            <li key={id} className={`surah-row ${now || (!playingId && progress.last?.episodeId === id) ? "is-last" : ""}`}>
+              <button className="surah-link" onClick={() => (now && active ? player().stop() : c.play(i, { songs: list }))}>
+                <span className="surah-num" aria-hidden>
+                  {now && active ? "■" : i + 1}
+                </span>
+                <span className="surah-main">
+                  <strong>{s.title}</strong>
+                  <span className="muted small">
+                    {s.singer}
+                    {ep?.done ? (ar ? " · ✓ استمعت" : " · ✓ heard") : ""}
+                  </span>
+                  {pct > 0 && (
+                    <span className="surah-bar" aria-hidden>
+                      <span style={{ width: `${pct}%` }} />
+                    </span>
+                  )}
+                </span>
+              </button>
+              <button className={`icon-btn ${fav ? "is-on" : ""}`} aria-pressed={fav} aria-label={ar ? "المفضلة" : "Favorite"} onClick={() => c.store.update((p) => toggleFavId(p, id))}>
+                <Icon name="star" size={20} />
+              </button>
+            </li>
+          );
+        })}
+        {!list.length && <li className="muted">{ar ? "لا توجد أغانٍ في هذا الاختيار." : "Nothing here."}</li>}
+      </ul>
+      <p className="hint">
+        {ar ? "المصدر: " : "Source: "}
+        <a href={c.source} target="_blank" rel="noreferrer">
+          Internet Archive — {ar ? cfg.sourceNameAr : cfg.item}
+        </a>
+        {ar ? ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات." : ". Position saved per song; plays continuously, no ads."}
+      </p>
+    </div>
+  );
+}

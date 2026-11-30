@@ -1,26 +1,16 @@
 "use client";
-import type { PlayableStation } from "./types";
-import { createProgressStore } from "./tafsir/progress";
-import { playTrack, registerSection } from "./ondemand";
+import { createCollection, type ColSong } from "./collections";
 
 /**
- * «أغاني نصر أكتوبر 1973» — a fixed, hand-picked list from the Internet Archive item
- * "Album_Wataniyat_Songs" (299 patriotic songs, files Mazagna_com_N.mp3). Only songs named as October-war
- * songs by press lists, plus songs whose subject is the crossing / Sinai / the canal reopening.
+ * «أغاني نصر أكتوبر 1973» — hand-picked from the Internet Archive item "Album_Wataniyat_Songs"
+ * (299 patriotic songs, files Mazagna_com_N.mp3): songs named as October-war songs by press lists,
+ * plus songs whose subject is the crossing / Sinai / the canal reopening.
  */
-export const OCTOBER_ITEM = "Album_Wataniyat_Songs";
-export const OCTOBER_SOURCE = `https://archive.org/details/${OCTOBER_ITEM}`;
-export const OCTOBER_PREFIX = "october:";
-export const OCTOBER_ID = "october:all";
-export const OCTOBER_MIX_ID = "october:mix";
+export type OctSong = ColSong;
+export const WATANIYAT_ITEM = "Album_Wataniyat_Songs";
+const file = (n: number) => `Mazagna_com_${n}.mp3`;
 
-export interface OctSong {
-  n: number;
-  title: string;
-  singer: string;
-}
-
-export const OCTOBER_SONGS: OctSong[] = [
+export const OCTOBER_SONGS: ColSong[] = [
   { n: 26, title: "بسم الله.. الله أكبر", singer: "المجموعة" },
   { n: 9, title: "عاش اللي قال", singer: "عبد الحليم حافظ" },
   { n: 40, title: "دولا مين", singer: "سعاد حسني" },
@@ -35,65 +25,100 @@ export const OCTOBER_SONGS: OctSong[] = [
   { n: 247, title: "وفتحنا القناة", singer: "شفيق جلال" },
 ];
 
-export const octUrl = (n: number) => `https://archive.org/download/${OCTOBER_ITEM}/Mazagna_com_${n}.mp3`;
-export const octEpId = (n: number) => `oct-${n}`;
-export const songLabel = (s: OctSong) => (s.singer ? `${s.title} – ${s.singer}` : s.title);
+export const OCTOBER = createCollection({
+  slug: "october",
+  route: "/october",
+  prefix: "october:",
+  item: WATANIYAT_ITEM,
+  file,
+  titleAr: "أغاني نصر أكتوبر",
+  titleEn: "October 1973 songs",
+  subAr: "بسم الله · عاش اللي قال · دولا مين · أم البطل…",
+  subEn: "Bismillah · Aash Elli Qal · Dola Meen…",
+  mark: "🇪🇬",
+  sourceNameAr: "ألبوم أغاني وطنيات",
+  storeKeys: ["smart-radio:october-progress:v1", "october-progress"],
+  songs: OCTOBER_SONGS,
+});
 
-export const octoberStore = createProgressStore("smart-radio:october-progress:v1", "october-progress");
+const UMM = "أم كلثوم";
+const HALIM = "عبد الحليم حافظ";
+const SHADIA = "شادية";
 
-function station(id: string, songs: OctSong[], mix: boolean): PlayableStation {
-  return {
-    id,
-    nameAr: mix ? "أغاني نصر أكتوبر – عشوائي" : "أغاني نصر أكتوبر",
-    nameEn: mix ? "October 1973 songs — shuffle" : "October 1973 songs",
-    country: "EG",
-    category: "music",
-    identity: "unverified",
-    playlist: true,
-    onDemand: true,
-    loop: true,
-    streams: songs.map((s) => ({ url: octUrl(s.n), id: octEpId(s.n), label: songLabel(s), source: "playlist" as const, codec: "MP3" })),
-  };
-}
+/** «وطنيات أم كلثوم وعبد الحليم وشادية» — every song of these three in the same archive item. */
+export const WATANIYAT_SONGS: ColSong[] = [
+  { n: 22, title: "مصر التي في خاطري", singer: UMM },
+  { n: 15, title: "مصر تتحدث عن نفسها", singer: UMM },
+  { n: 88, title: "على باب مصر", singer: UMM },
+  { n: 70, title: "أنا الشعب", singer: UMM },
+  { n: 123, title: "ثوار ثوار", singer: UMM },
+  { n: 128, title: "السد العالي", singer: UMM },
+  { n: 100, title: "طوف وشوف", singer: UMM },
+  { n: 133, title: "دوس على كل الصعب", singer: UMM },
+  { n: 161, title: "عندي خطاب عاجل إليك", singer: UMM },
+  { n: 183, title: "بالسلام", singer: UMM },
+  { n: 187, title: "بغداد", singer: UMM },
+  { n: 2, title: "الوطن الأكبر", singer: "عبد الحليم حافظ وشادية ونجوم الغناء" },
+  { n: 9, title: "عاش اللي قال", singer: HALIM },
+  { n: 27, title: "أحلف بسماها", singer: HALIM },
+  { n: 7, title: "صورة", singer: HALIM },
+  { n: 23, title: "حكاية شعب", singer: HALIM },
+  { n: 25, title: "بالأحضان", singer: HALIM },
+  { n: 12, title: "عدى النهار", singer: HALIM },
+  { n: 10, title: "فدائي", singer: HALIM },
+  { n: 46, title: "بلدي", singer: HALIM },
+  { n: 31, title: "يا أهلًا بالمعارك", singer: HALIM },
+  { n: 67, title: "البندقية اتكلمت", singer: HALIM },
+  { n: 77, title: "ابنك يقولك يا بطل", singer: HALIM },
+  { n: 98, title: "يا حبايب بالسلامة", singer: HALIM },
+  { n: 115, title: "صباح الخير يا سينا", singer: HALIM },
+  { n: 127, title: "الفجر لاح", singer: HALIM },
+  { n: 135, title: "القدس", singer: HALIM },
+  { n: 52, title: "النجمة مالت ع القمر", singer: HALIM },
+  { n: 111, title: "ذكريات", singer: HALIM },
+  { n: 149, title: "المسئولية", singer: HALIM },
+  { n: 163, title: "بستان الاشتراكية", singer: HALIM },
+  { n: 173, title: "ذات ليلة", singer: HALIM },
+  { n: 181, title: "الفوازير", singer: HALIM },
+  { n: 1, title: "يا حبيبتي يا مصر", singer: SHADIA },
+  { n: 45, title: "مصر اليوم في عيد", singer: SHADIA },
+  { n: 55, title: "أقوى من الزمن", singer: SHADIA },
+  { n: 33, title: "يا أم الصابرين", singer: SHADIA },
+  { n: 47, title: "ادخلوها سالمين", singer: SHADIA },
+  { n: 68, title: "وحياة رب المداين", singer: SHADIA },
+  { n: 93, title: "يا مسافر بورسعيد", singer: SHADIA },
+  { n: 97, title: "الدرس انتهى", singer: SHADIA },
+  { n: 119, title: "مصر باقية", singer: SHADIA },
+  { n: 137, title: "رايحة فين يا عروسة", singer: SHADIA },
+];
 
-export const orderedStation = () => station(OCTOBER_ID, OCTOBER_SONGS, false);
+export const WATANIYAT = createCollection({
+  slug: "wataniyat",
+  route: "/wataniyat",
+  prefix: "wataniyat:",
+  item: WATANIYAT_ITEM,
+  file,
+  titleAr: "وطنيات أم كلثوم وعبد الحليم وشادية",
+  titleEn: "Patriotic songs — Umm Kulthum, Abdel Halim, Shadia",
+  subAr: "مصر التي في خاطري · أحلف بسماها · يا حبيبتي يا مصر…",
+  subEn: "Masr Elly fi Khatry · Ahlef Besamaha · Ya Habibty ya Masr…",
+  mark: "🎖️",
+  sourceNameAr: "ألبوم أغاني وطنيات",
+  storeKeys: ["smart-radio:wataniyat-progress:v1", "wataniyat-progress"],
+  songs: WATANIYAT_SONGS,
+  singers: [UMM, HALIM, SHADIA],
+});
 
-let mix: OctSong[] | null = null;
-export function mixStation() {
-  if (!mix) {
-    mix = [...OCTOBER_SONGS];
-    for (let i = mix.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [mix[i], mix[j]] = [mix[j]!, mix[i]!];
-    }
-  }
-  return station(OCTOBER_MIX_ID, mix, true);
-}
+export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT } as const;
+export type CollectionSlug = keyof typeof COLLECTIONS;
 
-const section = {
-  prefix: OCTOBER_PREFIX,
-  store: octoberStore,
-  lastOf: (st: PlayableStation, index: number, pos: number) => {
-    const ep = st.streams[index];
-    return ep?.id ? { stationId: st.id, surah: 0, key: ep.id, episodeId: ep.id, index, pos: Math.floor(pos), at: Date.now() } : null;
-  },
-};
-registerSection(section);
-
-export function playOctober(index: number, opts: { shuffle?: boolean; fromStart?: boolean; at?: number } = {}) {
-  playTrack(section, opts.shuffle ? mixStation() : orderedStation(), index, opts);
-}
-
-/** Continue the last October song at the exact second (in the same order it was played). */
-export function continueOctober(): boolean {
-  const last = octoberStore.get().last;
-  if (!last) return false;
-  const st = last.stationId === OCTOBER_MIX_ID ? mixStation() : orderedStation();
-  let index = st.streams.findIndex((s) => s.id === last.episodeId);
-  if (index < 0) index = 0;
-  const saved = octoberStore.get().episodes[last.episodeId];
-  playTrack(section, st, index, { at: saved && !saved.done ? saved.pos : last.pos });
-  return true;
-}
-
-export const songOfEp = (epId: string) => OCTOBER_SONGS.find((s) => octEpId(s.n) === epId);
+// ---------- names kept for existing imports ----------
+export const OCTOBER_SOURCE = OCTOBER.source;
+export const OCTOBER_MIX_ID = OCTOBER.mixId;
+export const octoberStore = OCTOBER.store;
+export const octUrl = OCTOBER.url;
+export const octEpId = OCTOBER.epId;
+export const songLabel = OCTOBER.label;
+export const songOfEp = OCTOBER.songOf;
+export const playOctober = (index: number, opts?: { shuffle?: boolean; fromStart?: boolean; at?: number }) => OCTOBER.play(index, opts);
+export const continueOctober = () => OCTOBER.continueLast();

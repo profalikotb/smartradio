@@ -2502,3 +2502,31 @@ details.tech[open] > summary::before {
 .continue-card.artist-refaat .cc-bar > span {
   background: #2e7d5b;
 }
+
+/* ===================== وطنيات ===================== */
+.dash-btn.is-wataniyat {
+  border-color: color-mix(in srgb, #1f5fa8 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f5fa8 13%, transparent));
+}
+.wataniyat-mark {
+  background: color-mix(in srgb, #1f5fa8 15%, transparent);
+}
+.wataniyat .tafsir-sub,
+.continue-card.is-wataniyat .cc-kicker {
+  color: #1f5fa8;
+}
+.continue-card.is-wataniyat {
+  border-color: color-mix(in srgb, #1f5fa8 45%, var(--line));
+}
+.continue-card.is-wataniyat .cc-bar > span {
+  background: #1f5fa8;
+}
+.collection button.surah-link {
+  background: none;
+  border: 0;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
