@@ -80,3 +80,14 @@ describe("تسجيلات من زمن فات", () => {
     expect(TASGEELAT.cfg.search).toBe(true);
   });
 });
+
+import { FATTAH, FATTAH_SONGS } from "@/lib/october";
+describe("عبد الفتاح مصطفى", () => {
+  it("four groups, Al-Aghani series as one multi-part entry", () => {
+    expect(FATTAH_SONGS.length).toBe(27);
+    for (const g of FATTAH.cfg.singers!) expect(FATTAH_SONGS.some((s) => s.singer === g)).toBe(true);
+    const ag = FATTAH_SONGS.find((s) => s.title.startsWith("الأغاني للأصفهاني"))!;
+    expect(FATTAH.idsOf(ag)).toHaveLength(149);
+    expect(ag.parts!.at(-1)!.title).toBe("الحلقة 150");
+  });
+});

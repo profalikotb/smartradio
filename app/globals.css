@@ -2628,3 +2628,22 @@ details.tech[open] > summary::before {
 .continue-card.is-tasgeelat .cc-bar > span {
   background: #8a6a2f;
 }
+
+/* ===================== عبد الفتاح مصطفى ===================== */
+.dash-btn.is-fattah {
+  border-color: color-mix(in srgb, #4f6b2e 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #4f6b2e 13%, transparent));
+}
+.fattah-mark {
+  background: color-mix(in srgb, #4f6b2e 16%, transparent);
+}
+.fattah .tafsir-sub,
+.continue-card.is-fattah .cc-kicker {
+  color: #4f6b2e;
+}
+.continue-card.is-fattah {
+  border-color: color-mix(in srgb, #4f6b2e 45%, var(--line));
+}
+.continue-card.is-fattah .cc-bar > span {
+  background: #4f6b2e;
+}
