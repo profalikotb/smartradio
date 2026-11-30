@@ -309,7 +309,47 @@ export const SHAHED = createCollection({
   search: true,
 });
 
-export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED } as const;
+/**
+ * «صلاح جاهين» — الرباعيات (إلقاءً، بصوته، وغناء سيد مكاوي «عجبي») and every radio program about him
+ * found on the Internet Archive. Items mixing in other poets (جوابات حراجي القط، يا منة — الأبنودي) and
+ * plain song uploads are left out; the duplicate rebroadcast of «ذكريات مع نجوم الأغاني» is kept once.
+ */
+export const JAHIN_SONGS: ColSong[] = [
+  { n: 1, title: "الرباعيات (الجزء الأول والثاني)", singer: "الرباعيات", parts: [{ item: "moharram1965_gmail_20171205_0549", file: "رباعيات صلاح جاهين - الجزء  1.mp3", dur: 997, title: "الجزء الأول" }, { item: "moharram1965_gmail_20171205_0549", file: "رباعيات صلاح جاهين - الجزء  2.mp3", dur: 970, title: "الجزء الثاني" }] },
+  { n: 2, title: "رباعيات صلاح جاهين بصوته", singer: "الرباعيات", parts: [{ item: "moharram1965_gmail_20171205_0549", file: "رباعيات صلاح جاهين بصوته  - الجزء الأول.mp3", dur: 170 }] },
+  { n: 3, title: "مختارات من الرباعيات", singer: "الرباعيات", parts: [{ item: "moharram1965_gmail_20171205_0549", file: "رباعيات صلاح جاهين.mp3", dur: 271 }] },
+  { n: 4, title: "مقتطفات من الرباعيات (ج2)", singer: "الرباعيات", parts: [{ item: "moharram1965_gmail_20171205_0549", file: "مقتطفات من رباعيات صلاح جاهين   ج2.mp3", dur: 292 }] },
+  { n: 5, title: "عجبي – الرباعيات غناء سيد مكاوي", singer: "الرباعيات", parts: [{ item: "moharram1000_gmail_20170911_1132", file: "سيد مكاوي - عجبي - رباعيات صلاح جاهين.mp3", dur: 3543 }] },
+  { n: 6, title: "لقاء خفيف الدم مع صلاح جاهين", singer: "برامج إذاعية", parts: [{ item: "SalahJahin", file: "1.mp3", dur: 281 }] },
+  { n: 7, title: "ساعة زمان مع صلاح جاهين ويحيى حقي ونجيب محفوظ (تسجيلات من زمن فات – مشيرة كامل)", singer: "برامج إذاعية", parts: [{ item: "moharram1000_gmail_Live", file: "live.mp3", dur: 5215 }] },
+  { n: 8, title: "ذكريات مع نجوم الأغاني: صلاح جاهين فيلسوف العامية (عمر بطيشة)", singer: "برامج إذاعية", parts: [{ item: "12-.4336", file: "ذكريات مع نجوم الأغانى (12) ـ عمر بطيشة ـ صلاح جاهين.. فيلسوف العامية.mp3", dur: 591 }] },
+  { n: 9, title: "الراديو صديقي: حلقة خاصة عن صلاح جاهين", singer: "برامج إذاعية", parts: [{ item: "15-2024_202404", file: "الراديو صديقى ( حلقة خاصة عن الشاعر صلاح جاهين ) 15 أبريل 2024.mp3", dur: 2576 }] },
+  { n: 10, title: "أحلى كلام: ذكرى صلاح جاهين (رشا أنور)", singer: "برامج إذاعية", parts: [{ item: "23122019_20191224_0422", file: "احلى كلام ( ذكرى صلاح جاهين ) 23-12-2019.mp3", dur: 1746 }] },
+  { n: 11, title: "الرسم بالكلمات: حكايات حارتنا ورباعيات صلاح جاهين", singer: "برامج إذاعية", parts: [{ item: "2912020_20200130", file: "الرسم بالكلمات  ( حكايات حارتنا ) مع الفنان المصري محسن أبو العزم ورباعيات صلاح جاهين تقديم جيهان الريدى    29-1-2020.mp3", dur: 1154 }] },
+  { n: 12, title: "موجة نغم: سعاد حسني وصلاح جاهين", singer: "برامج إذاعية", parts: [{ item: "3-2024_20240713", file: "موجة نغم ( سعاد حسنى & صلاح جاهين )  3 يوليو 2024.mp3", dur: 2636 }] },
+  { n: 13, title: "موجة نغم: ذكرى سيد مكاوي وصلاح جاهين (رشا أنور)", singer: "برامج إذاعية", parts: [{ item: "20260427_20260427_1722", file: "موجة نغـم ـ ذكري.. سيد مكاوي ـ صلاح جاهين 🎧 إعداد وتقديم ـ الإعلامية القديرة ـ رشا أنـــــــور.mp3", dur: 2652 }] },
+];
+
+export const JAHIN = createCollection({
+  slug: "jahin",
+  route: "/jahin",
+  prefix: "jahin:",
+  item: "moharram1965_gmail_20171205_0549",
+  file: () => "",
+  titleAr: "صلاح جاهين – الرباعيات والبرامج الإذاعية",
+  titleEn: "Salah Jahin — Rubaiyat & radio",
+  subAr: "عجبي! · فيلسوف العامية",
+  subEn: "The Rubaiyat and radio programs",
+  mark: "✍️",
+  sourceNameAr: "صلاح جاهين (عدة مجموعات)",
+  storeKeys: ["smart-radio:jahin-progress:v1", "jahin-progress"],
+  songs: JAHIN_SONGS,
+  singers: ["الرباعيات", "برامج إذاعية"],
+  category: "culture",
+  unit: "episode",
+});
+
+export const COLLECTIONS = { october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

@@ -2590,3 +2590,22 @@ details.tech[open] > summary::before {
 .continue-card.is-shahed .cc-bar > span {
   background: #3d6b73;
 }
+
+/* ===================== صلاح جاهين ===================== */
+.dash-btn.is-jahin {
+  border-color: color-mix(in srgb, #b0442e 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #b0442e 12%, transparent));
+}
+.jahin-mark {
+  background: color-mix(in srgb, #b0442e 15%, transparent);
+}
+.jahin .tafsir-sub,
+.continue-card.is-jahin .cc-kicker {
+  color: #b0442e;
+}
+.continue-card.is-jahin {
+  border-color: color-mix(in srgb, #b0442e 45%, var(--line));
+}
+.continue-card.is-jahin .cc-bar > span {
+  background: #b0442e;
+}

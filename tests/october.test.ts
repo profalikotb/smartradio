@@ -59,3 +59,13 @@ describe("شاهد على العصر", () => {
     expect(SHAHED_SONGS.every((s) => s.parts!.every((p) => p.dur > 300))).toBe(true);
   });
 });
+
+import { JAHIN, JAHIN_SONGS } from "@/lib/october";
+describe("صلاح جاهين", () => {
+  it("rubaiyat and radio programs, no other poets", () => {
+    expect(JAHIN_SONGS.length).toBe(13);
+    expect(JAHIN_SONGS.filter((s) => s.singer === "الرباعيات").length).toBe(5);
+    expect(JAHIN_SONGS.some((s) => /حراجي|يا منة/.test(s.title))).toBe(false);
+    expect(JAHIN.idsOf(JAHIN_SONGS[0]!)).toHaveLength(2);
+  });
+});
