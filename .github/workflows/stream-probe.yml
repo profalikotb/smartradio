@@ -5,8 +5,35 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
-        run: while read u; do echo "R $(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt
+        run: |
+          for term in "مكتبة فلان" "مكتبه فلان" "نادية صالح" "ناديه صالح" "Maktabet Folan" "MaktabetFolan" "Zyara"; do
+            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:(\"{t}\") OR description:(\"{t}\") OR subject:(\"{t}\") OR identifier:({t}*)) AND mediatype:audio"))' "$term")
+            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&rows=800&output=json" -o s.json
+            echo "### TERM $term $(jq -r '.response.numFound' s.json)"
+            jq -r '.response.docs[] | [.identifier, (.title|tostring)] | @tsv' s.json >> all.tsv
+          done
+          sort -u all.tsv > u.tsv; wc -l u.tsv
+          mkdir out
+          for id in $(cut -f1 u.tsv); do curl -sS -m 60 "https://archive.org/metadata/$id" -o "out/$id.json"; done
+          python3 - <<'PY'
+          import json,os,re,html
+          res={}
+          for fn in os.listdir('out'):
+              try: m=json.load(open('out/'+fn))
+              except Exception: continue
+              md=m.get('metadata',{}); desc=md.get('description','')
+              if isinstance(desc,list): desc=' '.join(desc)
+              desc=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',desc))).strip()
+              files=[]
+              for f in m.get('files',[]):
+                  if f.get('source')!='original' or not re.search(r'MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A',f.get('format',''),re.I): continue
+                  play=f['name'] if 'MP3' in f.get('format','') else next((g['name'] for g in m['files'] if g.get('original')==f['name'] and g.get('format')=='VBR MP3'),None)
+                  ln=f.get('length','')
+                  if play and play!=f['name']: ln=next((g.get('length','') for g in m['files'] if g['name']==play),ln) or ln
+                  files.append({'name':f['name'],'play':play,'title':f.get('title',''),'len':ln})
+              res[fn[:-5]]={'title':md.get('title',''),'desc':desc[:700],'files':files}
+          print('JSONSTART'); print(json.dumps(res,ensure_ascii=False)); print('JSONEND')
+          PY
