@@ -9,9 +9,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1 || true
-      - run: |
+      - shell: bash {0}
+        run: |
+          curl -sS -m 60 https://archive.org/metadata/ShahedAlaAlasr | jq -r '.files[] | [.name,.format,.source,(.length//""),(.size//"")] | @tsv'
           while read u; do
-            r=$(curl -sS -o /dev/null -L -I -m 40 -w '%{http_code} %{size_download}' "$u"); len=$(curl -sSIL -m 40 "$u" | grep -i '^content-length' | tail -1 | tr -d '\r' | awk '{print $2}')
-            d=""; case "$u" in *ShahedAlaAlasr*) d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$u" 2>/dev/null);; esac
-            echo "R ${r%% *} $len $d $u"
+            c=$(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code}' "$u")
+            d=$(timeout 60 ffprobe -v error -show_entries format=duration -of csv=p=0 "$u" 2>&1 | tail -1)
+            echo "R $c $d $u"
           done < urls.txt
