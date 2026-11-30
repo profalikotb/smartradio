@@ -91,3 +91,12 @@ describe("عبد الفتاح مصطفى", () => {
     expect(ag.parts!.at(-1)!.title).toBe("الحلقة 150");
   });
 });
+
+import { MAKTABA, MAKTABA_SONGS } from "@/lib/october";
+describe("زيارة إلى مكتبة فلان", () => {
+  it("one entry per guest, multi-part visits joined", () => {
+    expect(MAKTABA_SONGS.length).toBe(49);
+    expect(new Set(MAKTABA_SONGS.map((s) => s.title)).size).toBe(49);
+    expect(MAKTABA.idsOf(MAKTABA_SONGS.find((s) => s.title === "الشاعر نزار قباني")!)).toHaveLength(2);
+  });
+});
