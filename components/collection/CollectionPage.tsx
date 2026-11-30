@@ -17,6 +17,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const [favOnly, setFavOnly] = useState(false);
   const playingId = snap.station?.id.startsWith(cfg.prefix) ? snap.station.streams[snap.streamIndex]?.id : undefined;
   const active = snap.status === "playing" || snap.status === "buffering";
+  const ep1 = cfg.unit === "episode";
   const list = useMemo(
     () => cfg.songs.filter((s) => (!singer || s.singer.includes(singer)) && (!favOnly || progress.favIds.includes(c.epId(s.n)))),
     [cfg.songs, singer, favOnly, progress.favIds, c],
@@ -94,14 +95,14 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
             </li>
           );
         })}
-        {!list.length && <li className="muted">{ar ? "لا توجد أغانٍ في هذا الاختيار." : "Nothing here."}</li>}
+        {!list.length && <li className="muted">{ar ? (ep1 ? "لا توجد حلقات في هذا الاختيار." : "لا توجد أغانٍ في هذا الاختيار.") : "Nothing here."}</li>}
       </ul>
       <p className="hint">
         {ar ? "المصدر: " : "Source: "}
         <a href={c.source} target="_blank" rel="noreferrer">
           Internet Archive — {ar ? cfg.sourceNameAr : cfg.item}
         </a>
-        {ar ? ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات." : ". Position saved per song; plays continuously, no ads."}
+        {ar ? (ep1 ? ". يُحفظ موضع كل حلقة تلقائيًا، والتشغيل متصل حلقة بعد حلقة بلا إعلانات." : ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات.") : ". Position saved; plays continuously, no ads."}
       </p>
     </div>
   );

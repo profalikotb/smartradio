@@ -2530,3 +2530,22 @@ details.tech[open] > summary::before {
   color: inherit;
   cursor: pointer;
 }
+
+/* ===================== ساعة لقلبك ===================== */
+.dash-btn.is-laugh {
+  border-color: color-mix(in srgb, #d08a16 50%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #d08a16 15%, transparent));
+}
+.laugh-mark {
+  background: color-mix(in srgb, #d08a16 18%, transparent);
+}
+.laugh .tafsir-sub,
+.continue-card.is-laugh .cc-kicker {
+  color: #b5730c;
+}
+.continue-card.is-laugh {
+  border-color: color-mix(in srgb, #d08a16 45%, var(--line));
+}
+.continue-card.is-laugh .cc-bar > span {
+  background: #d08a16;
+}

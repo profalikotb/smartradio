@@ -416,7 +416,7 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
 
 /** Display names for the player ids "<prefix>all" / "<prefix>my" / "<prefix>s:<key>" (songs registered at runtime). */
 const names = new Map<string, string>();
-const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"] };
+const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "laugh:": ["ساعة لقلبك", "Saa Le Albak"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"] };
 export function registerSongNames(lib: Library, prefix = "umm:") {
   for (const s of lib.songs) names.set(prefix + s.key, s.title);
 }

@@ -64,7 +64,7 @@ export function LiveBadge({ status }: { status: UiStatus }) {
   const st = usePlayer().station;
   const recorded = st?.playlist || st?.onDemand;
   if (status !== "playing") return null;
-  const music = st?.category === "music";
+  const music = st?.category === "music" || st?.category === "culture";
   const label = recorded ? (lang === "ar" ? (music ? "تسجيل" : "تلاوة") : music ? "Recording" : "Recitation") : t.live;
   return (
     <span className="live-badge" aria-label={label}>

@@ -12,6 +12,8 @@ export interface ColSong {
   n: number;
   title: string;
   singer: string;
+  /** Exact file name in the item when it isn't cfg.file(n). */
+  file?: string;
 }
 
 export interface CollectionConfig {
@@ -30,6 +32,9 @@ export interface CollectionConfig {
   songs: ColSong[];
   /** Singer filter chips (label → singer value). */
   singers?: string[];
+  category?: "music" | "culture";
+  /** Wording: «أغنية» (default) or «حلقة». */
+  unit?: "song" | "episode";
 }
 
 export interface Collection {
@@ -39,6 +44,7 @@ export interface Collection {
   mixId: string;
   source: string;
   url(n: number): string;
+  urlOf(s: ColSong): string;
   epId(n: number): string;
   label(s: ColSong): string;
   songOf(epId: string): ColSong | undefined;
@@ -51,6 +57,7 @@ export function createCollection(cfg: CollectionConfig): Collection {
   const allId = `${cfg.prefix}all`;
   const mixId = `${cfg.prefix}mix`;
   const url = (n: number) => `https://archive.org/download/${cfg.item}/${cfg.file(n)}`;
+  const urlOf = (s: ColSong) => (s.file ? `https://archive.org/download/${cfg.item}/${s.file}` : url(s.n));
   const epId = (n: number) => `${cfg.slug === "october" ? "oct" : cfg.slug}-${n}`;
   const label = (s: ColSong) => (s.singer ? `${s.title} – ${s.singer}` : s.title);
 
@@ -59,12 +66,12 @@ export function createCollection(cfg: CollectionConfig): Collection {
     nameAr: mix ? `${cfg.titleAr} – عشوائي` : cfg.titleAr,
     nameEn: mix ? `${cfg.titleEn} — shuffle` : cfg.titleEn,
     country: "EG",
-    category: "music",
+    category: cfg.category ?? "music",
     identity: "unverified",
     playlist: true,
     onDemand: true,
     loop: true,
-    streams: songs.map((s) => ({ url: url(s.n), id: epId(s.n), label: label(s), source: "playlist" as const, codec: "MP3" })),
+    streams: songs.map((s) => ({ url: urlOf(s), id: epId(s.n), label: label(s), source: "playlist" as const, codec: "MP3" })),
   });
 
   let mix: ColSong[] | null = null;
@@ -108,5 +115,5 @@ export function createCollection(cfg: CollectionConfig): Collection {
     return true;
   };
 
-  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, epId, label, songOf: (id) => cfg.songs.find((s) => epId(s.n) === id), play, continueLast };
+  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, urlOf, epId, label, songOf: (id) => cfg.songs.find((s) => epId(s.n) === id), play, continueLast };
 }

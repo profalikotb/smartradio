@@ -22,3 +22,14 @@ describe("وطنيات أم كلثوم وعبد الحليم وشادية", () =
     expect(WATANIYAT.epId(22)).toBe("wataniyat-22");
   });
 });
+
+import { LAUGH, LAUGH_SONGS } from "@/lib/october";
+describe("ساعة لقلبك", () => {
+  it("lists the 129 recordings of the archive item with exact file names", () => {
+    expect(LAUGH_SONGS).toHaveLength(129);
+    expect(new Set(LAUGH_SONGS.map((s) => s.file)).size).toBe(129);
+    expect(LAUGH.urlOf(LAUGH_SONGS[0]!)).toBe("https://archive.org/download/LaughHour_Radio_Of_Cairo/0004_64kb.mp3");
+    expect(LAUGH_SONGS.find((s) => s.file === "bakheel_64kb.mp3")?.title).toBe("البخيل");
+    expect(LAUGH.cfg.category).toBe("culture");
+  });
+});
