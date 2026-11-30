@@ -7,15 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: search
-        run: |
-          q=$(python3 -c 'import urllib.parse;print(urllib.parse.quote("title:(\"حديث الذكريات\") OR description:(\"حديث الذكريات\") OR subject:(\"حديث الذكريات\")"))')
-          curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=item_size&fl[]=mediatype&rows=500&output=json" -o s.json
-          jq -r '.response.numFound' s.json
-          jq -r '.response.docs[] | [.identifier, .mediatype, (.title|tostring), (.creator|tostring), (.item_size|tostring)] | @tsv' s.json
-          for id in $(jq -r '.response.docs[] | select(.mediatype=="audio") | .identifier' s.json); do
-            echo "=== ITEM $id"
-            curl -sS -m 60 "https://archive.org/metadata/$id" -o m.json
-            jq -r '.metadata.title|tostring' m.json
-            jq -r '.files[] | select(.source=="original") | select(.format|test("MP3|Ogg|WAV|Flac|Windows Media|MPEG";"i")) | [.name, .format, (.title//""), (.length//"")] | @tsv' m.json
-          done
+      - uses: actions/checkout@v4
+      - run: |
+          while read u; do echo "$(curl -sS -o /dev/null -L -r 0-1000 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt | awk '{print $1, $2}' | sort | uniq -c
+          while read u; do c=$(curl -sS -o /dev/null -L -r 0-1000 -m 40 -w '%{http_code}' "$u"); [ "$c" != "206" ] && [ "$c" != "200" ] && echo "BAD $c $u"; done < urls.txt; true
