@@ -7,19 +7,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          for term in "تسجيلات من زمن فات" "مشيرة كامل" "Tasgeelat"; do
-            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:(\"{t}\") OR description:(\"{t}\") OR subject:(\"{t}\") OR identifier:({t}*)) AND mediatype:audio"))' "$term")
-            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&fl[]=date&rows=500&output=json" -o s.json
-            echo "### TERM $term $(jq -r '.response.numFound' s.json)"
-            jq -r '.response.docs[] | [.identifier, (.title|tostring)] | @tsv' s.json >> all.tsv
-          done
-          sort -u all.tsv > u.tsv; wc -l u.tsv
-          for id in $(cut -f1 u.tsv); do
-            echo "=== ITEM $id"
-            curl -sS -m 60 "https://archive.org/metadata/$id" -o m.json
-            jq -r '[.metadata.title, (.metadata.description//"" | tostring | gsub("[\n\r]";" ") | .[0:400])] | @tsv' m.json
-            jq -r '.files[] | select(.source=="original") | select(.format|test("MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A";"i")) | [.name, .format, (.title//""), (.length//"")] | @tsv' m.json | head -200
-            jq -r '.files[] | select(.source=="derivative" and .format=="VBR MP3") | "DERIV\t"+.name+"\t"+(.original//"")' m.json | head -200
-          done
+          mkdir out
+          while read id; do curl -sS -m 60 "https://archive.org/metadata/$id" -o "out/$id.json"; done < ids.txt
+          python3 - <<'PY'
+          import json,os,re,html
+          res={}
+          for fn in os.listdir('out'):
+              try: m=json.load(open('out/'+fn))
+              except Exception as e: print('BAD',fn); continue
+              md=m.get('metadata',{})
+              desc=md.get('description','')
+              if isinstance(desc,list): desc=' '.join(desc)
+              desc=html.unescape(re.sub(r'<[^>]+>',' ',desc)); desc=re.sub(r'\s+',' ',desc).strip()
+              files=[]
+              byname={f['name']:f for f in m.get('files',[])}
+              for f in m.get('files',[]):
+                  if f.get('source')!='original': continue
+                  if not re.search(r'MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A',f.get('format',''),re.I): continue
+                  play=f['name'] if re.search(r'mp3$',f['name'],re.I) and 'MP3' in f.get('format','') else None
+                  if not play:
+                      for g in m['files']:
+                          if g.get('original')==f['name'] and g.get('format')=='VBR MP3': play=g['name']
+                  ln=f.get('length') or (byname.get(play,{}).get('length') if play else '')
+                  files.append({'name':f['name'],'play':play,'title':f.get('title',''),'len':ln})
+              res[fn[:-5]]={'title':md.get('title',''),'date':md.get('date',''),'desc':desc[:1500],'files':files}
+          json.dump(res,open('res.json','w'),ensure_ascii=False)
+          print('JSONSTART'); print(json.dumps(res,ensure_ascii=False)); print('JSONEND')
+          PY
