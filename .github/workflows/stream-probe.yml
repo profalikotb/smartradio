@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
-        run: while read u; do echo "R $(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt
+        run: |
+          for term in "سيد الجندي" "سيد الجندى" "السيد الجندي" "السيد الجندى" "الجندى" "الجندي"; do
+            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"title:(\"{t}\") OR description:(\"{t}\")"))' "$term")
+            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&fl[]=mediatype&rows=300&output=json" -o s.json
+            echo "### TERM $term $(jq -r '.response.numFound' s.json)"
+            jq -r '.response.docs[] | [.identifier, .mediatype, (.title|tostring)] | @tsv' s.json | grep -E "شاهد|بطيشة|العصر|الجند" | head -40
+          done
