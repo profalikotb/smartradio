@@ -14,7 +14,13 @@ export interface ColSong {
   singer: string;
   /** Exact file name in the item when it isn't cfg.file(n). */
   file?: string;
+  /** An episode made of several consecutive files, played back to back (seconds per part). */
+  parts?: { file: string; dur: number; title?: string }[];
+  /** Short description shown under the title. */
+  note?: string;
 }
+
+import type { ListenProgress } from "./tafsir/progress";
 
 export interface CollectionConfig {
   slug: string;
@@ -48,6 +54,10 @@ export interface Collection {
   epId(n: number): string;
   label(s: ColSong): string;
   songOf(epId: string): ColSong | undefined;
+  /** Listening state of a whole song/episode (all its parts). */
+  progressOf(s: ColSong, p: ListenProgress): { pct: number; done: boolean; started: boolean; total: number };
+  /** Stream ids belonging to a song/episode. */
+  idsOf(s: ColSong): string[];
   play(index: number, opts?: { shuffle?: boolean; fromStart?: boolean; at?: number; songs?: ColSong[] }): void;
   continueLast(): boolean;
 }
@@ -61,6 +71,35 @@ export function createCollection(cfg: CollectionConfig): Collection {
   const epId = (n: number) => `${cfg.slug === "october" ? "oct" : cfg.slug}-${n}`;
   const label = (s: ColSong) => (s.singer ? `${s.title} – ${s.singer}` : s.title);
 
+  const partsOf = (s: ColSong) =>
+    s.parts?.length
+      ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${cfg.item}/${p.file}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
+      : [{ url: urlOf(s), id: epId(s.n), seconds: undefined as number | undefined, label: label(s) }];
+  const idsOf = (s: ColSong) => partsOf(s).map((p) => p.id);
+  const songOf = (id: string) => {
+    const base = id.replace(/\.\d+$/, "");
+    return cfg.songs.find((s) => epId(s.n) === base);
+  };
+  const progressOf: Collection["progressOf"] = (s, p) => {
+    const parts = partsOf(s);
+    let total = 0;
+    let heard = 0;
+    let started = false;
+    let done = true;
+    for (const x of parts) {
+      const e = p.episodes[x.id];
+      const d = x.seconds ?? e?.dur ?? 0;
+      total += d;
+      if (e) started = true;
+      if (e?.done) heard += d;
+      else {
+        done = false;
+        heard += Math.min(d, e?.pos ?? 0);
+      }
+    }
+    return { pct: total ? Math.min(100, (heard / total) * 100) : done ? 100 : 0, done: started && done, started, total };
+  };
+
   const station = (id: string, songs: ColSong[], mix: boolean): PlayableStation => ({
     id,
     nameAr: mix ? `${cfg.titleAr} – عشوائي` : cfg.titleAr,
@@ -71,7 +110,7 @@ export function createCollection(cfg: CollectionConfig): Collection {
     playlist: true,
     onDemand: true,
     loop: true,
-    streams: songs.map((s) => ({ url: urlOf(s), id: epId(s.n), label: label(s), source: "playlist" as const, codec: "MP3" })),
+    streams: songs.flatMap((s) => partsOf(s).map((x) => ({ url: x.url, id: x.id, label: x.label, seconds: x.seconds, source: "playlist" as const, codec: "MP3" }))),
   });
 
   let mix: ColSong[] | null = null;
@@ -97,8 +136,22 @@ export function createCollection(cfg: CollectionConfig): Collection {
   const play: Collection["play"] = (index, opts = {}) => {
     const list = opts.songs ?? cfg.songs;
     if (opts.shuffle) mix = shuffled(list);
+    const order = opts.shuffle ? mix! : list;
     const st = opts.shuffle ? station(mixId, mix!, true) : station(allId, list, false);
-    playTrack(section, st, index, opts);
+    // index = song/episode index → its first stream; resume inside a multi-part episode at the unfinished part.
+    const song = order[index];
+    let si = order.slice(0, index).reduce((a, s) => a + partsOf(s).length, 0);
+    let at = opts.at;
+    if (song && !opts.fromStart && opts.at === undefined && !opts.shuffle) {
+      const p = store.get();
+      const ids = idsOf(song);
+      const k = ids.findIndex((id) => !p.episodes[id]?.done);
+      if (k > 0 || (k === 0 && p.episodes[ids[0]!]?.pos)) {
+        si += k;
+        at = p.episodes[ids[k]!]?.pos ?? 0;
+      }
+    }
+    playTrack(section, st, si, { ...opts, at });
   };
 
   const continueLast = (): boolean => {
@@ -108,12 +161,13 @@ export function createCollection(cfg: CollectionConfig): Collection {
     let index = st.streams.findIndex((s) => s.id === last.episodeId);
     if (index < 0) {
       // Played from a filtered list: continue that song inside the full list.
-      index = Math.max(0, cfg.songs.findIndex((s) => epId(s.n) === last.episodeId));
+      const song = songOf(last.episodeId);
+      index = Math.max(0, st.streams.findIndex((s) => song && idsOf(song).includes(s.id ?? "")));
     }
     const saved = store.get().episodes[last.episodeId];
     playTrack(section, st, index, { at: saved && !saved.done ? saved.pos : last.pos });
     return true;
   };
 
-  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, urlOf, epId, label, songOf: (id) => cfg.songs.find((s) => epId(s.n) === id), play, continueLast };
+  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, urlOf, epId, label, songOf, progressOf, idsOf, play, continueLast };
 }

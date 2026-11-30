@@ -25,11 +25,14 @@ describe("وطنيات أم كلثوم وعبد الحليم وشادية", () =
 
 import { LAUGH, LAUGH_SONGS } from "@/lib/october";
 describe("ساعة لقلبك", () => {
-  it("lists the 129 recordings of the archive item with exact file names", () => {
-    expect(LAUGH_SONGS).toHaveLength(129);
-    expect(new Set(LAUGH_SONGS.map((s) => s.file)).size).toBe(129);
-    expect(LAUGH.urlOf(LAUGH_SONGS[0]!)).toBe("https://archive.org/download/LaughHour_Radio_Of_Cairo/0004_64kb.mp3");
-    expect(LAUGH_SONGS.find((s) => s.file === "bakheel_64kb.mp3")?.title).toBe("البخيل");
+  it("groups the unique sketches into titled episodes with exact file names", () => {
+    expect(LAUGH_SONGS).toHaveLength(13);
+    const files = LAUGH_SONGS.flatMap((e) => e.parts!.map((p) => p.file));
+    expect(files).toHaveLength(75);
+    expect(new Set(files).size).toBe(75);
+    expect(LAUGH_SONGS.every((e) => e.title && e.parts!.every((p) => p.title && p.dur > 30))).toBe(true);
+    expect(LAUGH.idsOf(LAUGH_SONGS[0]!)[0]).toBe("laugh-1.1");
+    expect(LAUGH.songOf("laugh-1.3")?.title).toBe(LAUGH_SONGS[0]!.title);
     expect(LAUGH.cfg.category).toBe("culture");
   });
 });

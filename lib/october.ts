@@ -110,38 +110,26 @@ export const WATANIYAT = createCollection({
 });
 
 /**
- * «ساعة لقلبك» — the classic Cairo radio comedy, Internet Archive item "LaughHour_Radio_Of_Cairo"
- * (129 recordings, البرنامج العام من القاهرة). The item gives file names only, no episode titles,
- * so episodes are numbered in the item's order; named files keep a short label.
+ * «ساعة لقلبك» — the classic Cairo radio comedy, Internet Archive item "LaughHour_Radio_Of_Cairo".
+ * The item has 129 short files (1–7 min) with no titles, and ~half are duplicates (re-encodes / renamed
+ * copies). Each unique sketch was identified from an automatic transcript of its opening and titled; the
+ * 75 sketches are grouped into 13 themed episodes of ~20–25 min that play back to back.
  */
-const LAUGH_FILES = [
-  "0004", "0005", "0006", "0007", "0008", "0010", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0019", "0020",
-  "0022", "0023", "0024", "0025", "0026", "0027", "0028", "0029", "0030", "0032", "0033", "0034", "0035", "0036", "0037", "0038",
-  "0039", "0040", "0041", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049", "0050", "0051", "0052", "0053", "0054",
-  "0055", "0056", "0057", "0058", "0059", "0060", "0061", "10", "11", "12", "13", "14", "15", "16", "17", "18", "20", "21", "22",
-  "23", "24", "25", "26", "27", "29", "2", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44",
-  "45", "46", "47", "49", "4", "5", "6", "8", "A0001", "A0002", "A0003", "A0009", "A0021", "A1", "A3", "A48", "A9", "abo-lamaa2",
-  "abo-lamaa3", "bakheel", "beat", "daykh", "elmohandes1", "elmohandes2", "elmohandes3", "hadad1", "hadad2", "jazar", "khotoba",
-  "ragayah", "rashad1", "rashad3", "rashad5", "rashad6", "rekhm", "shahat", "shedeed1", "shedeed2", "shedeed3", "shedeed4",
+export const LAUGH_SONGS: ColSong[] = [
+  { n: 1, title: "فؤاد المهندس: محمود الزوج الصبور", singer: "", parts: [{ file: "0004_64kb.mp3", dur: 260, title: "محمود الزوج الصبور" }, { file: "0005_64kb.mp3", dur: 266, title: "محمود ومراته في السينما" }, { file: "0006_64kb.mp3", dur: 324, title: "محمود ومراته في إسكندرية" }, { file: "0007_64kb.mp3", dur: 314, title: "محمود ومراته في معرض الإنتاج" }, { file: "0055_64kb.mp3", dur: 79, title: "البنطلون في السينما" }] },
+  { n: 2, title: "رشاد وأبوه", singer: "", parts: [{ file: "0011_64kb.mp3", dur: 299, title: "يا رشاد" }, { file: "0012_64kb.mp3", dur: 314, title: "دكان رشاد" }, { file: "0013_64kb.mp3", dur: 299, title: "رشاد وفلوس أبوه" }, { file: "0014_64kb.mp3", dur: 166, title: "رشاد والمدرسة" }, { file: "0015_64kb.mp3", dur: 302, title: "الحقيقة يا رشاد" }] },
+  { n: 3, title: "أبو لمعة والخواجة", singer: "", parts: [{ file: "A0002_64kb.mp3", dur: 256, title: "أبو لمعة الجاسوس" }, { file: "A0003_64kb.mp3", dur: 432, title: "مبالغات أبو لمعة" }, { file: "A0009_64kb.mp3", dur: 299, title: "الخواجة وبيع الأرض" }, { file: "A0021_64kb.mp3", dur: 220, title: "الخواجة والشحات" }] },
+  { n: 4, title: "العرسان وطلب الإيد", singer: "", parts: [{ file: "0017_64kb.mp3", dur: 194, title: "طالب إيد بنتك" }, { file: "0019_64kb.mp3", dur: 299, title: "العريس المحترم" }, { file: "0027_64kb.mp3", dur: 274, title: "طلب إيد سعدية" }, { file: "0036_64kb.mp3", dur: 296, title: "تكاليف الجواز" }, { file: "43_64kb.mp3", dur: 255, title: "عريس أختك" }] },
+  { n: 5, title: "الجواز والطلاق", singer: "", parts: [{ file: "0037_64kb.mp3", dur: 74, title: "كحك العيد والطلاق" }, { file: "0038_64kb.mp3", dur: 110, title: "مكتب الجواز والطلاق" }, { file: "0041_64kb.mp3", dur: 105, title: "الشربات" }, { file: "khotoba_64kb.mp3", dur: 165, title: "الخطوبة" }, { file: "45_64kb.mp3", dur: 268, title: "ساعات دلع" }, { file: "49_64kb.mp3", dur: 261, title: "المرأة والتغيير" }, { file: "0051_64kb.mp3", dur: 258, title: "مين يتجوز مين" }] },
+  { n: 6, title: "الجيران وصاحب البيت", singer: "", parts: [{ file: "0033_64kb.mp3", dur: 301, title: "المعلم سلطان صاحب البيت" }, { file: "0034_64kb.mp3", dur: 249, title: "الجار اللي بيستلف" }, { file: "0060_64kb.mp3", dur: 301, title: "إبرة يا جارتي" }, { file: "0024_64kb.mp3", dur: 300, title: "الباب بيخبط" }, { file: "0052_64kb.mp3", dur: 300, title: "شقة للإيجار" }] },
+  { n: 7, title: "الحرامية والشحاتين", singer: "", parts: [{ file: "0058_64kb.mp3", dur: 281, title: "حرامي في الشقة" }, { file: "0059_64kb.mp3", dur: 148, title: "اللص والدولاب" }, { file: "0035_64kb.mp3", dur: 203, title: "حيلة الصرافين" }, { file: "0030_64kb.mp3", dur: 299, title: "سرقة عشة الفراخ" }, { file: "shahat_64kb.mp3", dur: 82, title: "الشحات" }, { file: "bakheel_64kb.mp3", dur: 51, title: "البخيل" }, { file: "0026_64kb.mp3", dur: 299, title: "في القسم مع الشاويش" }] },
+  { n: 8, title: "في المواصلات", singer: "", parts: [{ file: "0008_64kb.mp3", dur: 301, title: "مشوار التاكسي" }, { file: "0053_64kb.mp3", dur: 103, title: "زحمة الأتوبيس في رمضان" }, { file: "0056_64kb.mp3", dur: 195, title: "الكمسري" }, { file: "42_64kb.mp3", dur: 247, title: "أتوبيس 3" }, { file: "0050_64kb.mp3", dur: 301, title: "تذكرة القطر" }, { file: "A0001_64kb.mp3", dur: 252, title: "إشارة المرور" }] },
+  { n: 9, title: "السوق والمطعم والدكتور", singer: "", parts: [{ file: "0042_64kb.mp3", dur: 201, title: "طبق الملوخية في المطعم" }, { file: "0043_64kb.mp3", dur: 144, title: "رطل كبدة" }, { file: "0061_64kb.mp3", dur: 88, title: "يا عم الجزار" }, { file: "0020_64kb.mp3", dur: 314, title: "عند الدكتور" }, { file: "0046_64kb.mp3", dur: 130, title: "الجبس" }, { file: "0025_64kb.mp3", dur: 187, title: "الوضع على كيفه" }, { file: "0039_64kb.mp3", dur: 78, title: "طابور التذاكر" }, { file: "0049_64kb.mp3", dur: 237, title: "الصوراتي" }] },
+  { n: 10, title: "الموظفين والمدارس", singer: "", parts: [{ file: "0022_64kb.mp3", dur: 308, title: "الرئيس الجديد" }, { file: "0029_64kb.mp3", dur: 305, title: "إبراهيم أفندي" }, { file: "0048_64kb.mp3", dur: 91, title: "المفتش في المدرسة" }, { file: "47_64kb.mp3", dur: 259, title: "حصة الدين في رمضان" }, { file: "0047_64kb.mp3", dur: 280, title: "نهاية الرواية" }, { file: "0044_64kb.mp3", dur: 142, title: "عم عليوه والنسيان" }] },
+  { n: 11, title: "حكايات ومنوعات", singer: "", parts: [{ file: "0016_64kb.mp3", dur: 306, title: "الله يرحمك يا جدي" }, { file: "0057_64kb.mp3", dur: 303, title: "إذاعة داخلية" }, { file: "0028_64kb.mp3", dur: 264, title: "بالصبر تبلغ ما تريد" }, { file: "0023_64kb.mp3", dur: 146, title: "صلح علي وصابر" }, { file: "0032_64kb.mp3", dur: 280, title: "حكاية السرير" }, { file: "0018_64kb.mp3", dur: 140, title: "عبد اللاهي أفندي" }] },
+  { n: 12, title: "منوعات فكاهية (1)", singer: "", parts: [{ file: "0010_64kb.mp3", dur: 302, title: "مشهد فكاهي" }, { file: "0040_64kb.mp3", dur: 134, title: "مشوار إسكندرية" }, { file: "0045_64kb.mp3", dur: 285, title: "الحاجات" }, { file: "0054_64kb.mp3", dur: 96, title: "خلاص تشتغل" }, { file: "A48_64kb.mp3", dur: 210, title: "مشهد فكاهي" }, { file: "daykh_64kb.mp3", dur: 239, title: "الدايخ" }] },
+  { n: 13, title: "منوعات فكاهية (2)", singer: "", parts: [{ file: "35_64kb.mp3", dur: 202, title: "مشهد فكاهي" }, { file: "36_64kb.mp3", dur: 220, title: "مشهد فكاهي" }, { file: "39_64kb.mp3", dur: 240, title: "مشهد فكاهي" }, { file: "44_64kb.mp3", dur: 77, title: "مشهد فكاهي" }, { file: "46_64kb.mp3", dur: 54, title: "مشوار" }] },
 ];
-const LAUGH_NAMES: [RegExp, string][] = [
-  [/^abo-lamaa(\d*)$/, "أبو لمعة"],
-  [/^bakheel$/, "البخيل"],
-  [/^elmohandes(\d*)$/, "فؤاد المهندس"],
-  [/^khotoba$/, "الخطوبة"],
-  [/^jazar$/, "الجزار"],
-  [/^shahat$/, "الشحات"],
-];
-export const LAUGH_SONGS: ColSong[] = LAUGH_FILES.map((stem, i) => {
-  const named = LAUGH_NAMES.find(([re]) => re.test(stem));
-  const part = named ? stem.match(named[0])?.[1] : "";
-  return {
-    n: i + 1,
-    file: `${stem}_64kb.mp3`,
-    title: named ? `${named[1]}${part ? ` (${part})` : ""}` : `الحلقة ${i + 1}`,
-    singer: /^[a-z]/.test(stem) && !named ? `تسجيل «${stem}»` : `ملف ${stem}`,
-  };
-});
 
 export const LAUGH = createCollection({
   slug: "laugh",

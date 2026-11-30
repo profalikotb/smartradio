@@ -66,12 +66,14 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
       <ul className="surah-list">
         {list.map((s, i) => {
           const id = c.epId(s.n);
-          const ep = progress.episodes[id];
+          const ids = c.idsOf(s);
+          const st = c.progressOf(s, progress);
           const fav = progress.favIds.includes(id);
-          const now = playingId === id;
-          const pct = ep?.done ? 100 : ep?.dur ? Math.min(100, (ep.pos / ep.dur) * 100) : 0;
+          const now = !!playingId && ids.includes(playingId);
+          const pct = st.pct;
+          const partNo = now && ids.length > 1 ? ids.indexOf(playingId!) + 1 : 0;
           return (
-            <li key={id} className={`surah-row ${now || (!playingId && progress.last?.episodeId === id) ? "is-last" : ""}`}>
+            <li key={id} className={`surah-row ${now || (!playingId && ids.includes(progress.last?.episodeId ?? "")) ? "is-last" : ""}`}>
               <button className="surah-link" onClick={() => (now && active ? player().stop() : c.play(i, { songs: list }))}>
                 <span className="surah-num" aria-hidden>
                   {now && active ? "■" : i + 1}
@@ -79,8 +81,15 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                 <span className="surah-main">
                   <strong>{s.title}</strong>
                   <span className="muted small">
-                    {s.singer}
-                    {ep?.done ? (ar ? " · ✓ استمعت" : " · ✓ heard") : ""}
+                    {s.note ?? (s.parts?.some((x) => x.title) ? s.parts.map((x) => x.title).filter(Boolean).join(" · ") : s.singer)}
+                    {s.parts && s.parts.length > 0 ? (
+                      <>
+                        {" · "}
+                        <bdi dir="ltr">{Math.round(st.total / 60)}</bdi> {ar ? "دقيقة" : "min"}
+                      </>
+                    ) : null}
+                    {partNo ? (ar ? ` · يُشغَّل الآن: ${s.parts?.[partNo - 1]?.title ?? `الجزء ${partNo}`} (${partNo} من ${ids.length})` : ` · part ${partNo}/${ids.length}`) : ""}
+                    {st.done ? (ar ? " · ✓ استمعت" : " · ✓ heard") : ""}
                   </span>
                   {pct > 0 && (
                     <span className="surah-bar" aria-hidden>
