@@ -81,7 +81,7 @@ function createArtistClient(artist: Artist): ArtistClient {
     nameAr,
     nameEn,
     country: "EG",
-    category: "music",
+    category: artist.quran ? "religious" : "music",
     identity: "unverified",
     playlist: true,
     onDemand: true,
@@ -163,6 +163,7 @@ export const CLIENTS: Record<ArtistSlug, ArtistClient> = {
   umm: createArtistClient(ARTISTS.umm),
   halim: createArtistClient(ARTISTS.halim),
   fairuz: createArtistClient(ARTISTS.fairuz),
+  refaat: createArtistClient(ARTISTS.refaat),
 };
 export const clientFor = (slug: ArtistSlug) => CLIENTS[slug];
 

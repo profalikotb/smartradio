@@ -1,11 +1,12 @@
 import { FAIRUZ_PARSE, HALIM_PARSE, UMM_PARSE, UMM_SOURCES, type ParseOpts, type UmmSource } from "./parse";
+import { REFAAT_PARSE } from "./refaat";
 
 /**
  * Singer sections (Umm Kulthum, Abdel Halim Hafez…). Each has its own song library from the Internet
  * Archive, its own listening history and favorites, «ملفاتي», continuous play and a live radio.
  * Umm Kulthum keeps the ids/keys it had before this was generalised, so saved progress carries over.
  */
-export type ArtistSlug = "umm" | "halim" | "fairuz";
+export type ArtistSlug = "umm" | "halim" | "fairuz" | "refaat";
 
 export interface Artist {
   slug: ArtistSlug;
@@ -28,6 +29,8 @@ export interface Artist {
   parse: ParseOpts;
   storeKeys: [string, string];
   libKey: string;
+  /** Recitations rather than songs: wording («التلاوات», «سورة») and religious category. */
+  quran?: boolean;
 }
 
 export const HALIM_SOURCES: UmmSource[] = [
@@ -45,6 +48,11 @@ export const FAIRUZ_SOURCES: UmmSource[] = [
   { key: "f1", item: "moharram1965_gmail_20171102", name: "Internet Archive — فيروزيات", url: "https://archive.org/details/moharram1965_gmail_20171102", kind: "mixed" },
   { key: "f3", item: "moharram1965_gmail_20171102_1234", name: "Internet Archive — فيروزيات (3)", url: "https://archive.org/details/moharram1965_gmail_20171102_1234", kind: "mixed" },
   { key: "bouquet", item: "AghaniFeyrouz", name: "Internet Archive — باقة من أغاني السيدة فيروز", url: "https://archive.org/details/AghaniFeyrouz", kind: "mixed" },
+];
+
+export const REFAAT_SOURCES: UmmSource[] = [
+  { key: "t243", item: "Tilawat-khasheea-nadira_Mohamed-Refat-mp3", name: "Internet Archive — باقة من التلاوات الخاشعة والنادرة للقارئ محمد رفعت (243 تلاوة)", url: "https://archive.org/details/Tilawat-khasheea-nadira_Mohamed-Refat-mp3", kind: "mixed" },
+  { key: "mukhtara", item: "moharram1965_gmail_20180227", name: "Internet Archive — فضيلة الشيخ محمد رفعت، تلاوات مختارة", url: "https://archive.org/details/moharram1965_gmail_20180227", kind: "mixed" },
 ];
 
 export const ARTISTS: Record<ArtistSlug, Artist> = {
@@ -107,6 +115,27 @@ export const ARTISTS: Record<ArtistSlug, Artist> = {
     parse: FAIRUZ_PARSE,
     storeKeys: ["smart-radio:fairuz-progress:v1", "fairuz-progress"],
     libKey: "smart-radio:fairuz-library:v1",
+  },
+  refaat: {
+    slug: "refaat",
+    prefix: "refaat:",
+    route: "/refaat",
+    api: "/api/refaat",
+    nameAr: "الشيخ محمد رفعت",
+    nameEn: "Sheikh Mohamed Refaat",
+    titleAr: "قيثارة السماء – الشيخ محمد رفعت",
+    titleEn: "Sheikh Mohamed Refaat",
+    subtitleAr: "التلاوات النادرة والأذان والتواشيح",
+    subtitleEn: "Rare recitations, adhan and tawasheeh",
+    mark: "🕌",
+    liveId: "refaat-live",
+    liveTitleAr: "إذاعة الشيخ محمد رفعت – بث مباشر",
+    liveDescAr: "إذاعة مخصصة للشيخ محمد رفعت على مدار الساعة إن وُجدت في دليل الإذاعات العالمي، يختارها التطبيق تلقائيًا. بث حي: لا تقديم ولا استكمال.",
+    sources: REFAAT_SOURCES,
+    parse: REFAAT_PARSE,
+    storeKeys: ["smart-radio:refaat-progress:v1", "refaat-progress"],
+    libKey: "smart-radio:refaat-library:v1",
+    quran: true,
   },
 };
 

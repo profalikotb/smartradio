@@ -535,5 +535,23 @@
     "category": null,
     "show": true,
     "section": true
+  },
+  {
+    "no": 32,
+    "name": "إذاعة الشيخ محمد رفعت",
+    "nameEn": null,
+    "url": null,
+    "urls": [],
+    "format": null,
+    "result": null,
+    "checkedOn": null,
+    "favourite": false,
+    "core": null,
+    "source": null,
+    "notes": "قسم الشيخ محمد رفعت: البث المباشر يُختار تلقائيًا من دليل الإذاعات إن وُجد",
+    "frequency": null,
+    "category": null,
+    "show": true,
+    "section": true
   }
 ]

@@ -1,4 +1,5 @@
 "use client";
+import { wordsOf } from "@/lib/umm/words";
 import { Icon } from "@/components/Icon";
 import { clientFor } from "@/lib/umm/client";
 import type { ArtistSlug } from "@/lib/umm/artists";
@@ -30,7 +31,7 @@ export function ArtistContinue({ slug, compact = false }: { slug: ArtistSlug; co
           {last.stationId === c.allId ? (ar ? " · الاستماع المتصل" : " · continuous") : local ? (ar ? " · ملفاتي" : " · my files") : ""}
         </span>
         <strong className="cc-title">
-          {song?.title ?? (local ? localTitle : null) ?? (ar ? "آخر أغنية" : "Last song")}
+          {song?.title ?? (local ? localTitle : null) ?? (ar ? wordsOf(c.artist).last : "Last")}
           {!compact && version ? ` — ${version.label}` : ""}
         </strong>
         <span className="cc-meta">

@@ -12,7 +12,8 @@ import type { Song } from "@/lib/umm/parse";
 import { normalize } from "@/lib/search/normalize";
 import { catalogById } from "@/lib/catalog";
 import { useLang, useMounted } from "@/lib/ui";
-import { arCount, REC, SONGS } from "@/lib/tafsir/format";
+import { arCount, REC } from "@/lib/tafsir/format";
+import { wordsOf } from "@/lib/umm/words";
 
 type Filter = "all" | "fav" | "recent" | "heard";
 
@@ -63,7 +64,7 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
 
       <div className="mode-tabs" role="tablist">
         <button role="tab" aria-selected={mode === "songs"} className={mode === "songs" ? "on" : ""} onClick={() => setMode("songs")}>
-          {ar ? "الأغاني" : "Songs"}
+          {ar ? wordsOf(c.artist).tab : wordsOf(c.artist).en.tab}
         </button>
         <button role="tab" aria-selected={mode === "radio"} className={mode === "radio" ? "on" : ""} onClick={() => setMode("radio")}>
           {ar ? "الإذاعة المستمرة" : "Continuous"}
@@ -75,10 +76,10 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
 
       <ArtistContinue slug={slug} />
 
-      {status === "loading" && !library && <p className="banner">{ar ? "جارٍ تحميل مكتبة الأغاني من المصدر…" : "Loading the song library…"}</p>}
+      {status === "loading" && !library && <p className="banner">{ar ? `جارٍ تحميل مكتبة ${wordsOf(c.artist).lib} من المصدر…` : "Loading the library…"}</p>}
       {status === "error" && !library && (
         <p className="banner banner-warn" role="alert">
-          {ar ? "تعذّر تحميل مكتبة الأغاني من Internet Archive الآن." : "Couldn't load the library from the Internet Archive."}{" "}
+          {ar ? `تعذّر تحميل مكتبة ${wordsOf(c.artist).lib} من Internet Archive الآن.` : "Couldn't load the library from the Internet Archive."}{" "}
           <button className="btn btn-sm btn-gold" onClick={() => c.loadLibrary(true)}>
             <Icon name="retry" size={14} /> {ar ? "إعادة المحاولة" : "Retry"}
           </button>
@@ -95,7 +96,7 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
           <div className="surah-tools">
             <label className="search-box">
               <Icon name="search" size={18} />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث باسم الأغنية…" : "Search songs…"} aria-label={ar ? "بحث في الأغاني" : "Search songs"} inputMode="search" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? wordsOf(c.artist).search : wordsOf(c.artist).en.search} aria-label={ar ? wordsOf(c.artist).searchLabel : wordsOf(c.artist).en.search} inputMode="search" />
             </label>
             <div className="chips" role="group">
               {(
@@ -111,7 +112,7 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
                 </button>
               ))}
             </div>
-            {library && <p className="hint">{ar ? `${arCount(library.songs.length, SONGS)} · ${arCount(library.songs.reduce((a, s) => a + s.versions.length, 0), REC)} من ${library.sources.filter((s) => s.ok).length} مصادر.` : `${library.songs.length} songs.`}</p>}
+            {library && <p className="hint">{ar ? `${arCount(library.songs.length, wordsOf(c.artist).count)} · ${arCount(library.songs.reduce((a, s) => a + s.versions.length, 0), REC)} من ${library.sources.filter((s) => s.ok).length} مصادر.` : `${library.songs.length} ${wordsOf(c.artist).en.count}.`}</p>}
           </div>
           <ul className="surah-list">
             {rows.map((s) => (
@@ -196,18 +197,16 @@ function RadioMode({ slug }: { slug: ArtistSlug }) {
 
       <section className="mode-card is-recorded">
         <span className="mode-tag tag-rec">📼 {ar ? "تسجيلات متتالية" : "PRE-RECORDED"}</span>
-        <h2>{ar ? "الاستماع المتصل – أغنية بعد أغنية" : "Continuous — song after song"}</h2>
+        <h2>{ar ? wordsOf(A).contTitle : wordsOf(A).en.cont}</h2>
         <p className="hint">
-          {ar
-            ? "كل أغاني المكتبة بترتيب عشوائي، أغنية بعد أغنية بلا توقف، ويُحفظ موضعك في كل أغنية. ليست بثًا مباشرًا."
-            : "The whole library shuffled, song after song; your place is saved. Not a live broadcast."}
+          {ar ? wordsOf(A).contDesc : "The whole library shuffled, one after another; your place is saved. Not a live broadcast."}
         </p>
         <div className="row gap-s wrap">
           <button className="btn btn-gold" disabled={!library} onClick={() => startContinuous(true)}>
             <Icon name="play" size={18} /> {ar ? "ابدأ الاستماع" : "Start"}
           </button>
           <button className="btn" disabled={!library} onClick={() => startContinuous(false)}>
-            {ar ? "أغنية جديدة" : "New song"}
+            {ar ? wordsOf(A).next : wordsOf(A).en.next}
           </button>
         </div>
         {snap.station?.id === c.allId && snap.stream?.label && <p className="hint">{(ar ? "يُشغَّل الآن: " : "Now: ") + snap.stream.label}</p>}

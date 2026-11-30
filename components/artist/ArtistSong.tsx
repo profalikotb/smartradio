@@ -1,4 +1,5 @@
 "use client";
+import { wordsOf } from "@/lib/umm/words";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { player, usePlayer } from "@/lib/player/controller";
@@ -26,7 +27,7 @@ export function ArtistSong({ slug, songKey: key }: { slug: ArtistSlug; songKey: 
   return (
     <div className="page tafsir-surah umm-song">
       <nav className="crumbs">
-        <Link href={A.route}>{ar ? "← كل الأغاني" : "← All songs"}</Link>
+        <Link href={A.route}>{ar ? `← ${wordsOf(A).all}` : wordsOf(A).en.all}</Link>
       </nav>
 
       {status === "loading" && !library && <p className="banner">{ar ? "جارٍ تحميل المكتبة…" : "Loading…"}</p>}
@@ -40,8 +41,8 @@ export function ArtistSong({ slug, songKey: key }: { slug: ArtistSlug; songKey: 
       )}
       {library && !song && (
         <section className="panel empty-surah" role="status">
-          <h2 className="section-title">{ar ? "الأغنية غير موجودة في المكتبة الحالية" : "Song not found"}</h2>
-          <Link href={A.route} className="btn">{ar ? "كل الأغاني" : "All songs"}</Link>
+          <h2 className="section-title">{ar ? wordsOf(A).missing : "Not found"}</h2>
+          <Link href={A.route} className="btn">{ar ? wordsOf(A).all : wordsOf(A).en.all.slice(2)}</Link>
         </section>
       )}
 

@@ -2482,3 +2482,23 @@ details.tech[open] > summary::before {
   color: inherit;
   cursor: pointer;
 }
+
+/* ===================== الشيخ محمد رفعت ===================== */
+.dash-btn.is-refaat {
+  border-color: color-mix(in srgb, #2e7d5b 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2e7d5b 14%, transparent));
+}
+.artist-refaat .umm-mark {
+  background: color-mix(in srgb, #2e7d5b 18%, transparent);
+}
+.artist-refaat .tafsir-sub,
+.continue-card.artist-refaat .cc-kicker {
+  color: #2e7d5b;
+}
+.continue-card.artist-refaat {
+  border-color: color-mix(in srgb, #2e7d5b 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2e7d5b 12%, transparent));
+}
+.continue-card.artist-refaat .cc-bar > span {
+  background: #2e7d5b;
+}

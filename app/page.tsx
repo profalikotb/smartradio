@@ -40,12 +40,14 @@ export default function Home() {
   const ummLast = CLIENTS.umm.store.use((p) => p.last);
   const halimLast = CLIENTS.halim.store.use((p) => p.last);
   const fairuzLast = CLIENTS.fairuz.store.use((p) => p.last);
+  const refaatLast = CLIENTS.refaat.store.use((p) => p.last);
   const khilafaLast = useK().last;
   const octoberLast = octoberStore.use((p) => p.last);
   const router = useRouter();
   CLIENTS.umm.useLibrary(); // warm the singer libraries so "continue" works in one tap
   CLIENTS.halim.useLibrary();
   CLIENTS.fairuz.useLibrary();
+  CLIENTS.refaat.useLibrary();
   // The most recent recorded listening across Tafsir and the singer sections.
   const latest = (
     [
@@ -53,6 +55,7 @@ export default function Home() {
       ["umm", ummLast?.at ?? 0],
       ["halim", halimLast?.at ?? 0],
       ["fairuz", fairuzLast?.at ?? 0],
+      ["refaat", refaatLast?.at ?? 0],
       ["khilafa", khilafaLast?.at ?? 0],
       ["october", octoberLast?.at ?? 0],
     ] as const
@@ -92,6 +95,10 @@ export default function Home() {
         <Link href="/halim" className="dash-btn is-halim">
           <span className="dash-ico" aria-hidden>🎙️</span>
           <span>{lang === "ar" ? "عبد الحليم حافظ" : "Abdel Halim"}</span>
+        </Link>
+        <Link href="/refaat" className="dash-btn is-refaat">
+          <span className="dash-ico" aria-hidden>🕌</span>
+          <span>{lang === "ar" ? "الشيخ محمد رفعت" : "Sheikh Refaat"}</span>
         </Link>
         <Link href="/fairuz" className="dash-btn is-fairuz">
           <span className="dash-ico" aria-hidden>🌙</span>

@@ -206,6 +206,10 @@ export interface ParseOpts {
   exclude: RegExp;
   /** Extra text removed anywhere in a name (album tags like «أغاني الحنين», "( Fairuz )"). */
   cleanup?: RegExp;
+  /** Re-group an identified title (e.g. recitations → their surah). */
+  group?: (title: string) => { song: string; detail: string } | null;
+  /** Sort key for the song list (default: alphabetical). */
+  order?: (songTitle: string) => number;
 }
 export const UMM_PARSE: ParseOpts = { translit: TRANSLIT, stripPrefix: /^أم كلثوم\s*[-–—]\s*/, exclude: /qur'?an|quran|قرآن|قران/i };
 export const HALIM_PARSE: ParseOpts = {
@@ -299,6 +303,13 @@ export function parseSeconds(len?: string): number {
 
 /** Title for one file: folder (Arabic) → distinctive Arabic metadata title → Arabic file name → known transliteration → Latin. */
 export function identify(f: IaFile, titleCounts: Map<string, number>, opts: ParseOpts = UMM_PARSE): { song: string; arabic: boolean; detail: string } | null {
+  const r = identifyRaw(f, titleCounts, opts);
+  if (!r || !opts.group) return r;
+  const g = opts.group(`${r.song} ${r.detail}`.trim());
+  return g ? { ...g, arabic: true } : null;
+}
+
+function identifyRaw(f: IaFile, titleCounts: Map<string, number>, opts: ParseOpts): { song: string; arabic: boolean; detail: string } | null {
   const c = compile(opts);
   let base = cleanBase(f.name).replace(opts.stripPrefix, "").replace(opts.stripPrefix, "").trim();
   if (opts.cleanup) base = base.replace(opts.cleanup, " ").replace(/\s+/g, " ").replace(/^[-–—\s]+|[-–—\s]+$/g, "").trim();
@@ -398,13 +409,14 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
     s.versions.sort((a, b) => rank(a) - rank(b) || (a.year ?? 0) - (b.year ?? 0) || coll.compare(a.label, b.label));
     for (const v of s.versions) v.title = `${s.title} — ${v.label}`;
   }
-  list.sort((a, b) => Number(b.arabic) - Number(a.arabic) || coll.compare(a.title, b.title));
+  const ord = opts.order;
+  list.sort((a, b) => (ord ? ord(a.title) - ord(b.title) : 0) || Number(b.arabic) - Number(a.arabic) || coll.compare(a.title, b.title));
   return { generatedAt: now.toISOString(), sources, songs: list };
 }
 
 /** Display names for the player ids "<prefix>all" / "<prefix>my" / "<prefix>s:<key>" (songs registered at runtime). */
 const names = new Map<string, string>();
-const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"] };
+const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"] };
 export function registerSongNames(lib: Library, prefix = "umm:") {
   for (const s of lib.songs) names.set(prefix + s.key, s.title);
 }
