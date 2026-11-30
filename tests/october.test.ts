@@ -47,3 +47,15 @@ describe("حديث الذكريات", () => {
     expect(ZEKRAYAT.cfg.category).toBe("culture");
   });
 });
+
+import { SHAHED, SHAHED_SONGS } from "@/lib/october";
+describe("شاهد على العصر", () => {
+  it("one entry per guest; two-part interviews kept together", () => {
+    expect(SHAHED_SONGS.length).toBe(50);
+    expect(new Set(SHAHED_SONGS.map((s) => s.title)).size).toBe(50);
+    const z = SHAHED_SONGS.find((s) => s.title === "د. أحمد زويل")!;
+    expect(z.parts).toHaveLength(2);
+    expect(SHAHED.idsOf(z)).toHaveLength(2);
+    expect(SHAHED_SONGS.every((s) => s.parts!.every((p) => p.dur > 300))).toBe(true);
+  });
+});
