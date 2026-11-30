@@ -8,6 +8,7 @@ import { useOnline, useT } from "@/lib/ui";
 import { useEffect } from "react";
 import { wireTafsirProgress } from "@/lib/tafsir/client";
 import "@/lib/umm/client"; // registers the Umm Kulthum section for progress saving
+import "@/lib/october"; // registers the October songs section
 import { update } from "@/lib/store";
 
 const NAV = [
@@ -80,6 +81,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/fairuz" className={`nav-item ${isOn(path, "/fairuz") ? "active" : ""}`}>
               <Icon name="music" />
               <span>{t.fairuz}</span>
+            </Link>
+            <Link href="/october" className={`nav-item ${isOn(path, "/october") ? "active" : ""}`}>
+              <Icon name="music" />
+              <span>{t.october}</span>
             </Link>
             <Link href="/khilafa" className={`nav-item ${isOn(path, "/khilafa") ? "active" : ""}`}>
               <Icon name="info" />
