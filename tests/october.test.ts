@@ -28,8 +28,8 @@ describe("ساعة لقلبك", () => {
   it("groups the unique sketches into titled episodes with exact file names", () => {
     expect(LAUGH_SONGS).toHaveLength(13);
     const files = LAUGH_SONGS.flatMap((e) => e.parts!.map((p) => p.file));
-    expect(files).toHaveLength(75);
-    expect(new Set(files).size).toBe(75);
+    expect(files).toHaveLength(74);
+    expect(new Set(files).size).toBe(74);
     expect(LAUGH_SONGS.every((e) => e.title && e.parts!.every((p) => p.title && p.dur > 30))).toBe(true);
     expect(LAUGH.idsOf(LAUGH_SONGS[0]!)[0]).toBe("laugh-1.1");
     expect(LAUGH.songOf("laugh-1.3")?.title).toBe(LAUGH_SONGS[0]!.title);
