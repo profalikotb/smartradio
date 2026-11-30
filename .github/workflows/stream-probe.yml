@@ -5,35 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - shell: bash {0}
-        run: |
-          mkdir out
-          while read id; do curl -sS -m 60 "https://archive.org/metadata/$id" -o "out/$id.json"; done < ids.txt
-          python3 - <<'PY'
-          import json,os,re,html
-          res={}
-          for fn in os.listdir('out'):
-              try: m=json.load(open('out/'+fn))
-              except Exception as e: print('BAD',fn); continue
-              md=m.get('metadata',{})
-              desc=md.get('description','')
-              if isinstance(desc,list): desc=' '.join(desc)
-              desc=html.unescape(re.sub(r'<[^>]+>',' ',desc)); desc=re.sub(r'\s+',' ',desc).strip()
-              files=[]
-              byname={f['name']:f for f in m.get('files',[])}
-              for f in m.get('files',[]):
-                  if f.get('source')!='original': continue
-                  if not re.search(r'MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A',f.get('format',''),re.I): continue
-                  play=f['name'] if re.search(r'mp3$',f['name'],re.I) and 'MP3' in f.get('format','') else None
-                  if not play:
-                      for g in m['files']:
-                          if g.get('original')==f['name'] and g.get('format')=='VBR MP3': play=g['name']
-                  ln=f.get('length') or (byname.get(play,{}).get('length') if play else '')
-                  files.append({'name':f['name'],'play':play,'title':f.get('title',''),'len':ln})
-              res[fn[:-5]]={'title':md.get('title',''),'date':md.get('date',''),'desc':desc[:1500],'files':files}
-          json.dump(res,open('res.json','w'),ensure_ascii=False)
-          print('JSONSTART'); print(json.dumps(res,ensure_ascii=False)); print('JSONEND')
-          PY
+        run: while read u; do echo "R $(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt
