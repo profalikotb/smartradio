@@ -5,14 +5,34 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 300
     steps:
-      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y jq >/dev/null
-      - name: metadata
+      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg jq >/dev/null && pip install -q faster-whisper==1.1.1
+      - name: transcribe
         run: |
           curl -sS -m 30 https://archive.org/metadata/LaughHour_Radio_Of_Cairo -o m.json
-          jq -c '.metadata | {title,description,date,subject}' m.json
-          echo "--- files (source, format, name, title, track, album, artist, length, size)"
-          jq -r '.files[] | select(.format|test("MP3|Flac|WAVE|VBR";"i")) | [.source,.format,.name,(.title//""),(.track//""),(.album//""),(.artist//.creator//""),(.length//""),(.size//"")] | @tsv' m.json | sort -t$'\t' -k3
-          echo "--- m3u"
-          curl -sS -m 20 -L https://archive.org/download/LaughHour_Radio_Of_Cairo/LaughHour_Radio_Of_Cairo_64kb.m3u | head -200
+          jq -r '.files[] | select(.format=="64Kbps MP3") | .name' m.json > names.txt
+          wc -l names.txt
+          mkdir -p a
+          while read n; do curl -sS -m 120 -L -o "a/$n" "https://archive.org/download/LaughHour_Radio_Of_Cairo/$n" || echo "DLFAIL $n"; done < names.txt
+          ls a | wc -l
+          cat > t.py <<'PY'
+          import json, os, subprocess, sys
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4)
+          out = {}
+          names = [l.strip() for l in open("names.txt") if l.strip()]
+          for n in names:
+              p = f"a/{n}"
+              dur = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip() or 0)
+              def seg(ss, t):
+                  subprocess.run(["ffmpeg","-v","error","-y","-ss",str(ss),"-t",str(t),"-i",p,"-ac","1","-ar","16000","/tmp/s.wav"])
+                  segs, _ = m.transcribe("/tmp/s.wav", language="ar", beam_size=1, vad_filter=True)
+                  return " ".join(s.text.strip() for s in segs)
+              head = seg(0, 75)
+              tail = seg(max(0, dur-35), 35) if dur > 110 else ""
+              out[n] = {"dur": round(dur,1), "head": head, "tail": tail}
+              print("CLIP", json.dumps({"n": n, **out[n]}, ensure_ascii=False), flush=True)
+          json.dump(out, open("t.json","w"), ensure_ascii=False)
+          PY
+          python3 t.py
