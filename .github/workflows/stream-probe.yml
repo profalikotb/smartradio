@@ -11,11 +11,10 @@ jobs:
       - name: transcribe
         run: |
           curl -sS -m 30 https://archive.org/metadata/LaughHour_Radio_Of_Cairo -o m.json
-          jq -r '.files[] | select(.format=="64Kbps MP3") | .name' m.json > names.txt
-          wc -l names.txt
+          printf "39_64kb.mp3\n43_64kb.mp3\n35_64kb.mp3\n36_64kb.mp3\n44_64kb.mp3\n0019_64kb.mp3\n" > names.txt
           mkdir -p a
           while read n; do curl -sS -m 120 -L -o "a/$n" "https://archive.org/download/LaughHour_Radio_Of_Cairo/$n" || echo "DLFAIL $n"; done < names.txt
-          ls a | wc -l
+          for n in $(cat names.txt); do echo "VOL $n $(ffmpeg -hide_banner -nostdin -i a/$n -af volumedetect -f null - 2>&1 | grep -E 'mean_volume|max_volume' | tr '\n' ' ')"; done
           cat > t.py <<'PY'
           import json, os, subprocess, sys
           import numpy as np
@@ -32,8 +31,8 @@ jobs:
                   if audio.size < 16000: return ""
                   segs, _ = m.transcribe(audio, language="ar", beam_size=1, vad_filter=True)
                   return " ".join(s.text.strip() for s in segs)
-              head = seg(0, 75)
-              tail = seg(max(0, dur-35), 35) if dur > 110 else ""
+              head = seg(0, dur)
+              tail = ""
               out[n] = {"dur": round(dur,1), "head": head, "tail": tail}
               print("CLIP", json.dumps({"n": n, **out[n]}, ensure_ascii=False), flush=True)
           json.dump(out, open("t.json","w"), ensure_ascii=False)
