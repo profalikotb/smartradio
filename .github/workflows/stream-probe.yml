@@ -5,25 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q faster-whisper==1.1.1
       - shell: bash {0}
-        run: |
-          cat > t.py <<'PY'
-          import json, subprocess, sys, numpy as np
-          from faster_whisper import WhisperModel
-          m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4)
-          for u in open("urls.txt"):
-              u=u.strip()
-              if not u: continue
-              raw = subprocess.run(["ffmpeg","-v","error","-t","150","-i",u,"-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout
-              a = np.frombuffer(raw, dtype=np.float32)
-              txt = ""
-              if a.size > 16000:
-                  segs,_ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
-                  txt = " ".join(s.text.strip() for s in segs)
-              print("CLIP", json.dumps({"u":u,"t":txt}, ensure_ascii=False), flush=True)
-          PY
-          python3 t.py
+        run: while read u; do echo "R $(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt
