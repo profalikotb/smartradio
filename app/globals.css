@@ -2685,3 +2685,9 @@ details.tech[open] > summary::before {
 .continue-card.is-qutuf .cc-bar > span {
   background: #2f7a5f;
 }
+
+/* ===================== قبس من نور النبوة (رابط خارجي لإذاعة القرآن الكريم) ===================== */
+.dash-btn.is-qabas {
+  border-color: color-mix(in srgb, #0b7a5c 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #0b7a5c 13%, transparent));
+}

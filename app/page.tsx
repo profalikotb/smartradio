@@ -127,6 +127,15 @@ export default function Home() {
           <span className="dash-ico" aria-hidden>🌿</span>
           <span>{lang === "ar" ? "قطوف الأدب" : "Qutuf Al-Adab"}</span>
         </Link>
+        <a
+          href="https://misrquran.gov.eg/programmes/details/592c26bf-dfec-4020-939f-3157b7c0c334"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="dash-btn is-qabas"
+        >
+          <span className="dash-ico" aria-hidden>✨</span>
+          <span>{lang === "ar" ? "قبس من نور النبوة" : "Qabas Min Nour Al-Nubuwwa"}</span>
+        </a>
         <Link href="/maktaba" className="dash-btn is-maktaba">
           <span className="dash-ico" aria-hidden>📚</span>
           <span>{lang === "ar" ? "مكتبة فلان" : "Library visits"}</span>
