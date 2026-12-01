@@ -5,37 +5,25 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q faster-whisper==1.1.1
       - shell: bash {0}
         run: |
-          while read term; do
-            [ -z "$term" ] && continue
-            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:(\"{t}\") OR description:(\"{t}\") OR subject:(\"{t}\") OR identifier:({t}*)) AND mediatype:audio"))' "$term")
-            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&rows=1000&output=json" -o s.json
-            echo "### TERM $term $(jq -r '.response.numFound' s.json)"
-            jq -r '.response.docs[] | [.identifier, (.title|tostring)] | @tsv' s.json >> all.tsv
-          done < terms.txt
-          sort -u all.tsv > u.tsv; wc -l u.tsv
-          mkdir out
-          for id in $(cut -f1 u.tsv); do curl -sS -m 60 "https://archive.org/metadata/$id" -o "out/$id.json"; done
-          python3 - <<'PY'
-          import json,os,re,html
-          res={}
-          for fn in os.listdir('out'):
-              try: m=json.load(open('out/'+fn))
-              except Exception: continue
-              md=m.get('metadata',{}); desc=md.get('description','')
-              if isinstance(desc,list): desc=' '.join(desc)
-              desc=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',desc))).strip()
-              files=[]
-              for f in m.get('files',[]):
-                  if f.get('source')!='original' or not re.search(r'MP3|Ogg|WAV|Flac|Windows Media|MPEG|AAC|M4A',f.get('format',''),re.I): continue
-                  play=f['name'] if 'MP3' in f.get('format','') else next((g['name'] for g in m['files'] if g.get('original')==f['name'] and g.get('format')=='VBR MP3'),None)
-                  ln=f.get('length','')
-                  if play and play!=f['name']: ln=next((g.get('length','') for g in m['files'] if g['name']==play),ln) or ln
-                  files.append({'name':f['name'],'play':play,'title':f.get('title',''),'len':ln})
-              res[fn[:-5]]={'title':md.get('title',''),'desc':desc[:700],'files':files}
-          print('JSONSTART'); print(json.dumps(res,ensure_ascii=False)); print('JSONEND')
+          cat > t.py <<'PY'
+          import json, subprocess, sys, numpy as np
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4)
+          for u in open("urls.txt"):
+              u=u.strip()
+              if not u: continue
+              raw = subprocess.run(["ffmpeg","-v","error","-t","150","-i",u,"-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout
+              a = np.frombuffer(raw, dtype=np.float32)
+              txt = ""
+              if a.size > 16000:
+                  segs,_ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
+                  txt = " ".join(s.text.strip() for s in segs)
+              print("CLIP", json.dumps({"u":u,"t":txt}, ensure_ascii=False), flush=True)
           PY
+          python3 t.py
