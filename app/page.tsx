@@ -7,7 +7,7 @@ import { TafsirContinue } from "@/components/TafsirContinue";
 import { ArtistContinue } from "@/components/artist/ArtistContinue";
 import { KhilafaContinue } from "@/components/KhilafaContinue";
 import { OctoberContinue } from "@/components/OctoberContinue";
-import { continueOctober, FATTAH, MAKTABA, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
+import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
 import { useK } from "@/lib/khilafa";
 import { useRouter } from "next/navigation";
@@ -52,6 +52,7 @@ export default function Home() {
   const tasgeelatLast = TASGEELAT.store.use((p) => p.last);
   const fattahLast = FATTAH.store.use((p) => p.last);
   const maktabaLast = MAKTABA.store.use((p) => p.last);
+  const qutufLast = QUTUF.store.use((p) => p.last);
   const router = useRouter();
   CLIENTS.umm.useLibrary(); // warm the singer libraries so "continue" works in one tap
   CLIENTS.halim.useLibrary();
@@ -75,6 +76,7 @@ export default function Home() {
       ["tasgeelat", tasgeelatLast?.at ?? 0],
       ["fattah", fattahLast?.at ?? 0],
       ["maktaba", maktabaLast?.at ?? 0],
+      ["qutuf", qutufLast?.at ?? 0],
     ] as const
   )
     .filter(([, at]) => at > 0)
@@ -120,6 +122,10 @@ export default function Home() {
         <Link href="/fairuz" className="dash-btn is-fairuz">
           <span className="dash-ico" aria-hidden>🌙</span>
           <span>{lang === "ar" ? "فيروز" : "Fairuz"}</span>
+        </Link>
+        <Link href="/qutuf" className="dash-btn is-qutuf">
+          <span className="dash-ico" aria-hidden>🌿</span>
+          <span>{lang === "ar" ? "قطوف الأدب" : "Qutuf Al-Adab"}</span>
         </Link>
         <Link href="/maktaba" className="dash-btn is-maktaba">
           <span className="dash-ico" aria-hidden>📚</span>
@@ -171,6 +177,10 @@ export default function Home() {
           onClick={() => {
             // Most recent of Tafsir / Umm Kulthum / Abdel Halim, then the last radio station.
             for (const k of latest) {
+              if (k === "qutuf") {
+                if (QUTUF.continueLast()) return;
+                continue;
+              }
               if (k === "maktaba") {
                 if (MAKTABA.continueLast()) return;
                 continue;
@@ -224,7 +234,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>

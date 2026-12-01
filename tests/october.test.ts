@@ -100,3 +100,13 @@ describe("زيارة إلى مكتبة فلان", () => {
     expect(MAKTABA.idsOf(MAKTABA_SONGS.find((s) => s.title === "الشاعر نزار قباني")!)).toHaveLength(2);
   });
 });
+
+import { QUTUF, QUTUF_SONGS } from "@/lib/october";
+describe("قطوف الأدب من كلام العرب", () => {
+  it("94 distinct titled episodes", () => {
+    expect(QUTUF_SONGS.length).toBe(94);
+    expect(new Set(QUTUF_SONGS.map((s) => s.title)).size).toBe(94);
+    expect(new Set(QUTUF_SONGS.map((s) => s.parts![0]!.file)).size).toBe(94);
+    expect(QUTUF.cfg.search).toBe(true);
+  });
+});
