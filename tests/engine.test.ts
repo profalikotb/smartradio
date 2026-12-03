@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BACKOFF_MS, CONNECT_TIMEOUT_MS, MAX_RETRIES_PER_STREAM, PlayerEngine, type AudioLike, type EngineDeps } from "@/lib/player/engine";
+import { BACKOFF_MS, CONNECT_TIMEOUT_MS, MAX_RETRIES_PER_STREAM, OFFLINE_GRACE_MS, STALL_TIMEOUT_MS, PlayerEngine, type AudioLike, type EngineDeps } from "@/lib/player/engine";
 import type { PlayableStation } from "@/lib/types";
 
 class FakeAudio implements AudioLike {
@@ -14,6 +14,7 @@ class FakeAudio implements AudioLike {
   duration = NaN;
   playbackRate = 1;
   defaultPlaybackRate = 1;
+  readyState = 0;
   plays = 0;
   loads: string[] = [];
   private l: Record<string, ((e?: unknown) => void)[]> = {};
@@ -205,6 +206,9 @@ describe("network loss and recovery", () => {
     audio.emit("playing");
     online = false;
     e.handleOffline();
+    // grace period: a phone's short network blip must not cut audio that still plays from its buffer
+    expect(e.getSnapshot().status).toBe("playing");
+    await vi.advanceTimersByTimeAsync(OFFLINE_GRACE_MS + 10);
     expect(e.getSnapshot().status).toBe("offline");
     online = true;
     e.handleOnline();
@@ -512,5 +516,61 @@ describe("recorded episodes (on-demand)", () => {
     audio.emit("playing");
     e.pause();
     expect(audio.src).toBe("");
+  });
+});
+
+
+describe("interruptions that must NOT cut the audio", () => {
+  it("a spurious 'stalled' while audio keeps advancing never reconnects", async () => {
+    const e = mk();
+    e.play(st("A", "https://a/1"));
+    await flush();
+    audio.emit("playing");
+    audio.currentTime = 10;
+    audio.emit("stalled");
+    audio.currentTime = 12;
+    audio.emit("timeupdate");
+    expect(e.getSnapshot().status).toBe("playing");
+    await vi.advanceTimersByTimeAsync(STALL_TIMEOUT_MS + 100);
+    expect(audio.loads).toHaveLength(1);
+    expect(e.getSnapshot().status).toBe("playing");
+  });
+
+  it("'stalled' with a full buffer (readyState ≥ 3) is ignored", async () => {
+    const e = mk();
+    e.play(st("A", "https://a/1"));
+    await flush();
+    audio.emit("playing");
+    audio.readyState = 4;
+    audio.emit("stalled");
+    expect(e.getSnapshot().status).toBe("playing");
+  });
+
+  it("a real stall (no progress) still reconnects after the timeout", async () => {
+    const e = mk();
+    e.play(st("A", "https://a/1"));
+    await flush();
+    audio.emit("playing");
+    audio.currentTime = 5;
+    audio.emit("waiting");
+    expect(e.getSnapshot().status).toBe("buffering");
+    await vi.advanceTimersByTimeAsync(STALL_TIMEOUT_MS + 100);
+    await vi.advanceTimersByTimeAsync(BACKOFF_MS[0]! + 500);
+    expect(audio.loads.length).toBeGreaterThan(1);
+  });
+
+  it("an offline blip that ends within the grace period keeps playing untouched", async () => {
+    const e = mk();
+    e.play(st("A", "https://a/1"));
+    await flush();
+    audio.emit("playing");
+    online = false;
+    e.handleOffline();
+    await vi.advanceTimersByTimeAsync(3000);
+    online = true;
+    e.handleOnline();
+    await vi.advanceTimersByTimeAsync(OFFLINE_GRACE_MS + 100);
+    expect(audio.loads).toHaveLength(1);
+    expect(e.getSnapshot().status).toBe("playing");
   });
 });

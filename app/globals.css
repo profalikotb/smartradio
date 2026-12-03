@@ -2686,21 +2686,10 @@ details.tech[open] > summary::before {
   background: #2f7a5f;
 }
 
-/* ===================== قبس من نور النبوة (رابط خارجي لإذاعة القرآن الكريم) ===================== */
-.dash-btn.is-qabas {
-  border-color: color-mix(in srgb, #0b7a5c 45%, var(--line));
-  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #0b7a5c 13%, transparent));
-}
-.qabas-mark {
-  background: color-mix(in srgb, #0b7a5c 16%, transparent);
-}
-.qabas .tafsir-sub,
-.continue-card.is-qabas .cc-kicker {
-  color: #0b7a5c;
-}
-.continue-card.is-qabas {
-  border-color: color-mix(in srgb, #0b7a5c 45%, var(--line));
-}
-.continue-card.is-qabas a.cc-btn {
-  text-decoration: none;
+.diag-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
 }

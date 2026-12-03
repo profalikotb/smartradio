@@ -6,6 +6,7 @@ import { restoreStation } from "@/lib/state";
 import { displayName, viewOf } from "@/lib/stations";
 import type { Settings } from "@/lib/state";
 import { useT } from "@/lib/ui";
+import { PlaybackDiag } from "@/components/PlaybackDiag";
 
 export default function SettingsPage() {
   const t = useT();
@@ -81,6 +82,8 @@ export default function SettingsPage() {
           </ul>
         )}
       </section>
+
+      <PlaybackDiag />
 
       <section className="panel">
         <h2 className="section-title">

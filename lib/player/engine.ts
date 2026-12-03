@@ -63,6 +63,8 @@ export interface AudioLike {
   duration?: number;
   playbackRate?: number;
   defaultPlaybackRate?: number;
+  /** HTMLMediaElement.readyState (3 = HAVE_FUTURE_DATA). */
+  readyState?: number;
 }
 
 export interface HlsLike {
@@ -92,10 +94,14 @@ export interface EngineDeps {
   startPositionFor?(station: PlayableStation, index: number): number | undefined;
   /** On-demand: a track played to its end. */
   onTrackEnded?(station: PlayableStation, index: number): void;
+  /** Diagnostics: every playback event worth knowing about (stalls, retries, errors…). */
+  onEvent?(event: string, data?: Record<string, unknown>): void;
 }
 
 export const CONNECT_TIMEOUT_MS = 15_000;
 export const STALL_TIMEOUT_MS = 20_000;
+/** A connection drop while audio is still playing from its buffer: wait this long before reacting. */
+export const OFFLINE_GRACE_MS = 10_000;
 export const MAX_RETRIES_PER_STREAM = 3;
 export const BACKOFF_MS = [1_000, 2_500, 6_000];
 export const MAX_PLAYLIST_SKIPS = 5;
@@ -118,6 +124,9 @@ export class PlayerEngine {
   private gen = 0;
   private timers = new Set<unknown>();
   private stallTimer: unknown = null;
+  /** currentTime when the last "waiting"/"stalled" arrived: if playback moves past it, the stall was spurious. */
+  private stallMark = 0;
+  private offlineTimer: unknown = null;
   private tick: unknown = null;
   private sleepTimer: unknown = null;
   private fadeTimer: unknown = null;
@@ -176,8 +185,13 @@ export class PlayerEngine {
     }
     const g = () => this.gen;
     a.addEventListener("playing", () => this.onPlaying(g()));
-    a.addEventListener("waiting", () => this.onWaiting(g()));
-    a.addEventListener("stalled", () => this.onWaiting(g()));
+    a.addEventListener("waiting", () => this.onWaiting(g(), "waiting"));
+    // Safari fires "stalled" whenever the download pauses — including when the buffer is simply full
+    // and audio keeps playing. Only a stall with no playable data ahead is a real one.
+    a.addEventListener("stalled", () => {
+      if (!a.paused && (a.readyState ?? 0) >= 3) return;
+      this.onWaiting(g(), "stalled");
+    });
     a.addEventListener("error", () => this.onError(g(), this.mediaErrorKind()));
     a.addEventListener("ended", () => this.onEnded(g()));
     const onMeta = () => {
@@ -198,6 +212,8 @@ export class PlayerEngine {
     a.addEventListener("loadedmetadata", onMeta);
     a.addEventListener("durationchange", onMeta);
     a.addEventListener("timeupdate", () => {
+      // Audio is moving again after a waiting/stalled event → it recovered by itself; never reconnect.
+      if (this.stallTimer && !a.paused && (a.currentTime ?? 0) > this.stallMark + 0.25) this.recovered(g());
       if (!this.snap.station?.onDemand || !a.src || this.pendingSeek !== undefined) return;
       const p = Math.floor(a.currentTime ?? 0);
       if (p !== this.snap.position) this.set({ position: p });
@@ -435,8 +451,28 @@ export class PlayerEngine {
   // ---------- network hooks ----------
   handleOffline() {
     const st = this.snap.status;
+    this.deps.onEvent?.("offline", { status: st });
+    if (st === "connecting") return this.goOffline();
+    if (st !== "playing" && st !== "buffering") return;
+    // Phones report short "offline" blips when switching cells / Wi-Fi. The audio element usually keeps
+    // playing from its buffer, so don't cut it: give the network a grace period first.
+    if (this.offlineTimer) return;
+    const gen = this.gen;
+    const mark = this.audio?.currentTime ?? 0;
+    this.offlineTimer = this.deps.setTimeout(() => {
+      this.offlineTimer = null;
+      if (gen !== this.gen || this.deps.isOnline()) return;
+      const a = this.audio;
+      if (a && !a.paused && (a.currentTime ?? 0) > mark + 1) return; // still playing from buffer: let it
+      this.goOffline();
+    }, OFFLINE_GRACE_MS);
+  }
+
+  private goOffline() {
+    const st = this.snap.status;
     if (st === "playing" || st === "buffering" || st === "connecting") {
       this.resumeWhenOnline = !this.intentionalPause;
+      if (this.snap.station?.onDemand && this.snap.position > 0) this.pendingSeek = this.snap.position;
       this.gen++;
       this.clearAttemptTimers();
       this.abort?.abort();
@@ -446,6 +482,11 @@ export class PlayerEngine {
   }
 
   handleOnline() {
+    this.deps.onEvent?.("online");
+    if (this.offlineTimer) {
+      this.deps.clearTimeout(this.offlineTimer);
+      this.offlineTimer = null;
+    }
     if (this.resumeWhenOnline && !this.intentionalPause && this.snap.station) {
       this.resumeWhenOnline = false;
       const st = this.snap.station;
@@ -491,6 +532,8 @@ export class PlayerEngine {
       inst.loadSource(url);
       inst.attachMedia(audio);
     } else {
+      // Recordings: let the browser buffer ahead as far as it likes (smooths slow servers).
+      audio.preload = this.snap.station?.onDemand ? "auto" : "none";
       audio.src = url;
     }
     if (this.snap.station?.onDemand) {
@@ -518,6 +561,7 @@ export class PlayerEngine {
     if (gen !== this.gen || gen === this.unlockGen || this.intentionalPause) return;
     this.clearAttemptTimers();
     const first = this.snap.status !== "playing";
+    if (first) this.deps.onEvent?.("playing", { from: this.snap.status });
     this.trackFails = 0;
     this.set({ status: "playing", attempt: 0, error: undefined, needsTap: false, retryAt: undefined });
     if (first && this.snap.station) this.deps.onPlaybackOk?.(this.snap.station.id);
@@ -527,18 +571,37 @@ export class PlayerEngine {
       }, 1000);
   }
 
-  private onWaiting(gen: number) {
+  private onWaiting(gen: number, kind: "waiting" | "stalled" = "waiting") {
     if (gen !== this.gen || gen === this.unlockGen || this.intentionalPause) return;
-    if (this.snap.status === "playing") this.set({ status: "buffering" });
+    const playing = this.snap.status === "playing";
+    if (playing) this.set({ status: "buffering" });
+    this.stallMark = this.audio?.currentTime ?? 0;
+    this.deps.onEvent?.(kind, { at: Math.round(this.stallMark) });
     if (this.stallTimer) this.deps.clearTimeout(this.stallTimer);
     this.stallTimer = this.deps.setTimeout(() => {
       this.stallTimer = null;
-      if (gen === this.gen && this.snap.status === "buffering") this.onError(gen, "timeout");
+      if (gen !== this.gen || this.snap.status !== "buffering") return;
+      const a = this.audio;
+      // Still advancing (spurious stall) → keep the connection, never tear it down.
+      if (a && !a.paused && (a.currentTime ?? 0) > this.stallMark + 0.25) return this.recovered(gen);
+      this.onError(gen, "timeout");
     }, STALL_TIMEOUT_MS);
+  }
+
+  /** A stall resolved by itself (audio is advancing again). */
+  private recovered(gen: number) {
+    if (gen !== this.gen || this.intentionalPause) return;
+    if (this.stallTimer) this.deps.clearTimeout(this.stallTimer);
+    this.stallTimer = null;
+    if (this.snap.status === "buffering") {
+      this.deps.onEvent?.("recovered");
+      this.set({ status: "playing", error: undefined });
+    }
   }
 
   private onError(gen: number, kind: ErrorKind) {
     if (gen !== this.gen || gen === this.unlockGen || this.intentionalPause) return;
+    this.deps.onEvent?.("error", { kind, attempt: this.snap.attempt, code: this.audio?.error?.code });
     this.clearAttemptTimers();
     this.teardownSource();
     if (kind === "offline" || !this.deps.isOnline()) {
@@ -552,6 +615,7 @@ export class PlayerEngine {
     if (!permanent && attempt < MAX_RETRIES_PER_STREAM) {
       const delay = BACKOFF_MS[attempt]! + Math.floor(Math.random() * 400);
       const nextGen = ++this.gen;
+      this.deps.onEvent?.("retry", { attempt: attempt + 1, delay });
       this.set({ attempt: attempt + 1, status: "buffering", error: kind, retryAt: this.deps.now() + delay });
       this.armTimer(nextGen, delay, () => void this.attempt(nextGen));
       return;

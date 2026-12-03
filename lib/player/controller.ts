@@ -1,4 +1,5 @@
 "use client";
+import { diagLog } from "./diag";
 import { catalogById } from "../catalog";
 import { useSyncExternalStore } from "react";
 import { PlayerEngine, type ErrorKind, type HlsLike, type PlayerSnapshot } from "./engine";
@@ -64,6 +65,10 @@ class Controller {
       silentSrc: silentWav(),
       startPositionFor: (st, i) => this.hooks.startPositionFor?.(st, i),
       onTrackEnded: (st, i) => this.hooks.onTrackEnded?.(st, i),
+      onEvent: (ev, data) => {
+        const snap = this.engine?.getSnapshot();
+        diagLog(ev, { station: snap?.station?.id, url: snap?.stream?.url }, data);
+      },
       onPlaybackOk: (id) => {
         if (this.engine.getSnapshot().station?.onDemand) return; // recordings keep their own history
         this.refreshedAfterFail.delete(id);
@@ -255,17 +260,33 @@ class Controller {
   }
 
   private lastMeta = "";
+  private lastState: MediaSessionPlaybackState | "" = "";
+  private lastPosSig = "";
+  private lastPos: { position: number; at: number } | null = null;
   private syncMediaSession() {
     const snap = this.engine.getSnapshot();
     const ms = navigator.mediaSession;
-    ms.playbackState = snap.status === "playing" || snap.status === "buffering" ? "playing" : snap.status === "idle" ? "none" : "paused";
+    const state: MediaSessionPlaybackState = snap.status === "playing" || snap.status === "buffering" ? "playing" : snap.status === "idle" ? "none" : "paused";
+    if (state !== this.lastState) {
+      this.lastState = state;
+      ms.playbackState = state;
+    }
     const st = snap.station;
     if (!st) return;
+    // Position: only when something the OS can't extrapolate changed (track, duration, speed, a seek, play/pause).
+    // Calling it on every tick churns the iOS media session for nothing.
     if (st.onDemand && "setPositionState" in ms && snap.duration > 0) {
-      try {
-        ms.setPositionState({ duration: snap.duration, position: Math.min(snap.position, snap.duration), playbackRate: snap.rate });
-      } catch {
-        /* invalid state while loading */
+      const now = Date.now();
+      const expected = this.lastPos ? this.lastPos.position + (state === "playing" ? ((now - this.lastPos.at) / 1000) * snap.rate : 0) : -1;
+      const sig = `${st.id}|${snap.streamIndex}|${snap.duration}|${snap.rate}|${state}`;
+      if (sig !== this.lastPosSig || Math.abs(snap.position - expected) > 3) {
+        this.lastPosSig = sig;
+        this.lastPos = { position: snap.position, at: now };
+        try {
+          ms.setPositionState({ duration: snap.duration, position: Math.min(snap.position, snap.duration), playbackRate: snap.rate });
+        } catch {
+          /* invalid state while loading */
+        }
       }
     }
     const s = getState();

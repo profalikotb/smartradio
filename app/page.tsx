@@ -9,8 +9,6 @@ import { KhilafaContinue } from "@/components/KhilafaContinue";
 import { OctoberContinue } from "@/components/OctoberContinue";
 import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
-import { QabasContinue } from "@/components/QabasContinue";
-import { qabasStore } from "@/lib/qabas";
 import { useK } from "@/lib/khilafa";
 import { useRouter } from "next/navigation";
 import { CLIENTS } from "@/lib/umm/client";
@@ -55,7 +53,6 @@ export default function Home() {
   const fattahLast = FATTAH.store.use((p) => p.last);
   const maktabaLast = MAKTABA.store.use((p) => p.last);
   const qutufLast = QUTUF.store.use((p) => p.last);
-  const qabasAt = qabasStore.use((p) => p.last?.at ?? 0);
   const router = useRouter();
   CLIENTS.umm.useLibrary(); // warm the singer libraries so "continue" works in one tap
   CLIENTS.halim.useLibrary();
@@ -129,10 +126,6 @@ export default function Home() {
         <Link href="/qutuf" className="dash-btn is-qutuf">
           <span className="dash-ico" aria-hidden>🌿</span>
           <span>{lang === "ar" ? "قطوف الأدب" : "Qutuf Al-Adab"}</span>
-        </Link>
-        <Link href="/qabas" className="dash-btn is-qabas">
-          <span className="dash-ico" aria-hidden>✨</span>
-          <span>{lang === "ar" ? "قبس من نور النبوة" : "Qabas Min Nour Al-Nubuwwa"}</span>
         </Link>
         <Link href="/maktaba" className="dash-btn is-maktaba">
           <span className="dash-ico" aria-hidden>📚</span>
@@ -241,10 +234,6 @@ export default function Home() {
         </button>
       </nav>
 
-      {/* «قبس من نور النبوة» plays on the station's site, so it gets its own card only when it was the most recent activity. */}
-      {qabasAt > Math.max(tafsirLast?.at ?? 0, ummLast?.at ?? 0, halimLast?.at ?? 0, fairuzLast?.at ?? 0, refaatLast?.at ?? 0, khilafaLast?.at ?? 0, octoberLast?.at ?? 0, wataniyatLast?.at ?? 0, laughLast?.at ?? 0, zekrayatLast?.at ?? 0, shahedLast?.at ?? 0, jahinLast?.at ?? 0, tasgeelatLast?.at ?? 0, fattahLast?.at ?? 0, maktabaLast?.at ?? 0, qutufLast?.at ?? 0) ? (
-        <QabasContinue compact />
-      ) : null}
       {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
