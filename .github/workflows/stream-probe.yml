@@ -5,14 +5,12 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          for c in "https://www.youtube.com/@EgyptianRadio" "https://www.youtube.com/@MasperoZaman" "https://www.youtube.com/@RadioMaspero"; do
-            for q in "جناح يمامة" "تتفتح الزهور" "Wing of a Dove" "Flowers Bloom"; do
-              yt-dlp --flat-playlist --print "Y	$c	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>&1 | grep -v "^WARNING" | head -8
-            done
+          c="https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A"
+          for q in "جناح يمامة" "تتفتح الزهور" "الدنيا على جناح" "Wing of a Dove" "Tomorrow the Flowers"; do
+            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>&1 | grep -v "^WARNING" | head -6
           done
-          yt-dlp --flat-playlist --print "C	%(channel)s	%(channel_url)s" "ytsearch3:الإذاعة المصرية المسلسل الإذاعي نسخة مجمعة" "ytsearch3:Radio Maspero راديو ماسبيرو المسلسل الاذاعي" "ytsearch3:ماسبيرو زمان شاهد على العصر" 2>/dev/null | sort -u
