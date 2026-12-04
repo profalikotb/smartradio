@@ -7,18 +7,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          : > ids.tsv
-          for q in 'شاهد على العصر' 'شاهد على العصر عمر بطيشة' 'شاهد العصر' 'المسيري' 'المسيرى' 'الشعراوي' 'الشعراوى' 'مصطفى محمود' 'دريد لحام' 'الشرقاوي' 'الشرقاوى' 'فاروق خورشيد' 'صلاح طاهر' 'أحمد شفيق' 'احمد شفيق' 'جاد الحق' 'عبد المنعم النمر' 'الرخاوي' 'الرخاوى' 'رفعت المحجوب' 'سيد مرعى' 'فاتن حمامة' 'كمال أبو المجد' 'مفيدة عبد الرحمن' 'عمر بطيشة' 'بطيشة'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=1000" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"' >> ids.tsv
-          done
-          sort -u ids.tsv > all.tsv; wc -l all.tsv
-          grep -Ei "شاهد|عصر|المسير|الشعراو|مصطفى محمود|دريد|الشرقاو|خورشيد|صلاح طاهر|شفيق|جاد الحق|النمر|الرخاو|المحجوب|مرع|فاتن|المجد|مفيدة|عبد الوهاب" all.tsv | cut -f1 | sort -u > u.txt; wc -l u.txt
-          cat > f.sh <<'SH'
-          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i")) | "F\t\($id)\t\(.name)\t\(.length//"")"' 2>/dev/null
-          SH
-          sed -i 's/^          //' f.sh
-          xargs -a u.txt -P 16 -n 1 bash f.sh > files.tsv
-          wc -l files.tsv
-          grep -Ei "شاهد|عصر" files.tsv; echo ====; grep -Ei "المسير|الشعراو|مصطفى محمود|دريد|الشرقاو|خورشيد|صلاح طاهر|شفيق|جاد الحق|النمر|الرخاو|المحجوب|مرع|فاتن|أبو المجد|ابو المجد|مفيدة" files.tsv | grep -vEi "شاهد|عصر"
+          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1
+          pip -q install faster-whisper==1.1.1 numpy yt-dlp >/dev/null 2>&1
+          for q in "شاهد على العصر عمر بطيشة" "شاهد على العصر الشعراوي عمر بطيشة" "شاهد على العصر مصطفى محمود إذاعة" "شاهد على العصر دريد لحام عمر بطيشة" "شاهد على العصر المسيري عمر بطيشة" "شاهد على العصر عبد الرحمن الشرقاوي إذاعة" "شاهد على العصر فاروق خورشيد" "شاهد على العصر صلاح طاهر" "شاهد على العصر محمد عبد الوهاب عمر بطيشة" "شاهد على العصر أحمد شفيق الإذاعة"; do
+            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch15:$q" 2>/dev/null
+          done | sort -u
+          cat > t.py <<'PY'
+          import subprocess, numpy as np, urllib.parse, json
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          for line in open("list.tsv", encoding="utf-8"):
+              item, name = line.rstrip("\n").split("\t")
+              url = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}"
+              raw = subprocess.run(["ffmpeg","-v","quiet","-sseof","-45","-i",url,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True).stdout
+              a = np.frombuffer(raw, np.float32)
+              segs, _ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
+              print("END", name, "|", " ".join(s.text.strip() for s in segs), flush=True)
+          PY
+          sed -i 's/^          //' t.py
+          python3 t.py
