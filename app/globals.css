@@ -2784,3 +2784,9 @@ details.tech[open] > summary::before {
 .part-err {
   color: var(--danger, #c0392b);
 }
+
+.related-link {
+  display: inline-flex;
+  margin: 4px 0 8px;
+  text-decoration: none;
+}

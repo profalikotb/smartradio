@@ -188,3 +188,29 @@ export function resumePoint(s: KState): { index: number; pos: number } | null {
 }
 
 export const isYtId = (id: string) => /^[\w-]{11}$/.test(id);
+
+/** «شاهد على العصر» episodes that exist only (or longer) on the official Egyptian Radio / Maspero Zaman channels. */
+export const SHAHED_YT_SERIES = createYtSeries({
+  slug: "shahedyt",
+  route: "/shahed-yt",
+  storeKey: "smart-radio:shahed-yt:v1",
+  titleAr: "شاهد على العصر – حلقات يوتيوب",
+  titleEn: "Shahed Ala El-Asr — YouTube episodes",
+  subAr: "نسخ أطول وحلقات غير موجودة في الأرشيف · قناتا «ماسبيرو زمان» و«الإذاعة المصرية» الرسميتان",
+  subEn: "Longer versions and extra episodes from the official Maspero Zaman and Egyptian Radio channels",
+  mark: "📺",
+  videos: [
+    { id: "oNoflCcVXSw", title: "أحمد بهجت (النسخة الكاملة – 62 دقيقة)" },
+    { id: "BG4O9jSs9do", title: "أنيس منصور" },
+    { id: "Mbm0lrU2wx8", title: "حلمي بكر" },
+    { id: "Q9-UiJsWkG8", title: "د. عبد القادر حاتم – أسرار حرب أكتوبر 1973" },
+    { id: "PDvGf5gvqbU", title: "صلاح طاهر (نسخة أطول – 25 دقيقة)" },
+    { id: "2kBXOfMfORY", title: "الشيخ محمد متولي الشعراوي (نسخة أطول – 27 دقيقة)" },
+    { id: "eQHvPPU33Mo", title: "محمود أمين العالم – الجزء 1" },
+    { id: "h-2P9BWBQwQ", title: "محمود أمين العالم – الجزء 2" },
+  ],
+  sourceUrl: "https://www.youtube.com/playlist?list=PLUOtJ4Uut5UKCHz5GzpUfmAIb6_nXhbiA",
+  sourceLabelAr: "افتح قائمة «شاهد على العصر» على ماسبيرو زمان",
+  channelUrl: "https://www.youtube.com/playlist?list=PLU-ZPntr7KxZzuelmG-4Uf2zjk4vildhy",
+  channelLabelAr: "قائمة «شاهد على العصر» على قناة الإذاعة المصرية",
+});

@@ -43,6 +43,8 @@ export interface CollectionConfig {
   unit?: "song" | "episode";
   /** Show a search box over the list. */
   search?: boolean;
+  /** A related section (e.g. official YouTube episodes) linked under the header. */
+  related?: { href: string; labelAr: string; labelEn: string };
 }
 
 export interface Collection {

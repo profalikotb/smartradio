@@ -110,3 +110,18 @@ describe("قطوف الأدب من كلام العرب", () => {
     expect(QUTUF.cfg.search).toBe(true);
   });
 });
+
+
+import { SHAHED_YT_SERIES, isYtId } from "@/lib/khilafa";
+describe("شاهد على العصر: excerpt labels + YouTube episodes", () => {
+  it("labels the short excerpts in شاهد على العصر only", () => {
+    const short = SHAHED_SONGS.filter((s) => (s.parts ?? []).reduce((a, p) => a + p.dur, 0) < 1300);
+    for (const s of short) expect(s.note, s.title).toBeTruthy();
+    expect(ZEKRAYAT_SONGS.some((s) => s.note?.includes("مقتطف فقط"))).toBe(false);
+  });
+  it("lists only valid official video ids", () => {
+    const v = SHAHED_YT_SERIES.cfg.videos!;
+    expect(v).toHaveLength(8);
+    for (const x of v) expect(isYtId(x.id)).toBe(true);
+  });
+});

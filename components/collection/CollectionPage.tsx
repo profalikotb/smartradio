@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { CollectionContinue } from "./CollectionContinue";
 import { COLLECTIONS, type CollectionSlug } from "@/lib/october";
@@ -43,6 +44,12 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
           <p className="tafsir-sub">{ar ? cfg.subAr : cfg.subEn}</p>
         </div>
       </header>
+
+      {cfg.related && (
+        <Link href={cfg.related.href} className="btn btn-sm related-link">
+          {ar ? cfg.related.labelAr : cfg.related.labelEn} ←
+        </Link>
+      )}
 
       <CollectionContinue slug={slug} />
 
