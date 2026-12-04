@@ -5,13 +5,18 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          curl -sS -m 30 -L -A "Mozilla/5.0" "https://www.youtube.com/@ta9ueen" -o ch.html
-          cid=$(grep -o '"externalId":"UC[^"]*"' ch.html | head -1 | cut -d'"' -f4); [ -z "$cid" ] && cid=$(grep -o 'channel_id=UC[A-Za-z0-9_-]*' ch.html | head -1 | cut -d= -f2)
-          [ -z "$cid" ] && cid=$(grep -o '"browseId":"UC[^"]*"' ch.html | head -1 | cut -d'"' -f4)
-          echo "CID $cid"
-          for i in 1 2 3; do curl -sS -m 30 -o feed.xml -w "HTTP %{http_code}\n" "https://www.youtube.com/feeds/videos.xml?channel_id=$cid"; done
-          grep -o "<yt:videoId>[^<]*</yt:videoId>\|<title>[^<]*</title>\|<published>[^<]*</published>" feed.xml | head -60
+          while read term; do
+            [ -z "$term" ] && continue
+            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:(\"{t}\") OR description:(\"{t}\")) AND mediatype:audio"))' "$term")
+            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&rows=50&output=json" | jq -r '.response.docs[] | [.identifier, (.title|tostring)] | @tsv'
+          done < terms.txt | sort -u > u.tsv
+          cat u.tsv
+          # also search inside the Fairuz items already used
+          for id in Fairuz_201802 moharram1965_gmail_20171102 moharram1965_gmail_20171102_1234 AghaniFeyrouz $(cut -f1 u.tsv); do
+            curl -sS -m 60 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[] | select(.format|test("MP3|Ogg|Flac|WAV";"i")) | [$id, .name, .format, .source, (.title//""), (.length//"")] | @tsv' | grep -iE "كتب|ktob|ktib|esmak|ismak|اسمك|إسمك" 
+          done
