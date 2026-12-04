@@ -141,3 +141,13 @@ describe("المسلسلات الإذاعية", () => {
     expect(titles).toContain("سمارة");
   });
 });
+
+import { QAL_SONGS } from "@/lib/qal";
+describe("قال الفيلسوف", () => {
+  it("has unique topics and real files", () => {
+    expect(QAL_SONGS.length).toBeGreaterThan(200);
+    const t = QAL_SONGS.map((s) => s.title);
+    expect(new Set(t).size).toBe(t.length);
+    for (const s of QAL_SONGS) expect(s.parts![0]!.dur).toBeGreaterThan(120);
+  });
+});

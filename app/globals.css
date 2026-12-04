@@ -2809,3 +2809,22 @@ details.tech[open] > summary::before {
 .continue-card.is-serials .cc-bar > span {
   background: #8a3b5c;
 }
+
+/* ===================== قال الفيلسوف ===================== */
+.dash-btn.is-qal {
+  border-color: color-mix(in srgb, #5b5a8a 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #5b5a8a 13%, transparent));
+}
+.qal-mark {
+  background: color-mix(in srgb, #5b5a8a 16%, transparent);
+}
+.qal .tafsir-sub,
+.continue-card.is-qal .cc-kicker {
+  color: #5b5a8a;
+}
+.continue-card.is-qal {
+  border-color: color-mix(in srgb, #5b5a8a 45%, var(--line));
+}
+.continue-card.is-qal .cc-bar > span {
+  background: #5b5a8a;
+}

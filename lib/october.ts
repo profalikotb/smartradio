@@ -1,6 +1,7 @@
 "use client";
 import { createCollection, type ColSong } from "./collections";
 import { SERIALS } from "./serials";
+import { QAL } from "./qal";
 
 /**
  * «أغاني نصر أكتوبر 1973» — hand-picked from the Internet Archive item "Album_Wataniyat_Songs"
@@ -694,7 +695,7 @@ export const QUTUF = createCollection({
   search: true,
 });
 
-export const COLLECTIONS = { serials: SERIALS, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
+export const COLLECTIONS = { serials: SERIALS, qal: QAL, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------
