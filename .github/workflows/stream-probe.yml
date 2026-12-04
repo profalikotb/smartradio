@@ -10,5 +10,7 @@ jobs:
       - shell: bash {0}
         run: |
           pip install -q -U yt-dlp
-          yt-dlp --flat-playlist --print "PL|%(playlist_index)s|%(id)s|%(title)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>&1 | grep "^PL|" | sed -n '1,3p;$p'
-          yt-dlp --flat-playlist --print "PL|%(playlist_index)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>&1 | grep -c "^PL|"
+          cid=$(yt-dlp --flat-playlist --playlist-items 1 --print "%(channel_id)s" "https://www.youtube.com/@ta9ueen/videos" 2>/dev/null | head -1)
+          echo "CID $cid"
+          curl -sS -m 30 -o feed.xml -w "HTTP %{http_code}\n" "https://www.youtube.com/feeds/videos.xml?channel_id=$cid"
+          grep -o "<yt:videoId>[^<]*</yt:videoId>\|<title>[^<]*</title>\|<published>[^<]*</published>" feed.xml | head -60
