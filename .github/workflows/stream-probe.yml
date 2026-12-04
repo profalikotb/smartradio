@@ -5,16 +5,12 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          while read term; do
-            [ -z "$term" ] && continue
-            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:({t}) OR creator:({t}) OR subject:({t})) AND mediatype:audio"))' "$term")
-            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&rows=600&output=json" | jq -r '.response.docs[].identifier'
-          done < terms.txt | sort -u > ids.txt
-          cat ids.txt | xargs -P 8 -I{} sh -c 'curl -sS -m 60 "https://archive.org/metadata/{}" | jq -r --arg id "{}" ".files[]? | select(.format|test(\"MP3|Ogg|Flac|WAV\";\"i\")) | select(.source==\"original\" or .format==\"VBR MP3\") | [\$id, .name, .format, .source, (.title//\"\"), (.length//\"\")] | @tsv" 2>/dev/null' > files.tsv
-          wc -l files.tsv
-          grep -iE "شادي|شادى|shadi|shady|chadi" files.tsv | grep -viE "شادية|شاديه|shadia|shadya"
+          for id in ward2u_2_201704 03-la-fleur-des-cites fairuoz-mp-3-160-k; do
+            curl -sS -m 60 -o m.json -w "T $id %{http_code} %{size_download} %{time_total}\n" "https://archive.org/metadata/$id"
+            jq -r '.files | length' m.json
+            jq -r '.files[] | select(.name|test("Shad|Ana_We";"i")) | [.name,.format,.source,(.title//""),(.length//"")] | @tsv' m.json
+          done
