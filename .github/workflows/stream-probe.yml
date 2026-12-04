@@ -9,11 +9,16 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
-          : > ids.txt
-          for q in 'شاهد على العصر' 'شاهد على العصر عمر بطيشة' 'شاهد العصر' 'المسيري' 'الشعراوي شاهد' 'مصطفى محمود شاهد' 'دريد لحام' 'الشرقاوي' 'فاروق خورشيد' 'صلاح طاهر' 'أحمد شفيق' 'عبد الوهاب عمر بطيشة' 'جاد الحق' 'عبد المنعم النمر' 'يحيى الرخاوي' 'رفعت المحجوب' 'سيد مرعي' 'فاتن حمامة عمر بطيشة' 'كمال أبو المجد' 'مفيدة عبد الرحمن' 'عمر بطيشة'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "rows=400" --data-urlencode "output=json" | jq -r '.response.docs[].identifier' >> ids.txt
+          : > ids.tsv
+          for q in 'شاهد على العصر' 'شاهد على العصر عمر بطيشة' 'شاهد العصر' 'المسيري' 'المسيرى' 'الشعراوي' 'الشعراوى' 'مصطفى محمود' 'دريد لحام' 'الشرقاوي' 'الشرقاوى' 'فاروق خورشيد' 'صلاح طاهر' 'أحمد شفيق' 'احمد شفيق' 'جاد الحق' 'عبد المنعم النمر' 'الرخاوي' 'الرخاوى' 'رفعت المحجوب' 'سيد مرعى' 'فاتن حمامة' 'كمال أبو المجد' 'مفيدة عبد الرحمن' 'عمر بطيشة' 'بطيشة'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=1000" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"' >> ids.tsv
           done
-          sort -u ids.txt > u.txt; wc -l u.txt
-          while read id; do
-            curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i")) | "F\t\($id)\t\(.name)\t\(.length//"")"' 2>/dev/null
-          done < u.txt | grep -Ei "شاهد|عصر|بطيشة|المسيري|المسيرى|الشعراوي|الشعراوى|مصطفى محمود|دريد|الشرقاوي|الشرقاوى|خورشيد|صلاح طاهر|شفيق|عبد الوهاب|جاد الحق|النمر|الرخاوي|الرخاوى|المحجوب|مرعي|مرعى|فاتن|أبو المجد|ابو المجد|مفيدة"
+          sort -u ids.tsv > all.tsv; wc -l all.tsv
+          grep -Ei "شاهد|عصر|المسير|الشعراو|مصطفى محمود|دريد|الشرقاو|خورشيد|صلاح طاهر|شفيق|جاد الحق|النمر|الرخاو|المحجوب|مرع|فاتن|المجد|مفيدة|عبد الوهاب" all.tsv | cut -f1 | sort -u > u.txt; wc -l u.txt
+          cat > f.sh <<'SH'
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i")) | "F\t\($id)\t\(.name)\t\(.length//"")"' 2>/dev/null
+          SH
+          sed -i 's/^          //' f.sh
+          xargs -a u.txt -P 16 -n 1 bash f.sh > files.tsv
+          wc -l files.tsv
+          grep -Ei "شاهد|عصر" files.tsv; echo ====; grep -Ei "المسير|الشعراو|مصطفى محمود|دريد|الشرقاو|خورشيد|صلاح طاهر|شفيق|جاد الحق|النمر|الرخاو|المحجوب|مرع|فاتن|أبو المجد|ابو المجد|مفيدة" files.tsv | grep -vEi "شاهد|عصر"
