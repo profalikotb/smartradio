@@ -21,6 +21,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const playingId = snap.station?.id.startsWith(cfg.prefix) ? snap.station.streams[snap.streamIndex]?.id : undefined;
   const active = snap.status === "playing" || snap.status === "buffering";
   const ep1 = cfg.unit === "episode";
+  const ser = cfg.unit === "serial";
   const list = useMemo(
     () => {
       const nq = normalize(q.trim());
@@ -127,14 +128,14 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
             </li>
           );
         })}
-        {!list.length && <li className="muted">{ar ? (ep1 ? "لا توجد حلقات في هذا الاختيار." : "لا توجد أغانٍ في هذا الاختيار.") : "Nothing here."}</li>}
+        {!list.length && <li className="muted">{ar ? (ser ? "لا توجد مسلسلات في هذا الاختيار." : ep1 ? "لا توجد حلقات في هذا الاختيار." : "لا توجد أغانٍ في هذا الاختيار.") : "Nothing here."}</li>}
       </ul>
       <p className="hint">
         {ar ? "المصدر: " : "Source: "}
         <a href={c.source} target="_blank" rel="noreferrer">
           Internet Archive — {ar ? cfg.sourceNameAr : cfg.item}
         </a>
-        {ar ? (ep1 ? ". يُحفظ موضع كل حلقة تلقائيًا، والتشغيل متصل حلقة بعد حلقة بلا إعلانات." : ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات.") : ". Position saved; plays continuously, no ads."}
+        {ar ? (ser ? ". يُحفظ موضعك في كل مسلسل تلقائيًا، والتشغيل متصل مسلسل بعد مسلسل بلا إعلانات." : ep1 ? ". يُحفظ موضع كل حلقة تلقائيًا، والتشغيل متصل حلقة بعد حلقة بلا إعلانات." : ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات.") : ". Position saved; plays continuously, no ads."}
       </p>
     </div>
   );

@@ -39,8 +39,8 @@ export interface CollectionConfig {
   /** Singer filter chips (label → singer value). */
   singers?: string[];
   category?: "music" | "culture";
-  /** Wording: «أغنية» (default) or «حلقة». */
-  unit?: "song" | "episode";
+  /** Wording: «أغنية» (default), «حلقة» or «مسلسل». */
+  unit?: "song" | "episode" | "serial";
   /** Show a search box over the list. */
   search?: boolean;
   /** A related section (e.g. official YouTube episodes) linked under the header. */

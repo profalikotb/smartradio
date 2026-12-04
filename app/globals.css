@@ -2790,3 +2790,22 @@ details.tech[open] > summary::before {
   margin: 4px 0 8px;
   text-decoration: none;
 }
+
+/* ===================== المسلسلات الإذاعية ===================== */
+.dash-btn.is-serials {
+  border-color: color-mix(in srgb, #8a3b5c 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #8a3b5c 13%, transparent));
+}
+.serials-mark {
+  background: color-mix(in srgb, #8a3b5c 16%, transparent);
+}
+.serials .tafsir-sub,
+.continue-card.is-serials .cc-kicker {
+  color: #8a3b5c;
+}
+.continue-card.is-serials {
+  border-color: color-mix(in srgb, #8a3b5c 45%, var(--line));
+}
+.continue-card.is-serials .cc-bar > span {
+  background: #8a3b5c;
+}

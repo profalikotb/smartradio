@@ -86,6 +86,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Icon name="quran" />
               <span>{t.refaat}</span>
             </Link>
+            <Link href="/serials" className={`nav-item ${isOn(path, "/serials") ? "active" : ""}`}>
+              <Icon name="quran" />
+              <span>{t.serials}</span>
+            </Link>
             <Link href="/qutuf" className={`nav-item ${isOn(path, "/qutuf") ? "active" : ""}`}>
               <Icon name="quran" />
               <span>{t.qutuf}</span>

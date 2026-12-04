@@ -125,3 +125,19 @@ describe("شاهد على العصر: excerpt labels + YouTube episodes", () => 
     for (const x of v) expect(isYtId(x.id)).toBe(true);
   });
 });
+
+import { SERIALS_SONGS } from "@/lib/serials";
+describe("المسلسلات الإذاعية", () => {
+  it("has unique complete serials with real files", () => {
+    const titles = SERIALS_SONGS.map((s) => s.title);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(SERIALS_SONGS.length).toBeGreaterThan(90);
+    for (const s of SERIALS_SONGS) {
+      expect(s.parts?.length, s.title).toBeGreaterThan(0);
+      for (const p of s.parts!) expect(p.dur, s.title).toBeGreaterThan(300);
+      expect(s.title).not.toMatch(/موشيه|Sobibor|Y2meta|نسخة مجمعة/);
+    }
+    expect(titles).toContain("شنبو في المصيدة");
+    expect(titles).toContain("سمارة");
+  });
+});
