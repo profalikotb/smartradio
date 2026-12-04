@@ -5,28 +5,15 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - shell: bash {0}
         run: |
-          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1
-          pip -q install faster-whisper==1.1.1 numpy >/dev/null 2>&1
-          for id in 16inteeer_gmail_MP3 fairuoz-mp-3-160-k; do curl -sS -m 60 -o $id.json "https://archive.org/metadata/$id"; done
-          jq -r '.files[] | select(.name|test("mp3$";"i")) | select(.source=="original") | "16inteeer_gmail_MP3\t\(.name)\t\(.length//"")"' 16inteeer_gmail_MP3.json > list.tsv
-          jq -r '.files[] | select(.name|test("Sabah Wu|الشتوية|Konna Netlaka|Rayt Mennon|^يا طير|Rajeen|Bektoub|Jisr|Lawz|Sallim|Haneen";"i")) | select(.source=="original") | "fairuoz-mp-3-160-k\t\(.name)\t\(.length//"")"' fairuoz-mp-3-160-k.json >> list.tsv
-          cat list.tsv
-          cat > t.py <<'PY'
-          import sys, subprocess, numpy as np, urllib.parse
-          from faster_whisper import WhisperModel
-          m = WhisperModel("small", device="cpu", compute_type="int8")
-          for line in open("list.tsv", encoding="utf-8"):
-              item, name, ln = line.rstrip("\n").split("\t")
-              url = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}"
-              for start in (20, 75):
-                  raw = subprocess.run(["ffmpeg","-v","quiet","-ss",str(start),"-t","40","-i",url,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True).stdout
-                  a = np.frombuffer(raw, np.float32)
-                  segs, _ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
-                  print("TX", name, ln, start, "|", " ".join(s.text.strip() for s in segs), flush=True)
-          PY
-          sed -i 's/^          //' t.py
-          python3 t.py
+          : > ids.txt
+          for q in 'شاهد على العصر' 'شاهد على العصر عمر بطيشة' 'شاهد العصر' 'المسيري' 'الشعراوي شاهد' 'مصطفى محمود شاهد' 'دريد لحام' 'الشرقاوي' 'فاروق خورشيد' 'صلاح طاهر' 'أحمد شفيق' 'عبد الوهاب عمر بطيشة' 'جاد الحق' 'عبد المنعم النمر' 'يحيى الرخاوي' 'رفعت المحجوب' 'سيد مرعي' 'فاتن حمامة عمر بطيشة' 'كمال أبو المجد' 'مفيدة عبد الرحمن' 'عمر بطيشة'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "rows=400" --data-urlencode "output=json" | jq -r '.response.docs[].identifier' >> ids.txt
+          done
+          sort -u ids.txt > u.txt; wc -l u.txt
+          while read id; do
+            curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i")) | "F\t\($id)\t\(.name)\t\(.length//"")"' 2>/dev/null
+          done < u.txt | grep -Ei "شاهد|عصر|بطيشة|المسيري|المسيرى|الشعراوي|الشعراوى|مصطفى محمود|دريد|الشرقاوي|الشرقاوى|خورشيد|صلاح طاهر|شفيق|عبد الوهاب|جاد الحق|النمر|الرخاوي|الرخاوى|المحجوب|مرعي|مرعى|فاتن|أبو المجد|ابو المجد|مفيدة"
