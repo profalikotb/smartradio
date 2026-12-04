@@ -126,4 +126,5 @@ export const SERIALS = createCollection({
   category: "culture",
   unit: "serial",
   search: true,
+  related: { href: "/serials-yt", labelAr: "📺 الدنيا على جناح يمامة · الزهور تتفتح في الخريف (يوتيوب)", labelEn: "📺 More on YouTube" },
 });

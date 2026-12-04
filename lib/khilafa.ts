@@ -214,3 +214,23 @@ export const SHAHED_YT_SERIES = createYtSeries({
   channelUrl: "https://www.youtube.com/playlist?list=PLU-ZPntr7KxZzuelmG-4Uf2zjk4vildhy",
   channelLabelAr: "قائمة «شاهد على العصر» على قناة الإذاعة المصرية",
 });
+
+/** Radio serials not on the Internet Archive: YouTube only (user-approved sources). */
+export const SERIALS_YT_SERIES = createYtSeries({
+  slug: "serialsyt",
+  route: "/serials-yt",
+  storeKey: "smart-radio:serials-yt:v1",
+  titleAr: "مسلسلات وتمثيليات من يوتيوب",
+  titleEn: "Radio serials on YouTube",
+  subAr: "أعمال إذاعية غير موجودة في أرشيف الإنترنت",
+  subEn: "Radio dramas not on the Internet Archive",
+  mark: "📺",
+  videos: [
+    { id: "niYzBiiazFQ", title: "الدنيا على جناح يمامة – محمود عبد العزيز، نجلاء فتحي، فاروق الفيشاوي (مسلسل كامل · قناة «كنوز الراديو»)" },
+    { id: "c3djUNSez58", title: "الزهور تتفتح في الخريف (تمثيلية · قناة الإذاعة المصرية)" },
+  ],
+  sourceUrl: "https://www.youtube.com/watch?v=niYzBiiazFQ",
+  sourceLabelAr: "افتح «الدنيا على جناح يمامة» على يوتيوب",
+  channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
+  channelLabelAr: "قناة الإذاعة المصرية على يوتيوب",
+});
