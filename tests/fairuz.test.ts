@@ -47,3 +47,12 @@ describe("فيروز – أنا وشادي", () => {
     expect(r.song).toBe("أنا وشادي");
   });
 });
+
+import { sourcesVersion } from "@/lib/umm/client";
+describe("library cache busting", () => {
+  it("version changes when sources change", () => {
+    const a = sourcesVersion(ARTISTS.fairuz);
+    const b = sourcesVersion({ ...ARTISTS.fairuz, sources: ARTISTS.fairuz.sources.slice(1) });
+    expect(a).not.toBe(b);
+  });
+});

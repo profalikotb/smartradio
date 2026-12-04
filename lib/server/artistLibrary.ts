@@ -28,5 +28,5 @@ export async function artistLibraryResponse(artist: Artist) {
   );
   const lib = buildLibrary(input, new Date(), artist.parse);
   if (!lib.songs.length) return NextResponse.json({ error: "sources-unavailable", sources: lib.sources }, { status: 503, headers: { "Cache-Control": "no-store" } });
-  return NextResponse.json(lib, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" } });
+  return NextResponse.json(lib, { headers: { "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800" } });
 }

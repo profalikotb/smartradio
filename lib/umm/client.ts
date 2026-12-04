@@ -27,6 +27,14 @@ export interface ArtistClient {
   continueLast(lib: Library | undefined): boolean;
 }
 
+/** Changes whenever the artist's sources change, so caches (browser, CDN) never serve an older song list. */
+export function sourcesVersion(artist: Artist): string {
+  const s = JSON.stringify(artist.sources.map((x) => [x.key, x.item, x.only?.source ?? "", x.title ?? ""]));
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
 function createArtistClient(artist: Artist): ArtistClient {
   const store = createProgressStore(artist.storeKeys[0], artist.storeKeys[1]);
   const allId = `${artist.prefix}all`;
@@ -46,13 +54,13 @@ function createArtistClient(artist: Artist): ArtistClient {
     if (!ls.library) {
       try {
         const cached = localStorage.getItem(artist.libKey);
-        if (cached) setLs({ status: "ready", library: JSON.parse(cached) as Library, stale: true });
+        if (cached) setLs({ status: "ready", library: JSON.parse(cached) as Library, stale: true }); // shown at once, refreshed below
       } catch {
         /* ignore */
       }
     }
     if (!ls.library) setLs({ status: "loading" });
-    apiFetch(artist.api)
+    apiFetch(`${artist.api}?v=${sourcesVersion(artist)}`)
       .then(async (r) => {
         if (!r.ok) throw new Error(String(r.status));
         const lib = (await r.json()) as Library;
