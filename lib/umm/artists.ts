@@ -49,6 +49,12 @@ export const FAIRUZ_SOURCES: UmmSource[] = [
   { key: "f3", item: "moharram1965_gmail_20171102_1234", name: "Internet Archive — فيروزيات (3)", url: "https://archive.org/details/moharram1965_gmail_20171102_1234", kind: "mixed" },
   { key: "bektob", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: بكتب اسمك يا حبيبي", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /Bektoub Esmak/i },
   { key: "shadi", item: "ward2u_2_201704", name: "Internet Archive — فيروز: أنا وشادي", url: "https://archive.org/details/ward2u_2_201704", kind: "studio", only: /^Ana_We_Shadi\.mp3$/, title: "أنا وشادي" },
+  { key: "sabah", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: صباح ومسا", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /Sabah Wu Masaa/i, title: "صباح ومسا" },
+  { key: "shatwiye", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: رجعت الشتوية", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /رجعت الشتوية/i, title: "رجعت الشتوية" },
+  { key: "netlaka", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: كنا نتلاقى", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /^Konna Netlaka/i, title: "كنا نتلاقى" },
+  { key: "rayt", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: يا ريت منن", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /Ya Rayt Mennon/i, title: "يا ريت منن" },
+  { key: "tayr", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: يا طير", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /^يا طير/i, title: "يا طير" },
+  { key: "zahra", item: "16inteeer_gmail_MP3", name: "Internet Archive — فيروز: زهرة المداين (20 أغنية)", url: "https://archive.org/details/16inteeer_gmail_MP3", kind: "studio", only: /^(?!.*بروفة).*\.mp3$/i },
   { key: "bouquet", item: "AghaniFeyrouz", name: "Internet Archive — باقة من أغاني السيدة فيروز", url: "https://archive.org/details/AghaniFeyrouz", kind: "mixed" },
 ];
 

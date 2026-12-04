@@ -19,9 +19,15 @@ async function filesOf(item: string): Promise<IaFile[] | null> {
 
 /** A singer's library (songs → versions) from the Internet Archive file lists. Edge-cached for a day. */
 export async function artistLibraryResponse(artist: Artist) {
+  // Several sources may pick songs from the same item: fetch each item's file list once.
+  const lists = new Map<string, Promise<IaFile[] | null>>();
+  const listOf = (item: string) => {
+    if (!lists.has(item)) lists.set(item, filesOf(item));
+    return lists.get(item)!;
+  };
   const input = await Promise.all(
     artist.sources.map(async (source) => {
-      const files = await filesOf(source.item);
+      const files = await listOf(source.item);
       const picked = files && source.only ? files.filter((f) => source.only!.test(f.name)) : files;
       return { source, files: picked && source.title ? picked.map((f) => ({ ...f, title: source.title })) : picked };
     }),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLibrary, FAIRUZ_PARSE, identify, type IaFile } from "@/lib/umm/parse";
-import { ARTISTS, artistOf } from "@/lib/umm/artists";
+import { ARTISTS, artistOf, FAIRUZ_SOURCES } from "@/lib/umm/artists";
 import { catalogById } from "@/lib/catalog";
 
 const f = (name: string, extra: Partial<IaFile> = {}): IaFile => ({ name, source: "original", format: "VBR MP3", length: "240", ...extra });
@@ -54,5 +54,22 @@ describe("library cache busting", () => {
     const a = sourcesVersion(ARTISTS.fairuz);
     const b = sourcesVersion({ ...ARTISTS.fairuz, sources: ARTISTS.fairuz.sources.slice(1) });
     expect(a).not.toBe(b);
+  });
+});
+
+describe("Fairuz batch (16inteeer_gmail_MP3 + 160k singles)", () => {
+  const id = (name: string, title = "") => identify({ name, title, source: "original", format: "VBR MP3", length: "200" } as never, new Map(), FAIRUZ_PARSE)?.song;
+  it("strips «تحميل MP3», numbered copies and site prefixes", () => {
+    expect(id("فيروز - وحدون - تحميل MP3.mp3")).toBe("وحدون");
+    expect(id("فيروز - حبيتك تنسيت النوم - تحميل MP3_2.mp3")).toBe("حبيتك تنسيت النوم");
+    expect(id("فيروز - يوم و يومين - تحميل MP3.mp3")).toBe("يوم و يومين");
+    expect(id("Alarab_Fayrouz_Ragaen Ya Hawa.mp3", "www.alarab.net")).toBe("راجعين يا هوى");
+    expect(id("اسامينا.mp3", "Tarabyon.com_Fairouz - 04 Asamina")).toBe("أسامينا");
+  });
+  it("lists the new sources, excluding the rehearsal take", () => {
+    const z = FAIRUZ_SOURCES.find((s) => s.key === "zahra")!;
+    expect(z.only!.test("فيروز - كيفك انت - بروفة - تحميل MP3.mp3")).toBe(false);
+    expect(z.only!.test("فيروز - كيفك انت - تحميل MP3.mp3")).toBe(true);
+    for (const k of ["sabah", "shatwiye", "netlaka", "rayt", "tayr"]) expect(FAIRUZ_SOURCES.find((s) => s.key === k)?.title).toBeTruthy();
   });
 });

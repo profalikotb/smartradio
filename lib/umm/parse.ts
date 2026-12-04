@@ -202,6 +202,24 @@ const FAIRUZ_TITLES: [string, string[]][] = [
   ["الكويت", ["al kuwait", "el kuwait"]],
   ["دبكة لبنان", ["debka lebonan", "dabke lebnan"]],
   ["بكتب اسمك يا حبيبي", ["bektob esmak", "bektoub esmak", "biktob ismak", "bektob esmak ya habibi"]],
+  ["راجعين يا هوى", ["ragaen ya hawa", "rajeen ya hawa", "rajeen ya hawa"]],
+  ["أسامينا", ["asamina", "asameena"]],
+  ["وحدون", ["wahdon", "wehdon", "wahdun"]],
+  ["يا مارق عالطواحين", ["ya mareq al tawahin", "ya mari2 3al tawahin"]],
+  ["زوروني كل سنة", ["zorouni kol sana", "zourouni koll sana"]],
+  ["ليل بترجع يا ليل", ["leil btrjaa ya leil"]],
+  ["يوم ويومين", ["yom w yomein", "yawm w yawmein"]],
+  ["سألتك حبيبي", ["saaltak habibi", "sa2altak 7abibi"]],
+  ["أنا عندي حنين", ["ana indi haneen", "ana 3endi 7anin"]],
+  ["حبيتك تنسيت النوم", ["habbaytak tnassayt el nom"]],
+  ["سلم لي عليه", ["sallimleh alayh", "sallemli alayh"]],
+  ["شهر أيلول", ["shahr aylul", "aylul"]],
+  ["ورقه الأصفر", ["war2o el asfar", "waraqo al asfar"]],
+  ["صباح ومسا", ["sabah wu masaa", "sabah w masa"]],
+  ["رجعت الشتوية", ["rejaet el shatwiyeh", "raj3et el shitwiyye"]],
+  ["كنا نتلاقى", ["konna netlaka", "kenna netla2a"]],
+  ["يا ريت منن", ["ya rayt mennon", "ya reit minnon"]],
+  ["يا طير", ["ya tayr", "ya teir"]],
 ];
 
 /** How one artist's archive files are read: titles, name prefixes to strip, files that are not songs. */
@@ -226,9 +244,9 @@ export const HALIM_PARSE: ParseOpts = {
 
 export const FAIRUZ_PARSE: ParseOpts = {
   translit: FAIRUZ_TITLES,
-  stripPrefix: /^(?:السيدة\s+)?(?:فيروز|fairou?z|fayrouz|feyrouz)\s*[.\-–—_:]*\s*/i,
+  stripPrefix: /^(?:alarab[_\s]+)?(?:السيدة\s+)?(?:فيروز|fairou?z|fayrouz|feyrouz)\s*[.\-–—_:]*\s*/i,
   exclude: /the best of|تشكيلة|أجمل اغاني|اجمل اغاني|من جميع الألبومات|interview|حوار|لقاء/i,
-  cleanup: /\(\s*fairou?z\s*\)|[اأ]غاني الحنين|\s+[-–—]?\s*فيروز\s*$|\s*\|.*$|\(MP3_\d+K\)|(?:^|\s)فيروز(?=\s|$)/gi,
+  cleanup: /\(\s*fairou?z\s*\)|[اأ]غاني الحنين|\s+[-–—]?\s*فيروز\s*$|\s*\|.*$|\(MP3_\d+K\)|(?:^|\s)فيروز(?=\s|$)|\s*[-–—]?\s*تحميل\s*MP\s*3(?:[_\s]*\d+)?|_\d+$|^\s*Tarabyon\.com.*$/gi,
 };
 
 interface Compiled {
