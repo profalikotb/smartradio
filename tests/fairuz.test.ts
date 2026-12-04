@@ -70,6 +70,10 @@ describe("Fairuz batch (16inteeer_gmail_MP3 + 160k singles)", () => {
     const z = FAIRUZ_SOURCES.find((s) => s.key === "zahra")!;
     expect(z.only!.test("فيروز - كيفك انت - بروفة - تحميل MP3.mp3")).toBe(false);
     expect(z.only!.test("فيروز - كيفك انت - تحميل MP3.mp3")).toBe(true);
+    // Mislabeled: «Ragaen Ya Hawa» is really «على جسر اللوزية»; «ورقه الاصفر» is the same file as «شهر ايلول».
+    expect(z.only!.test("Alarab_Fayrouz_Ragaen Ya Hawa.mp3")).toBe(false);
+    expect(z.only!.test("فيروز - ورقه الاصفر - تحميل MP3.mp3")).toBe(false);
+    expect(FAIRUZ_SOURCES.find((s) => s.key === "rajeen")!.only!.test("Rajeen Ya Hawa(MP3_160K).mp3")).toBe(true);
     for (const k of ["sabah", "shatwiye", "netlaka", "rayt", "tayr"]) expect(FAIRUZ_SOURCES.find((s) => s.key === k)?.title).toBeTruthy();
   });
 });

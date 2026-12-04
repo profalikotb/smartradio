@@ -54,7 +54,8 @@ export const FAIRUZ_SOURCES: UmmSource[] = [
   { key: "netlaka", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: كنا نتلاقى", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /^Konna Netlaka/i, title: "كنا نتلاقى" },
   { key: "rayt", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: يا ريت منن", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /Ya Rayt Mennon/i, title: "يا ريت منن" },
   { key: "tayr", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: يا طير", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /^يا طير/i, title: "يا طير" },
-  { key: "zahra", item: "16inteeer_gmail_MP3", name: "Internet Archive — فيروز: زهرة المداين (20 أغنية)", url: "https://archive.org/details/16inteeer_gmail_MP3", kind: "studio", only: /^(?!.*بروفة).*\.mp3$/i },
+  { key: "rajeen", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: راجعين يا هوى", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /^Rajeen Ya Hawa/i, title: "راجعين يا هوى" },
+  { key: "zahra", item: "16inteeer_gmail_MP3", name: "Internet Archive — فيروز: زهرة المداين", url: "https://archive.org/details/16inteeer_gmail_MP3", kind: "studio", only: /^(?!.*(?:بروفة|ورقه الاصفر|^Alarab_)).*\.mp3$/i },
   { key: "bouquet", item: "AghaniFeyrouz", name: "Internet Archive — باقة من أغاني السيدة فيروز", url: "https://archive.org/details/AghaniFeyrouz", kind: "mixed" },
 ];
 
