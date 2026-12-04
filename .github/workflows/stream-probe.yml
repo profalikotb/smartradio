@@ -5,11 +5,21 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          for q in "الهيئة الوطنية للاعلام المسلسل الإذاعي ينابيع الحب" "المسلسل الإذاعي: ينابيع الحب الحلقة" "ينابيع الحب نور الشريف سهير البابلي الحلقة"; do
-            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(channel_url)s	%(title)s" "ytsearch30:$q" 2>/dev/null
-          done | sort -u | grep "ينابيع الحب"
+          for q in 'قال الفيلسوف' '"قال الفيلسوف"' 'qal el faylasouf' 'الفيلسوف برنامج إذاعي'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=100" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"'
+          done | sort -u > ids.tsv; grep -i "فيلسوف\|الفيلسوف" ids.tsv | sed 's/^/S\t/'
+          cut -f1 ids.tsv > all.txt
+          cat > f.sh <<'SH'
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | "F\t\($id)\t\(.length//"")\t\(.name)"' 2>/dev/null
+          SH
+          sed -i 's/^          //' f.sh
+          xargs -a all.txt -P 12 -n1 bash f.sh | grep "الفيلسوف" | sort
+          for c in UCAQnc1YhLYYXa0JLhqRH01A UColf1L4k9OVGwzuwNkzEOLg UC-5zGN67QWRnoGPGiuS_qOg UCIHhtureK28q9ehzIj3C3Mw; do
+            yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(channel)s	%(title)s" "https://www.youtube.com/channel/$c/search?query=قال الفيلسوف" 2>/dev/null | grep "فيلسوف" | head -60
+          done
+          yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch25:برنامج قال الفيلسوف" "ytsearch15:قال الفيلسوف مجمعة" 2>/dev/null | sort -u | grep "فيلسوف"
