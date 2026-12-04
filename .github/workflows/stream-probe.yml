@@ -5,12 +5,28 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - shell: bash {0}
         run: |
-          for id in ward2u_2_201704 03-la-fleur-des-cites fairuoz-mp-3-160-k; do
-            curl -sS -m 60 -o m.json -w "T $id %{http_code} %{size_download} %{time_total}\n" "https://archive.org/metadata/$id"
-            jq -r '.files | length' m.json
-            jq -r '.files[] | select(.name|test("Shad|Ana_We";"i")) | [.name,.format,.source,(.title//""),(.length//"")] | @tsv' m.json
-          done
+          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1
+          pip -q install faster-whisper==1.1.1 numpy >/dev/null 2>&1
+          for id in 16inteeer_gmail_MP3 fairuoz-mp-3-160-k; do curl -sS -m 60 -o $id.json "https://archive.org/metadata/$id"; done
+          jq -r '.files[] | select(.name|test("mp3$";"i")) | select(.source=="original") | "16inteeer_gmail_MP3\t\(.name)\t\(.length//"")"' 16inteeer_gmail_MP3.json > list.tsv
+          jq -r '.files[] | select(.name|test("Sabah Wu|الشتوية|Konna Netlaka|Rayt Mennon|^يا طير|Rajeen|Bektoub|Jisr|Lawz|Sallim|Haneen";"i")) | select(.source=="original") | "fairuoz-mp-3-160-k\t\(.name)\t\(.length//"")"' fairuoz-mp-3-160-k.json >> list.tsv
+          cat list.tsv
+          cat > t.py <<'PY'
+          import sys, subprocess, numpy as np, urllib.parse
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          for line in open("list.tsv", encoding="utf-8"):
+              item, name, ln = line.rstrip("\n").split("\t")
+              url = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}"
+              for start in (20, 75):
+                  raw = subprocess.run(["ffmpeg","-v","quiet","-ss",str(start),"-t","40","-i",url,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True).stdout
+                  a = np.frombuffer(raw, np.float32)
+                  segs, _ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
+                  print("TX", name, ln, start, "|", " ".join(s.text.strip() for s in segs), flush=True)
+          PY
+          sed -i 's/^          //' t.py
+          python3 t.py
