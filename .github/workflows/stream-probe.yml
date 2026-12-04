@@ -9,8 +9,7 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
-          pip -q install yt-dlp >/dev/null 2>&1
-          c="https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A"
-          for q in "جناح يمامة" "تتفتح الزهور" "الدنيا على جناح" "Wing of a Dove" "Tomorrow the Flowers"; do
-            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>&1 | grep -v "^WARNING" | head -6
+          for id in niYzBiiazFQ c3djUNSez58; do
+            curl -sS "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json" -o o.json -w "O $id %{http_code}\n"; jq -r '"T \(.title) | \(.author_name)"' o.json 2>/dev/null
+            curl -sS -A "Mozilla/5.0" "https://www.youtube.com/embed/$id" | grep -o '"playableInEmbed":[a-z]*\|"status":"[A-Z_]*"' | sort -u | sed "s/^/E $id /"
           done
