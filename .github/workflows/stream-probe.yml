@@ -5,17 +5,10 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          while read term; do
-            [ -z "$term" ] && continue
-            q=$(python3 -c 'import urllib.parse,sys;t=sys.argv[1];print(urllib.parse.quote(f"(title:({t}) OR creator:({t}) OR subject:({t})) AND mediatype:audio"))' "$term")
-            curl -sS -m 60 "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&rows=600&output=json" | jq -r '.response.docs[].identifier'
-          done < terms.txt | sort -u > ids.txt
-          wc -l ids.txt
-          cat ids.txt | xargs -P 8 -I{} sh -c 'curl -sS -m 60 "https://archive.org/metadata/{}" | jq -r --arg id "{}" ".files[]? | select(.format|test(\"MP3|Ogg|Flac|WAV\";\"i\")) | [\$id, .name, .format, .source, (.title//\"\"), (.length//\"\")] | @tsv" 2>/dev/null' > files.tsv
-          wc -l files.tsv
-          grep -iE "بكتب|بكتُب|اكتب اسمك|bektob|biktib|bektib|b2ktob|bektab|ktob esmak|ktib ismak|ktob ismak" files.tsv
+          for id in fairuoz-mp-3-160-k 16inteeer_gmail_MP3; do
+            echo "== $id"; curl -sS -m 60 "https://archive.org/metadata/$id" | jq -r '.metadata.title, (.files[] | select(.source=="original" and (.format|test("MP3|Ogg|Flac";"i"))) | [.name, (.title//""), (.length//"")] | @tsv)' | head -40
+          done
