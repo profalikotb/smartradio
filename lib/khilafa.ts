@@ -228,6 +228,7 @@ export const SERIALS_YT_SERIES = createYtSeries({
   videos: [
     { id: "niYzBiiazFQ", title: "الدنيا على جناح يمامة – محمود عبد العزيز، نجلاء فتحي، فاروق الفيشاوي (مسلسل كامل · قناة «كنوز الراديو»)" },
     { id: "c3djUNSez58", title: "الزهور تتفتح في الخريف (تمثيلية · قناة الإذاعة المصرية)" },
+    { id: "-LCSgu2jDe0", title: "ينابيع الحب – نور الشريف، سهير البابلي، حسن مصطفى، يوسف شعبان (مسلسل كامل · قناة «ASHRAF ROSHDY»)" },
   ],
   sourceUrl: "https://www.youtube.com/watch?v=niYzBiiazFQ",
   sourceLabelAr: "افتح «الدنيا على جناح يمامة» على يوتيوب",
