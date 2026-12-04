@@ -5,11 +5,19 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - shell: bash {0}
         run: |
-          pip -q install yt-dlp >/dev/null 2>&1
-          for p in PLU-ZPntr7KxZzuelmG-4Uf2zjk4vildhy PLUOtJ4Uut5UKCHz5GzpUfmAIb6_nXhbiA; do
-            yt-dlp --flat-playlist --print "P	$p	%(playlist_title)s	%(playlist_channel)s	%(id)s	%(duration)s	%(channel)s	%(title)s" "https://www.youtube.com/playlist?list=$p" 2>&1 | head -80
+          : > s.tsv
+          for q in 'مسلسل إذاعي' 'مسلسل اذاعي' 'المسلسل الإذاعي' 'المسلسل الاذاعى' 'مسلسل اذاعى' 'مسلسلات إذاعية' 'مسلسلات اذاعية' 'مسلسل إذاعى' 'الإذاعة المصرية مسلسل' 'radio series egyptian' 'مسلسل البرنامج العام' 'مسلسل صوت العرب'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q AND mediatype:audio" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=downloads" --data-urlencode "fl[]=item_size" --data-urlencode "rows=1000" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.downloads//0)\t\(.item_size//0)\t\(.title|tostring)"' >> s.tsv
           done
+          sort -u s.tsv | sort -t$'\t' -k2,2nr > all.tsv; wc -l all.tsv
+          head -260 all.tsv | cut -f1 > top.txt
+          cat > f.sh <<'SH'
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '[.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav)$";"i"))] | "M\t\($id)\t\(length)\t\(map(.length|tostring|tonumber? // 0)|add // 0|floor)\t\(.[0].name // "")"' 2>/dev/null
+          SH
+          sed -i 's/^          //' f.sh
+          xargs -a top.txt -P 16 -n 1 bash f.sh > m.tsv
+          join -t$'\t' -1 1 -2 2 <(sort -k1,1 -t$'\t' all.tsv) <(sort -k2,2 -t$'\t' m.tsv) | awk -F'\t' '{printf "R\t%s\t%s\t%s\t%d\t%s\t%s\n",$1,$2,$6,$7/60,$4,$8}' | sort -t$'\t' -k3,3nr
