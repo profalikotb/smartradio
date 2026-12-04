@@ -5,18 +5,10 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - shell: bash {0}
         run: |
           pip install -q -U yt-dlp
-          echo "### ALL"
-          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s" "https://www.youtube.com/@ta9ueen/videos" 2>&1 | grep -c "|"
-          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s" "https://www.youtube.com/@ta9ueen/videos" 2>&1 | grep -E "العسال|العسّال|عثمان|صفين|الجمل|الفتنة"
-          echo "### SEARCH2"
-          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(channel)s" "ytsearch40:تكوين إبراهيم العسال" 2>&1 | grep -i "تكوين\|Taqueen"
-          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(channel)s" "ytsearch40:جدليات إبراهيم العسال" 2>&1 | grep -i "تكوين\|Taqueen"
-          echo "### DETAILS"
-          for id in jcpn3Ttv5W8 HW30xyXw3nc 48kOzo7fXXk 68iU76s1VXY wjdWc_QbbBk VSvhSKjX_uA jg4x2QY2qmo fJclokfeluE mJAIaWK2Fko; do
-            yt-dlp --skip-download --print "%(id)s|%(upload_date)s|%(duration)s|%(channel)s|%(title)s|%(description).300s" "https://www.youtube.com/watch?v=$id" 2>&1 | tr '\n' ' '; echo
-          done
+          yt-dlp --flat-playlist --print "PL|%(playlist_index)s|%(id)s|%(title)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>&1 | grep "^PL|" | sed -n '1,3p;$p'
+          yt-dlp --flat-playlist --print "PL|%(playlist_index)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>&1 | grep -c "^PL|"
