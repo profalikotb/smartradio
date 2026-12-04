@@ -10,6 +10,6 @@ jobs:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          c=$(yt-dlp --print "%(channel_url)s" "https://www.youtube.com/watch?v=eVT_rpBMSd0" 2>/dev/null | head -1); echo "C $c"
-          yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(title)s" "$c/search?query=ينابيع الحب" 2>/dev/null | head -40
-          for id in -LCSgu2jDe0 dfmbL4C7NhM; do curl -sS "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json" -o /dev/null -w "E $id %{http_code}\n"; done
+          for q in "الهيئة الوطنية للاعلام المسلسل الإذاعي ينابيع الحب" "المسلسل الإذاعي: ينابيع الحب الحلقة" "ينابيع الحب نور الشريف سهير البابلي الحلقة"; do
+            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(channel_url)s	%(title)s" "ytsearch30:$q" 2>/dev/null
+          done | sort -u | grep "ينابيع الحب"
