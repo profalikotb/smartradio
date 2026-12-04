@@ -10,14 +10,14 @@ jobs:
       - shell: bash {0}
         run: |
           : > s.tsv
-          for q in 'identifier:unewtv_*' 'title:("المسلسل الإذاعي")' 'title:("المسلسل الاذاعي")' 'title:(مسلسل) AND mediatype:audio' 'title:("مسلسل إذاعي")' 'title:("مسلسل اذاعى")' 'title:(مسلسلات) AND mediatype:audio' 'title:(تمثيليات) AND mediatype:audio' 'title:("الإذاعة المصرية") AND mediatype:audio' 'title:(الحلقة) AND title:(مسلسل)'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=downloads" --data-urlencode "rows=2000" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.downloads//0)\t\(.title|tostring)"' >> s.tsv
+          for t in 'شنبو في المصيدة' 'شنبو فى المصيدة' 'سمارة' 'أنا وهو وهي' 'عيلة مرزوق' 'ألف ليلة وليلة' 'الف ليلة وليلة' 'أغرب القضايا' 'رصاصة في القلب' 'عائلة مرزوق' 'كلمتين وبس' 'دعاء الكروان' 'الرجل الذي فقد ظله' 'يوميات زوج' 'العسل المر' 'جحا' 'أبو الحسن العبيط' 'لصوص لكن ظرفاء' 'الشهد والدموع' 'عمارة يعقوبيان' 'السكرية' 'بين القصرين' 'قصر الشوق' 'زقاق المدق' 'أيام طه حسين' 'الأيام' 'الف ليلة' 'سفينة نوح' 'مسلسل فؤاد المهندس' 'مسلسل اذاعي فؤاد المهندس' 'مسلسل عبد المنعم مدبولي' 'مسلسل اذاعي عادل امام' 'مسلسل إذاعي رمضان' 'هارب من الأيام' 'شيء من الخوف' 'مسلسل محمود المليجي' 'راديو زمان مسلسل' 'مسلسل اذاعى قديم' 'مسلسل اذاعي نادر'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=($t) AND mediatype:audio" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=downloads" --data-urlencode "rows=60" --data-urlencode "output=json" | jq -r --arg t "$t" '.response.docs[] | "\(.identifier)\t\(.downloads//0)\t\(.title|tostring)"' >> s.tsv
           done
-          sort -u s.tsv | grep -v "مصحف\|سورة\|rabie" | sort -t$'\t' -k2,2nr > all.tsv; wc -l all.tsv
-          head -400 all.tsv | cut -f1 > top.txt
+          for id in 007.....069 001._20190629 unewtv_gmail_20190507_2143 unewtv_gmail unewtv_gmail_0330 unewtv_gmail_20190506_2354 unewtv_gmail_20190507 unewtv_gmail_430 55._20211116 51._20190627 20200713_20200713_1017; do echo "$id	99999	x"; done >> s.tsv
+          sort -u s.tsv | grep -v "مصحف\|سورة\|rabie\|اغاني\|اغانى\|Album" | sort -t$'\t' -k2,2nr | head -330 > all.tsv
+          cut -f1 all.tsv > top.txt
           cat > f.sh <<'SH'
-          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '[.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav)$";"i"))] | "M\t\($id)\t\(length)\t\(map(.length|tostring|tonumber? // 0)|add // 0|floor)\t\(.[0].name // "")"' 2>/dev/null
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '(.metadata.title|tostring) as $t | [.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav)$";"i"))] | select(length>=5) | "R\t\($id)\t\(length)\t\((map(.length|tostring|tonumber? // 0)|add // 0)/60|floor)\t\($t)\t\(.[0].name // "") ¦ \(.[1].name // "") ¦ \(.[-1].name // "")"' 2>/dev/null
           SH
           sed -i 's/^          //' f.sh
-          xargs -a top.txt -P 16 -n 1 bash f.sh > m.tsv
-          join -t$'\t' -1 1 -2 2 <(sort -k1,1 -t$'\t' all.tsv) <(sort -k2,2 -t$'\t' m.tsv) | awk -F'\t' '$5>=4 {printf "R\t%s\t%s\t%s\t%d\t%s\t%s\n",$1,$2,$5,$6/60,$3,$7}' | sort -t$'\t' -k3,3nr
+          xargs -a top.txt -P 16 -n 1 bash f.sh | sort -u
