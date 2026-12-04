@@ -7,6 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
-        run: while read u; do echo "R $(curl -s -o /dev/null -L -r 0-100 -m 40 -w '%{http_code} %{content_type}' "$u") $u"; done < urls.txt
+        run: |
+          pip install -q -U yt-dlp
+          for u in "https://www.youtube.com/@ta9ueen/videos" "https://www.youtube.com/@ta9ueen/playlists" "https://www.youtube.com/@ta9ueen/streams" "https://www.youtube.com/@ta9ueen/podcasts"; do
+            echo "### $u"
+            yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(upload_date)s|%(playlist_count)s" "$u" 2>&1 | head -400
+          done
+          echo "### SEARCH"
+          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(channel)s" "ytsearch60:إبراهيم عيسى إبراهيم العسال" 2>&1 | head -80
