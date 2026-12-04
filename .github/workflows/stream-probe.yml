@@ -7,9 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' | sort | awk '{print $2}' | sort | uniq -c
-          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); [ "$c" != 206 ] && [ "$c" != 200 ] && echo "BAD $c {}"' ; echo done
+          pip -q install yt-dlp >/dev/null 2>&1
+          for q in 'الدنيا على جناح يمامة' 'الدنيا علي جناح يمامة' 'جناح يمامة' 'جناح يمامه' 'غدا تتفتح الزهور' 'غدًا تتفتح الزهور' 'تتفتح الزهور' 'غدا تتفتح' 'تتفتح الزهور مسلسل'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=50" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"'
+          done | sort -u > ids.tsv
+          cat ids.tsv | sed 's/^/S\t/'
+          cut -f1 ids.tsv | while read id; do
+            curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | "F\t\($id)\t\(.length//"")\t\(.name)"' 2>/dev/null
+          done | grep -E "يمام|زهور|تتفتح"
+          for q in "مسلسل إذاعي الدنيا على جناح يمامة" "مسلسل إذاعي غدا تتفتح الزهور"; do yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch12:$q" 2>/dev/null; done
