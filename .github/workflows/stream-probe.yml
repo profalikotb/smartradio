@@ -5,28 +5,14 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1
-          pip -q install faster-whisper==1.1.1 numpy yt-dlp >/dev/null 2>&1
-          for q in "شاهد على العصر عمر بطيشة" "شاهد على العصر الشعراوي عمر بطيشة" "شاهد على العصر مصطفى محمود إذاعة" "شاهد على العصر دريد لحام عمر بطيشة" "شاهد على العصر المسيري عمر بطيشة" "شاهد على العصر عبد الرحمن الشرقاوي إذاعة" "شاهد على العصر فاروق خورشيد" "شاهد على العصر صلاح طاهر" "شاهد على العصر محمد عبد الوهاب عمر بطيشة" "شاهد على العصر أحمد شفيق الإذاعة"; do
-            yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch15:$q" 2>/dev/null
-          done | sort -u
-          cat > t.py <<'PY'
-          import subprocess, numpy as np, urllib.parse, json
-          from faster_whisper import WhisperModel
-          m = WhisperModel("small", device="cpu", compute_type="int8")
-          for line in open("list.tsv", encoding="utf-8"):
-              item, name = line.rstrip("\n").split("\t")
-              url = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}"
-              raw = subprocess.run(["ffmpeg","-v","quiet","-sseof","-45","-i",url,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True).stdout
-              a = np.frombuffer(raw, np.float32)
-              segs, _ = m.transcribe(a, language="ar", beam_size=1, vad_filter=True)
-              print("END", name, "|", " ".join(s.text.strip() for s in segs), flush=True)
-          PY
-          sed -i 's/^          //' t.py
-          python3 t.py
+          pip -q install yt-dlp >/dev/null 2>&1
+          yt-dlp --flat-playlist --print "C	%(channel)s	%(channel_url)s" "ytsearch5:ماسبيرو زمان شاهد على العصر عمر بطيشة حلمي بكر" "ytsearch5:الإذاعة المصرية البرنامج الإذاعي شاهد على العصر أنيس منصور" 2>/dev/null | sort -u
+          for c in $(yt-dlp --flat-playlist --print "%(channel)s|%(channel_url)s" "ytsearch5:ماسبيرو زمان شاهد على العصر عمر بطيشة حلمي بكر" "ytsearch5:الإذاعة المصرية البرنامج الإذاعي شاهد على العصر أنيس منصور" 2>/dev/null | grep -E "^(ماسبيرو زمان|الإذاعة المصرية)\|" | cut -d'|' -f2 | sort -u); do
+            for q in "شاهد على العصر" "Witness to the Era"; do
+              yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>/dev/null
+            done
+          done | sort -u | grep -Ei "شاهد على العصر|Witness"
