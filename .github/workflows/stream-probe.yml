@@ -9,8 +9,9 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
-          pip install -q -U yt-dlp
-          cid=$(yt-dlp --flat-playlist --playlist-items 1 --print "%(channel_id)s" "https://www.youtube.com/@ta9ueen/videos" 2>/dev/null | head -1)
+          curl -sS -m 30 -L -A "Mozilla/5.0" "https://www.youtube.com/@ta9ueen" -o ch.html
+          cid=$(grep -o '"externalId":"UC[^"]*"' ch.html | head -1 | cut -d'"' -f4); [ -z "$cid" ] && cid=$(grep -o 'channel_id=UC[A-Za-z0-9_-]*' ch.html | head -1 | cut -d= -f2)
+          [ -z "$cid" ] && cid=$(grep -o '"browseId":"UC[^"]*"' ch.html | head -1 | cut -d'"' -f4)
           echo "CID $cid"
-          curl -sS -m 30 -o feed.xml -w "HTTP %{http_code}\n" "https://www.youtube.com/feeds/videos.xml?channel_id=$cid"
+          for i in 1 2 3; do curl -sS -m 30 -o feed.xml -w "HTTP %{http_code}\n" "https://www.youtube.com/feeds/videos.xml?channel_id=$cid"; done
           grep -o "<yt:videoId>[^<]*</yt:videoId>\|<title>[^<]*</title>\|<published>[^<]*</published>" feed.xml | head -60
