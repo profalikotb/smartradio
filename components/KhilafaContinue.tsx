@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
 import { Icon } from "./Icon";
-import { resumePoint, useK } from "@/lib/khilafa";
+import { KHILAFA_SERIES, resumePoint, type YtSeries } from "@/lib/khilafa";
 import { clock, ddmmyyyy } from "@/lib/tafsir/format";
 import { useLang, useMounted } from "@/lib/ui";
 
 /** «استكمال المشاهدة» card for «الخلافة الإسلامية في 1000 عام». With onResume it plays in place; otherwise it opens the page and resumes. */
-export function KhilafaContinue({ compact = false, onResume }: { compact?: boolean; onResume?: (index: number, pos: number) => void }) {
+export function KhilafaContinue({ series = KHILAFA_SERIES, compact = false, onResume }: { series?: YtSeries; compact?: boolean; onResume?: (index: number, pos: number) => void }) {
+  const C = series.cfg;
   const mounted = useMounted();
   const ar = useLang() === "ar";
-  const s = useK();
+  const s = series.useK();
   if (!mounted || !s.last) return null;
   const r = resumePoint(s);
   if (!r) return null;
@@ -18,9 +19,11 @@ export function KhilafaContinue({ compact = false, onResume }: { compact?: boole
   const t = s.titles[id];
   const label = ar ? "استكمال المشاهدة من آخر موضع" : "Continue from where I stopped";
   return (
-    <section className={`continue-card is-khilafa ${compact ? "is-compact" : ""}`} aria-label={label}>
+    <section className={`continue-card is-khilafa is-${C.slug} ${compact ? "is-compact" : ""}`} aria-label={label}>
       <div className="cc-text">
-        <span className="cc-kicker">📜 {ar ? "الخلافة الإسلامية في 1000 عام" : "The Caliphate in 1000 years"}</span>
+        <span className="cc-kicker">
+          {C.mark} {ar ? C.titleAr : C.titleEn}
+        </span>
         <strong className="cc-title">
           {ar ? `الحلقة ${r.index + 1}` : `Episode ${r.index + 1}`}
           {t ? ` – ${t}` : ""}
@@ -48,7 +51,7 @@ export function KhilafaContinue({ compact = false, onResume }: { compact?: boole
           <Icon name="play" size={18} /> {label}
         </button>
       ) : (
-        <Link className="btn btn-gold cc-btn" href="/khilafa?resume=1">
+        <Link className="btn btn-gold cc-btn" href={`${C.route}?resume=1`}>
           <Icon name="play" size={18} /> {label}
         </Link>
       )}

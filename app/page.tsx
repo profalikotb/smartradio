@@ -9,7 +9,7 @@ import { KhilafaContinue } from "@/components/KhilafaContinue";
 import { OctoberContinue } from "@/components/OctoberContinue";
 import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
-import { useK } from "@/lib/khilafa";
+import { ASSAL_EISSA_SERIES, useK } from "@/lib/khilafa";
 import { useRouter } from "next/navigation";
 import { CLIENTS } from "@/lib/umm/client";
 import { continueLast, getManifest, useManifest } from "@/lib/tafsir/client";
@@ -43,6 +43,7 @@ export default function Home() {
   const fairuzLast = CLIENTS.fairuz.store.use((p) => p.last);
   const refaatLast = CLIENTS.refaat.store.use((p) => p.last);
   const khilafaLast = useK().last;
+  const assalLast = ASSAL_EISSA_SERIES.useK().last;
   const octoberLast = octoberStore.use((p) => p.last);
   const wataniyatLast = WATANIYAT.store.use((p) => p.last);
   const laughLast = LAUGH.store.use((p) => p.last);
@@ -67,6 +68,7 @@ export default function Home() {
       ["fairuz", fairuzLast?.at ?? 0],
       ["refaat", refaatLast?.at ?? 0],
       ["khilafa", khilafaLast?.at ?? 0],
+      ["assal", assalLast?.at ?? 0],
       ["october", octoberLast?.at ?? 0],
       ["wataniyat", wataniyatLast?.at ?? 0],
       ["laugh", laughLast?.at ?? 0],
@@ -163,6 +165,10 @@ export default function Home() {
           <span className="dash-ico" aria-hidden>🇪🇬</span>
           <span>{lang === "ar" ? "أغاني نصر أكتوبر" : "October songs"}</span>
         </Link>
+        <Link href="/assal" className="dash-btn is-khilafa">
+          <span className="dash-ico" aria-hidden>⚔️</span>
+          <span>{lang === "ar" ? "العسال مع إبراهيم عيسى" : "El-Assal & Eissa"}</span>
+        </Link>
         <Link href="/khilafa" className="dash-btn is-khilafa">
           <span className="dash-ico" aria-hidden>📜</span>
           <span>{lang === "ar" ? "الخلافة الإسلامية" : "Islamic Caliphate"}</span>
@@ -217,6 +223,10 @@ export default function Home() {
                 if (continueOctober()) return;
                 continue;
               }
+              if (k === "assal") {
+                router.push("/assal?resume=1");
+                return;
+              }
               if (k === "khilafa") {
                 router.push("/khilafa?resume=1");
                 return;
@@ -234,7 +244,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>

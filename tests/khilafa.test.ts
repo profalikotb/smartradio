@@ -19,3 +19,15 @@ describe("الخلافة الإسلامية في 1000 عام", () => {
     expect(resumePoint(base)).toBeNull();
   });
 });
+
+import { ASSAL_EISSA_SERIES, KHILAFA_SERIES } from "@/lib/khilafa";
+describe("د. إبراهيم العسال مع إبراهيم عيسى", () => {
+  it("official Takween episodes only, in series order, no duplicates", () => {
+    const v = ASSAL_EISSA_SERIES.cfg.videos!;
+    expect(v.map((x) => x.id)).toEqual(["jcpn3Ttv5W8", "HW30xyXw3nc", "48kOzo7fXXk", "68iU76s1VXY"]);
+    expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
+    expect(v.every((x) => isYtId(x.id))).toBe(true);
+    expect(ASSAL_EISSA_SERIES.getK().ids).toHaveLength(4);
+    expect(KHILAFA_SERIES.cfg.playlistId).toBe(KHILAFA.playlistId);
+  });
+});
