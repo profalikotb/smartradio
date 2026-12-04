@@ -71,7 +71,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const listOf = (index: number, startSeconds: number) =>
     C.playlistId
       ? { listType: "playlist" as const, list: C.playlistId, index, startSeconds }
-      : { playlist: C.videos!.map((v) => v.id), index, startSeconds };
+      : { playlist: getK().ids, index, startSeconds };
 
   const save = useCallback(() => {
     const p = yt.current;
@@ -145,6 +145,18 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [save, syncIds]);
+
+  // Fixed-list series: new official episodes from the channel feed (checked by the server at most every 6 h).
+  useEffect(() => {
+    if (!C.feed) return;
+    apiFetch(`/api/yt-feed?s=${C.feed}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { items?: { id: string; title: string }[] } | null) => {
+        if (j?.items?.length) S.addFromFeed(j.items);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Episode titles: YouTube's oEmbed via our API (cached on the device).
   useEffect(() => {

@@ -31,3 +31,16 @@ describe("د. إبراهيم العسال مع إبراهيم عيسى", () => {
     expect(KHILAFA_SERIES.cfg.playlistId).toBe(KHILAFA.playlistId);
   });
 });
+
+describe("العسال: new episodes from the channel feed", () => {
+  it("appends only unknown ids, after the fixed list, and keeps them", () => {
+    const S = ASSAL_EISSA_SERIES;
+    S.addFromFeed([{ id: "68iU76s1VXY", title: "dup" }, { id: "abcdefghijk", title: "حلقة جديدة مع د. إبراهيم العسال" }]);
+    const k = S.getK();
+    expect(k.ids).toHaveLength(5);
+    expect(k.ids.at(-1)).toBe("abcdefghijk");
+    expect(k.titles["68iU76s1VXY"]).not.toBe("dup");
+    S.addFromFeed([{ id: "abcdefghijk", title: "x" }]);
+    expect(S.getK().ids).toHaveLength(5);
+  });
+});

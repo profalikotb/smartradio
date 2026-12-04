@@ -25,6 +25,8 @@ export interface KState {
   eps: Record<string, KEpisode>;
   last?: { id: string; index: number; pos: number; at: number };
   newestFirst?: boolean;
+  /** Episodes found later in the channel feed (fixed-list series), in upload order. */
+  extra?: string[];
 }
 
 export interface YtSeriesConfig {
@@ -40,6 +42,8 @@ export interface YtSeriesConfig {
   playlistId?: string;
   /** …or a fixed list of official videos (in series order). */
   videos?: { id: string; title: string }[];
+  /** Fixed-list series: also pick up new official episodes from /api/yt-feed?s=<feed>. */
+  feed?: string;
   sourceUrl: string;
   sourceLabelAr: string;
   channelUrl: string;
@@ -52,6 +56,7 @@ export interface YtSeries {
   updateK(fn: (s: KState) => KState): void;
   useK(): KState;
   recordK(id: string, index: number, pos: number, dur: number, title?: string): void;
+  addFromFeed(items: { id: string; title: string }[]): void;
 }
 
 export function createYtSeries(cfg: YtSeriesConfig): YtSeries {
@@ -71,7 +76,10 @@ export function createYtSeries(cfg: YtSeriesConfig): YtSeries {
       /* private mode */
     }
     // A fixed series always shows its own list and titles (they may grow with new episodes).
-    if (cfg.videos) state = { ...state, ids: base.ids, titles: { ...state.titles, ...base.titles } };
+    if (cfg.videos) {
+      const extra = (state.extra ?? []).filter((id) => !base.ids.includes(id));
+      state = { ...state, extra, ids: [...base.ids, ...extra], titles: { ...state.titles, ...base.titles } };
+    }
   };
   const getK = () => {
     load();
@@ -106,7 +114,19 @@ export function createYtSeries(cfg: YtSeriesConfig): YtSeries {
       last: { id, index, pos: done ? 0 : p, at: Date.now() },
     }));
   };
-  return { cfg, getK, updateK, useK, recordK };
+  /** Add episodes published after the fixed list (from the channel feed). */
+  const addFromFeed = (items: { id: string; title: string }[]) => {
+    const s = getK();
+    const fresh = items.filter((x) => isYtId(x.id) && !s.ids.includes(x.id));
+    if (!fresh.length) return;
+    updateK((st) => ({
+      ...st,
+      extra: [...(st.extra ?? []), ...fresh.map((x) => x.id)],
+      ids: [...st.ids, ...fresh.map((x) => x.id)],
+      titles: { ...st.titles, ...Object.fromEntries(fresh.map((x) => [x.id, x.title])) },
+    }));
+  };
+  return { cfg, getK, updateK, useK, recordK, addFromFeed };
 }
 
 export const KHILAFA_SERIES = createYtSeries({
@@ -144,6 +164,7 @@ export const ASSAL_EISSA_SERIES = createYtSeries({
     { id: "48kOzo7fXXk", title: "موقعة الجمل: كيف وصل الصحابة إلى ساحة القتال؟" },
     { id: "68iU76s1VXY", title: "معركة صفين: من الحرب إلى خدعة التحكيم" },
   ],
+  feed: "assal",
   sourceUrl: "https://www.youtube.com/@ta9ueen",
   sourceLabelAr: "افتح قناة «تكوين» على يوتيوب",
   channelUrl: "https://www.youtube.com/@ta9ueen",
