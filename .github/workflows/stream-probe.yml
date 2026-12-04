@@ -7,8 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          for id in 51._20190627 20240721_20240721_1306 20240218_20240218_2105 20240301_20240301_2107 20240302_20240302_1903 20240305_20240305_2051 20240309_1384 20240309_20240309_0944 20240309_20240309_1857 20240309_20240309_2108 20240310_20240310_0442 20240312_20240312_2319 20240313_20240313_0257 20240313_20240313_0939 20240313_20240313_1905 20240314_20240314_0928 20240314_20240314_1913 20250728_20250728_2149 20250731_20250731_1949 6-vjjkc-ed-xm-8 ebj-vu-woox-lw g-8w-kar-qw-xmg mp-3-160-k_20230120 y-hplg-5-tj-44 fshlh20204_gmail_01. fshlh20204_gmail_F2 moharram1000_gmail_2428 moharram1000_gmail_1830 madymoo0_hotmail_29_20160102; do
-            curl -sS -m 60 "https://archive.org/metadata/$id" | jq -c --arg id "$id" '{id:$id, t:(.metadata.title|tostring), f:[.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | {n:.name, l:(.length|tostring|tonumber? // 0|floor), s:(.size|tonumber? // 0), fmt:.format}]}' | sed 's/^/J /'
-          done
+          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' | sort | awk '{print $2}' | sort | uniq -c
+          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); [ "$c" != 206 ] && [ "$c" != 200 ] && echo "BAD $c {}"' ; echo done
