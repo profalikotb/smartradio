@@ -47,6 +47,7 @@ export const FAIRUZ_SOURCES: UmmSource[] = [
   { key: "hanin", item: "Fairuz_201802", name: "Internet Archive — فيروز، أغاني الحنين", url: "https://archive.org/details/Fairuz_201802", kind: "mixed" },
   { key: "f1", item: "moharram1965_gmail_20171102", name: "Internet Archive — فيروزيات", url: "https://archive.org/details/moharram1965_gmail_20171102", kind: "mixed" },
   { key: "f3", item: "moharram1965_gmail_20171102_1234", name: "Internet Archive — فيروزيات (3)", url: "https://archive.org/details/moharram1965_gmail_20171102_1234", kind: "mixed" },
+  { key: "bektob", item: "fairuoz-mp-3-160-k", name: "Internet Archive — فيروز: بكتب اسمك يا حبيبي", url: "https://archive.org/details/fairuoz-mp-3-160-k", kind: "studio", only: /Bektoub Esmak/i },
   { key: "bouquet", item: "AghaniFeyrouz", name: "Internet Archive — باقة من أغاني السيدة فيروز", url: "https://archive.org/details/AghaniFeyrouz", kind: "mixed" },
 ];
 

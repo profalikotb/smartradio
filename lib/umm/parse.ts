@@ -13,6 +13,8 @@ export interface UmmSource {
   url: string;
   /** How to label versions from this item when the file name says nothing more. */
   kind: "studio" | "concert" | "mixed";
+  /** Take only matching files from this item (a single song from a mixed upload). */
+  only?: RegExp;
 }
 
 export const UMM_SOURCES: UmmSource[] = [
@@ -197,6 +199,7 @@ const FAIRUZ_TITLES: [string, string[]][] = [
   ["بيروت هل ذرفت", ["bairut hal zarafat", "beirut hal tharafat"]],
   ["الكويت", ["al kuwait", "el kuwait"]],
   ["دبكة لبنان", ["debka lebonan", "dabke lebnan"]],
+  ["بكتب اسمك يا حبيبي", ["bektob esmak", "bektoub esmak", "biktob ismak", "bektob esmak ya habibi"]],
 ];
 
 /** How one artist's archive files are read: titles, name prefixes to strip, files that are not songs. */
@@ -223,7 +226,7 @@ export const FAIRUZ_PARSE: ParseOpts = {
   translit: FAIRUZ_TITLES,
   stripPrefix: /^(?:السيدة\s+)?(?:فيروز|fairou?z|fayrouz|feyrouz)\s*[.\-–—_:]*\s*/i,
   exclude: /the best of|تشكيلة|أجمل اغاني|اجمل اغاني|من جميع الألبومات|interview|حوار|لقاء/i,
-  cleanup: /\(\s*fairou?z\s*\)|[اأ]غاني الحنين|\s+[-–—]?\s*فيروز\s*$/gi,
+  cleanup: /\(\s*fairou?z\s*\)|[اأ]غاني الحنين|\s+[-–—]?\s*فيروز\s*$|\s*\|.*$|\(MP3_\d+K\)|(?:^|\s)فيروز(?=\s|$)/gi,
 };
 
 interface Compiled {
@@ -303,7 +306,8 @@ export function parseSeconds(len?: string): number {
 
 /** Title for one file: folder (Arabic) → distinctive Arabic metadata title → Arabic file name → known transliteration → Latin. */
 export function identify(f: IaFile, titleCounts: Map<string, number>, opts: ParseOpts = UMM_PARSE): { song: string; arabic: boolean; detail: string } | null {
-  const r = identifyRaw(f, titleCounts, opts);
+  let r = identifyRaw(f, titleCounts, opts);
+  if (r && opts.cleanup && r.detail) r = { ...r, detail: r.detail.replace(opts.cleanup, " ").replace(/\s+/g, " ").replace(/^[-–—_\s]+|[-–—_\s]+$/g, "").trim() };
   if (!r || !opts.group) return r;
   const g = opts.group(`${r.song} ${r.detail}`.trim());
   return g ? { ...g, arabic: true } : null;

@@ -26,3 +26,15 @@ describe("Fairuz file names (as on archive.org)", () => {
     expect(catalogById.get("fairuz-live")).toBeTruthy();
   });
 });
+
+describe("فيروز – بكتب اسمك يا حبيبي", () => {
+  it("is taken alone from its mixed upload and titled cleanly", () => {
+    const src = ARTISTS.fairuz.sources.find((s) => s.key === "bektob")!;
+    expect(src.only!.test("بكتب اسمك يا حبيبي - فيروز _ Bektoub Esmak Ya Habiby  - Fairuz(MP3_160K).mp3")).toBe(true);
+    expect(src.only!.test("Konna Netlaka(MP3_160K).mp3")).toBe(false);
+    const f = { name: "بكتب اسمك يا حبيبي - فيروز _ Bektoub Esmak Ya Habiby  - Fairuz(MP3_160K).mp3", title: "بكتب اسمك يا حبيبي - فيروز | Bektoub Esmak Ya Habiby - Fairuz", source: "original", format: "VBR MP3", length: "275.57" } as IaFile;
+    const r = identify(f, new Map(), FAIRUZ_PARSE)!;
+    expect(r.song).toBe("بكتب اسمك يا حبيبي");
+    expect(r.detail).not.toMatch(/Bektoub|فيروز|\|/);
+  });
+});

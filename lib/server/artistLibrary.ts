@@ -19,7 +19,12 @@ async function filesOf(item: string): Promise<IaFile[] | null> {
 
 /** A singer's library (songs → versions) from the Internet Archive file lists. Edge-cached for a day. */
 export async function artistLibraryResponse(artist: Artist) {
-  const input = await Promise.all(artist.sources.map(async (source) => ({ source, files: await filesOf(source.item) })));
+  const input = await Promise.all(
+    artist.sources.map(async (source) => {
+      const files = await filesOf(source.item);
+      return { source, files: files && source.only ? files.filter((f) => source.only!.test(f.name)) : files };
+    }),
+  );
   const lib = buildLibrary(input, new Date(), artist.parse);
   if (!lib.songs.length) return NextResponse.json({ error: "sources-unavailable", sources: lib.sources }, { status: 503, headers: { "Cache-Control": "no-store" } });
   return NextResponse.json(lib, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" } });
