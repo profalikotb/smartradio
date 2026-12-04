@@ -10,11 +10,9 @@ jobs:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          for q in 'الدنيا على جناح يمامة' 'الدنيا علي جناح يمامة' 'جناح يمامة' 'جناح يمامه' 'غدا تتفتح الزهور' 'غدًا تتفتح الزهور' 'تتفتح الزهور' 'غدا تتفتح' 'تتفتح الزهور مسلسل'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=50" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"'
-          done | sort -u > ids.tsv
-          cat ids.tsv | sed 's/^/S\t/'
-          cut -f1 ids.tsv | while read id; do
-            curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | "F\t\($id)\t\(.length//"")\t\(.name)"' 2>/dev/null
-          done | grep -E "يمام|زهور|تتفتح"
-          for q in "مسلسل إذاعي الدنيا على جناح يمامة" "مسلسل إذاعي غدا تتفتح الزهور"; do yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch12:$q" 2>/dev/null; done
+          for c in "https://www.youtube.com/@EgyptianRadio" "https://www.youtube.com/@MasperoZaman" "https://www.youtube.com/@RadioMaspero"; do
+            for q in "جناح يمامة" "تتفتح الزهور" "Wing of a Dove" "Flowers Bloom"; do
+              yt-dlp --flat-playlist --print "Y	$c	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>&1 | grep -v "^WARNING" | head -8
+            done
+          done
+          yt-dlp --flat-playlist --print "C	%(channel)s	%(channel_url)s" "ytsearch3:الإذاعة المصرية المسلسل الإذاعي نسخة مجمعة" "ytsearch3:Radio Maspero راديو ماسبيرو المسلسل الاذاعي" "ytsearch3:ماسبيرو زمان شاهد على العصر" 2>/dev/null | sort -u
