@@ -10,9 +10,6 @@ jobs:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          yt-dlp --flat-playlist --print "C	%(channel)s	%(channel_url)s" "ytsearch5:ماسبيرو زمان شاهد على العصر عمر بطيشة حلمي بكر" "ytsearch5:الإذاعة المصرية البرنامج الإذاعي شاهد على العصر أنيس منصور" 2>/dev/null | sort -u
-          for c in $(yt-dlp --flat-playlist --print "%(channel)s|%(channel_url)s" "ytsearch5:ماسبيرو زمان شاهد على العصر عمر بطيشة حلمي بكر" "ytsearch5:الإذاعة المصرية البرنامج الإذاعي شاهد على العصر أنيس منصور" 2>/dev/null | grep -E "^(ماسبيرو زمان|الإذاعة المصرية)\|" | cut -d'|' -f2 | sort -u); do
-            for q in "شاهد على العصر" "Witness to the Era"; do
-              yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=$q" 2>/dev/null
-            done
-          done | sort -u | grep -Ei "شاهد على العصر|Witness"
+          for p in PLU-ZPntr7KxZzuelmG-4Uf2zjk4vildhy PLUOtJ4Uut5UKCHz5GzpUfmAIb6_nXhbiA; do
+            yt-dlp --flat-playlist --print "P	$p	%(playlist_title)s	%(playlist_channel)s	%(id)s	%(duration)s	%(channel)s	%(title)s" "https://www.youtube.com/playlist?list=$p" 2>&1 | head -80
+          done
