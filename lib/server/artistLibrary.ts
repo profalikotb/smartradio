@@ -22,7 +22,8 @@ export async function artistLibraryResponse(artist: Artist) {
   const input = await Promise.all(
     artist.sources.map(async (source) => {
       const files = await filesOf(source.item);
-      return { source, files: files && source.only ? files.filter((f) => source.only!.test(f.name)) : files };
+      const picked = files && source.only ? files.filter((f) => source.only!.test(f.name)) : files;
+      return { source, files: picked && source.title ? picked.map((f) => ({ ...f, title: source.title })) : picked };
     }),
   );
   const lib = buildLibrary(input, new Date(), artist.parse);

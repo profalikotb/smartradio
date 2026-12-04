@@ -15,6 +15,8 @@ export interface UmmSource {
   kind: "studio" | "concert" | "mixed";
   /** Take only matching files from this item (a single song from a mixed upload). */
   only?: RegExp;
+  /** Title to give the matched file(s) (when the upload's own title is untidy). */
+  title?: string;
 }
 
 export const UMM_SOURCES: UmmSource[] = [

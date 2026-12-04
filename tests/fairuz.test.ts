@@ -38,3 +38,12 @@ describe("فيروز – بكتب اسمك يا حبيبي", () => {
     expect(r.detail).not.toMatch(/Bektoub|فيروز|\|/);
   });
 });
+
+describe("فيروز – أنا وشادي", () => {
+  it("single file, tidy title", () => {
+    const src = ARTISTS.fairuz.sources.find((s) => s.key === "shadi")!;
+    expect(src.only!.test("Ana_We_Shadi.mp3")).toBe(true);
+    const r = identify({ name: "Ana_We_Shadi.mp3", title: src.title, source: "original", format: "VBR MP3", length: "155.83" } as IaFile, new Map(), FAIRUZ_PARSE)!;
+    expect(r.song).toBe("أنا وشادي");
+  });
+});
