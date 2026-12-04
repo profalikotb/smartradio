@@ -440,6 +440,28 @@ describe("recorded episodes (on-demand)", () => {
     expect(audio.playbackRate).toBe(1.25);
   });
 
+  it("A–B part: loops back to its start, or pauses and rewinds when not repeating; ignored on another file", async () => {
+    const e = mk();
+    e.play(eps());
+    await flush();
+    loaded();
+    audio.emit("playing");
+    e.playSegment(30, 40, true);
+    expect(audio.currentTime).toBe(30);
+    audio.currentTime = 40.2;
+    audio.emit("timeupdate");
+    expect(audio.currentTime).toBe(30);
+    expect(e.getSnapshot().status).toBe("playing");
+    e.playSegment(50, 60, false);
+    audio.currentTime = 60.1;
+    audio.emit("timeupdate");
+    expect(audio.paused).toBe(true);
+    expect(e.getSnapshot().status).toBe("paused");
+    expect(audio.currentTime).toBe(50);
+    e.clearSegment();
+    expect(e.getSnapshot().segment).toBeUndefined();
+  });
+
   it("auto next episode, then 'completed' at the end of the surah (repeat off)", async () => {
     const ended: number[] = [];
     const e = mk({ onTrackEnded: (_s, i) => ended.push(i) });
@@ -572,5 +594,18 @@ describe("interruptions that must NOT cut the audio", () => {
     await vi.advanceTimersByTimeAsync(OFFLINE_GRACE_MS + 100);
     expect(audio.loads).toHaveLength(1);
     expect(e.getSnapshot().status).toBe("playing");
+  });
+});
+
+import { parseClock } from "@/lib/player/clock";
+describe("parseClock", () => {
+  it("reads typed times", () => {
+    expect(parseClock("1:25")).toBe(85);
+    expect(parseClock("85")).toBe(85);
+    expect(parseClock("1:02:05")).toBe(3725);
+    expect(parseClock("١:٢٥")).toBe(85);
+    expect(parseClock("1.25")).toBe(85);
+    expect(parseClock("1:75")).toBeNull();
+    expect(parseClock("abc")).toBeNull();
   });
 });

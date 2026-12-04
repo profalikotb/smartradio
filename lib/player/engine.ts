@@ -41,6 +41,15 @@ export interface PlayerSnapshot {
   duration: number;
   rate: number;
   repeat: RepeatMode;
+  /** On-demand only: play just this part of the current file (seconds); loop = repeat it. */
+  segment?: Segment;
+}
+
+export interface Segment {
+  url: string;
+  from: number;
+  to: number;
+  loop: boolean;
 }
 
 export type RepeatMode = "off" | "one" | "all";
@@ -215,6 +224,16 @@ export class PlayerEngine {
       // Audio is moving again after a waiting/stalled event → it recovered by itself; never reconnect.
       if (this.stallTimer && !a.paused && (a.currentTime ?? 0) > this.stallMark + 0.25) this.recovered(g());
       if (!this.snap.station?.onDemand || !a.src || this.pendingSeek !== undefined) return;
+      const seg = this.snap.segment;
+      if (seg && seg.url === this.streams[this.snap.streamIndex]?.url && (a.currentTime ?? 0) >= seg.to) {
+        if (seg.loop) {
+          a.currentTime = seg.from;
+          return this.set({ position: Math.floor(seg.from) });
+        }
+        this.pause();
+        a.currentTime = seg.from;
+        return this.set({ position: Math.floor(seg.from) });
+      }
       const p = Math.floor(a.currentTime ?? 0);
       if (p !== this.snap.position) this.set({ position: p });
     });
@@ -288,6 +307,7 @@ export class PlayerEngine {
       station,
       stream: undefined,
       streamIndex: index,
+      segment: undefined,
       position: station.onDemand ? Math.floor(opts.at ?? 0) : 0,
       duration: station.onDemand ? this.streams[index]?.seconds ?? 0 : 0,
       streamCount: this.streams.length,
@@ -365,6 +385,9 @@ export class PlayerEngine {
     if (!this.snap.station?.onDemand) return;
     const max = this.snap.duration > 0 ? this.snap.duration - 1 : Number.MAX_SAFE_INTEGER;
     const t = Math.max(0, Math.min(seconds, max));
+    // Jumping outside the chosen part ends it (the listener moved on).
+    const seg = this.snap.segment;
+    if (seg && (t < seg.from - 0.5 || t > seg.to)) this.set({ segment: undefined });
     const a = this.audio;
     if (a?.src && this.pendingSeek === undefined) {
       try {
@@ -374,6 +397,22 @@ export class PlayerEngine {
       }
     } else this.pendingSeek = t;
     this.set({ position: Math.floor(t) });
+  }
+
+  /** Play only [from, to] of the current file (A–B), once or on repeat. */
+  playSegment(from: number, to: number, loop: boolean) {
+    const url = this.streams[this.snap.streamIndex]?.url;
+    if (!this.snap.station?.onDemand || !url) return;
+    const max = this.snap.duration > 0 ? this.snap.duration : Number.MAX_SAFE_INTEGER;
+    const a = Math.max(0, Math.min(from, max - 1));
+    const b = Math.max(a + 1, Math.min(to, max));
+    this.set({ segment: { url, from: a, to: b, loop } });
+    this.seekTo(a);
+    if (this.snap.status !== "playing" && this.snap.status !== "buffering" && this.snap.status !== "connecting") this.resume();
+  }
+
+  clearSegment() {
+    if (this.snap.segment) this.set({ segment: undefined });
   }
 
   seekBy(delta: number) {

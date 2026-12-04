@@ -5,6 +5,7 @@ import { player, usePlayer } from "@/lib/player/controller";
 import type { RepeatMode } from "@/lib/player/engine";
 import { RATES, updateProgress } from "@/lib/tafsir/progress";
 import { useLang } from "@/lib/ui";
+import { parseClock } from "@/lib/player/clock";
 
 /** 75 → "1:15", 3725 → "1:02:05" (Western digits, LTR). */
 export function fmtClock(sec: number): string {
@@ -100,6 +101,8 @@ export function OnDemandPanel() {
         </button>
       </div>
 
+      <FineControls />
+
       <div className="od-options">
         <div className="seg" role="group" aria-label={ar ? "سرعة التشغيل" : "Playback speed"}>
           {RATES.map((r) => (
@@ -140,5 +143,119 @@ function PlayToggle() {
       <span className="play-ring" aria-hidden />
       <Icon name={active && !busy ? "pause" : busy ? "pause" : "play"} size={34} />
     </button>
+  );
+}
+
+/** ±5 s, jump to a typed time, and play only a chosen part (A–B, once or on repeat). */
+function FineControls() {
+  const snap = usePlayer();
+  const ar = useLang() === "ar";
+  const e = player().engine;
+  const [jump, setJump] = useState("");
+  const [open, setOpen] = useState(false);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [loop, setLoop] = useState(true);
+  const [err, setErr] = useState("");
+  const dur = snap.duration;
+  const url = snap.stream?.url;
+  const seg = snap.segment && snap.segment.url === url ? snap.segment : undefined;
+
+  const go = () => {
+    const t = parseClock(jump);
+    if (t === null || (dur && t > dur)) return setErr(ar ? "اكتب الوقت مثل 1:25" : "Type a time like 1:25");
+    setErr("");
+    e.seekTo(t);
+    setJump("");
+  };
+  const playPart = () => {
+    const a = parseClock(from || "0");
+    const b = to ? parseClock(to) : dur || null;
+    if (a === null || b === null) return setErr(ar ? "اكتب البداية والنهاية مثل 1:20 و 2:05" : "Type start and end like 1:20 and 2:05");
+    if (b <= a) return setErr(ar ? "النهاية لازم تكون بعد البداية" : "End must be after start");
+    if (dur && a >= dur) return setErr(ar ? `البداية أطول من مدة الملف (${fmtClock(dur)})` : `Start is past the end (${fmtClock(dur)})`);
+    setErr("");
+    e.playSegment(a, b, loop);
+  };
+  const now = (set: (v: string) => void) => set(fmtClock(snap.position));
+
+  return (
+    <div className="od-fine">
+      <div className="od-fine-row" dir="ltr">
+        <button className="seek-btn" onClick={() => e.seekBy(-5)} aria-label={ar ? "رجوع 5 ثوانٍ" : "Back 5 seconds"}>
+          <span dir="ltr">−5</span>
+        </button>
+        <form
+          className="jump"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            go();
+          }}
+        >
+          <input
+            value={jump}
+            onChange={(ev) => setJump(ev.target.value)}
+            inputMode="numeric"
+            dir="ltr"
+            placeholder={fmtClock(snap.position)}
+            aria-label={ar ? "اذهب إلى وقت" : "Go to time"}
+          />
+          <button className="btn btn-sm" type="submit" disabled={!jump.trim()}>
+            {ar ? "اذهب" : "Go"}
+          </button>
+        </form>
+        <button className="seek-btn" onClick={() => e.seekBy(5)} aria-label={ar ? "تقديم 5 ثوانٍ" : "Forward 5 seconds"}>
+          <span dir="ltr">+5</span>
+        </button>
+      </div>
+
+      <button className={`btn btn-sm part-toggle ${open || seg ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        {ar ? "سماع جزء معيّن" : "Play a part"}
+        {seg && (
+          <bdi dir="ltr" className="part-badge">
+            {fmtClock(seg.from)} → {fmtClock(seg.to)}
+            {seg.loop ? " ⟳" : ""}
+          </bdi>
+        )}
+      </button>
+
+      {open && (
+        <div className="part-box">
+          <div className="part-row">
+            <label>
+              <span>{ar ? "من" : "From"}</span>
+              <input value={from} onChange={(ev) => setFrom(ev.target.value)} inputMode="numeric" dir="ltr" placeholder="0:00" />
+            </label>
+            <button className="chip-btn" onClick={() => now(setFrom)}>
+              {ar ? "من هنا" : "Now"}
+            </button>
+          </div>
+          <div className="part-row">
+            <label>
+              <span>{ar ? "إلى" : "To"}</span>
+              <input value={to} onChange={(ev) => setTo(ev.target.value)} inputMode="numeric" dir="ltr" placeholder={dur ? fmtClock(dur) : "--:--"} />
+            </label>
+            <button className="chip-btn" onClick={() => now(setTo)}>
+              {ar ? "لحد هنا" : "Now"}
+            </button>
+          </div>
+          <label className="part-loop">
+            <input type="checkbox" checked={loop} onChange={(ev) => setLoop(ev.target.checked)} />
+            {ar ? "كرّر الجزء" : "Repeat the part"}
+          </label>
+          <div className="part-actions">
+            <button className="btn btn-sm btn-gold" onClick={playPart}>
+              <Icon name="play" size={16} /> {ar ? "شغّل الجزء" : "Play part"}
+            </button>
+            {seg && (
+              <button className="btn btn-sm" onClick={() => e.clearSegment()}>
+                {ar ? "إلغاء الجزء" : "Clear"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {err && <p className="hint part-err">{err}</p>}
+    </div>
   );
 }
