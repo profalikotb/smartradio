@@ -5,16 +5,11 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          for q in 'ينابيع الحب' 'ينابيع' 'yanabee3 el hob'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=50" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"'
-          done | sort -u > ids.tsv; sed 's/^/S\t/' ids.tsv
-          cut -f1 ids.tsv | while read id; do curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | "F\t\($id)\t\(.length//"")\t\(.name)"' 2>/dev/null; done | grep "ينابيع"
-          for c in "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A" "https://www.youtube.com/channel/UColf1L4k9OVGwzuwNkzEOLg" "https://www.youtube.com/channel/UC-5zGN67QWRnoGPGiuS_qOg"; do
-            yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=ينابيع الحب" 2>/dev/null | head -8
-          done
-          yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch15:المسلسل الإذاعي ينابيع الحب" 2>/dev/null
+          c=$(yt-dlp --print "%(channel_url)s" "https://www.youtube.com/watch?v=eVT_rpBMSd0" 2>/dev/null | head -1); echo "C $c"
+          yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(title)s" "$c/search?query=ينابيع الحب" 2>/dev/null | head -40
+          for id in -LCSgu2jDe0 dfmbL4C7NhM; do curl -sS "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json" -o /dev/null -w "E $id %{http_code}\n"; done
