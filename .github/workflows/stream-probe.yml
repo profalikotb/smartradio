@@ -9,6 +9,6 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
-          curl -sS -m 60 "https://smartradio-alpha.vercel.app/api/behtimi?v=check" -o b.json -w "HTTP %{http_code}\n"
+          curl -sS -m 90 -L "https://smartradio-alpha.vercel.app/api/behtimi?v=check" -o b.json -w "HTTP %{http_code} %{url_effective}\n"
           jq -r '"SRC \(.sources|map("\(.key)=\(.files)/\(.ok)")|join(" "))", "SONGS \(.songs|length) VERS \(.songs|map(.versions|length)|add)", (.songs[]|"S \(.title) \(.versions|length)")' b.json | head -90
           u=$(jq -r '.songs[0].versions[0].audioUrl' b.json); curl -sS -o /dev/null -L -r 0-1023 -w "AUDIO %{http_code}\n" "$u"
