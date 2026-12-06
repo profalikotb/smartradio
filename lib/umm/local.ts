@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { PlayableStation } from "../types";
 import { FAIRUZ_PARSE, HALIM_PARSE, identify, UMM_PARSE } from "./parse";
 import { REFAAT_PARSE } from "./refaat";
+import { BEHTIMI_PARSE } from "./behtimi";
 import { sniff } from "./sniff";
 
 /**
@@ -23,7 +24,7 @@ export interface LocalFile {
   format?: string;
   playable?: boolean;
   /** Which singer section the file belongs to (files from before this field = Umm Kulthum). */
-  artist?: "umm" | "halim" | "fairuz" | "refaat";
+  artist?: "umm" | "halim" | "fairuz" | "refaat" | "behtimi";
 }
 
 interface Row extends LocalFile {
@@ -31,7 +32,7 @@ interface Row extends LocalFile {
 }
 
 export const MY_FILES_ID = "umm:my";
-const NAMES = { umm: ["أم كلثوم", "Umm Kulthum"], halim: ["عبد الحليم حافظ", "Abdel Halim Hafez"], fairuz: ["فيروز", "Fairuz"], refaat: ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"] } as const;
+const NAMES = { umm: ["أم كلثوم", "Umm Kulthum"], halim: ["عبد الحليم حافظ", "Abdel Halim Hafez"], fairuz: ["فيروز", "Fairuz"], refaat: ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"], behtimi: ["الشيخ كامل يوسف البهتيمي", "Sheikh Kamel Youssef El-Behtimi"] } as const;
 export type FilesArtist = keyof typeof NAMES;
 export const myFilesId = (a: FilesArtist) => `${a}:my`;
 const DB = "smart-radio-files";
@@ -102,7 +103,7 @@ export function useMyFiles(): FilesState {
 
 /** Recognise the song (same rules as the online library); otherwise the file name. */
 export function titleFor(fileName: string, artist: FilesArtist = "umm"): string {
-  const id = identify({ name: fileName.replace(/\.[a-z0-9]{2,5}$/i, ".mp3"), source: "original" }, new Map(), artist === "halim" ? HALIM_PARSE : artist === "fairuz" ? FAIRUZ_PARSE : artist === "refaat" ? REFAAT_PARSE : UMM_PARSE);
+  const id = identify({ name: fileName.replace(/\.[a-z0-9]{2,5}$/i, ".mp3"), source: "original" }, new Map(), artist === "halim" ? HALIM_PARSE : artist === "fairuz" ? FAIRUZ_PARSE : artist === "refaat" ? REFAAT_PARSE : artist === "behtimi" ? BEHTIMI_PARSE : UMM_PARSE);
   const base = fileName.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[_]+/g, " ").trim();
   if (!id || !id.arabic) return base; // unrecognised: keep the user's own file name
   return id.detail ? `${id.song} — ${id.detail}` : id.song;
@@ -208,7 +209,7 @@ export async function myFilesStation(artist: FilesArtist = "umm"): Promise<Playa
     nameAr: `${NAMES[artist][0]} – ملفاتي`,
     nameEn: `${NAMES[artist][1]} — my files`,
     country: "EG",
-    category: artist === "refaat" ? "religious" : "music",
+    category: artist === "refaat" || artist === "behtimi" ? "religious" : "music",
     identity: "user-confirmed",
     playlist: true,
     onDemand: true,

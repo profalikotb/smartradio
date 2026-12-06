@@ -233,6 +233,22 @@ export interface ParseOpts {
   group?: (title: string) => { song: string; detail: string } | null;
   /** Sort key for the song list (default: alphabetical). */
   order?: (songTitle: string) => number;
+  /** Several sources hold the same recordings: drop a version within this many seconds of one already kept (same song). */
+  dedupeSeconds?: number;
+  /** Repair Windows-1256 Arabic titles that were stored as Latin-1 («ÓæÑÉ» → «سورة»). */
+  fixMojibake?: boolean;
+}
+
+const CP1256_HI = "€پ‚ƒ„…†‡ˆ‰ٹ‹Œچژڈگ‘’“”•–—ک™ڑ›œ‌‍ں ،¢£¤¥¦§¨©ھ«¬­®¯°±²³´µ¶·¸¹؛»¼½¾؟ہءآأؤإئابةتثجحخدذرزسشصض×طظعغـفقكàلâمنهوçèéêëىيîïًٌٍَôُِ÷ّùْûüژ‏ے";
+/** «ÓæÑÉ ÇáäãÜá» (cp1256 bytes read as Latin-1) → «سورة النمل»; other text unchanged. */
+export function fixMojibake(s: string): string {
+  if (!/[ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßáãäåæíïóõ]{2}/.test(s) || /[\u0600-\u06FF]/.test(s)) return s;
+  let out = "";
+  for (const ch of s) {
+    const c = ch.charCodeAt(0);
+    out += c >= 0x80 && c <= 0xff ? CP1256_HI[c - 0x80]! : ch;
+  }
+  return out;
 }
 export const UMM_PARSE: ParseOpts = { translit: TRANSLIT, stripPrefix: /^أم كلثوم\s*[-–—]\s*/, exclude: /qur'?an|quran|قرآن|قران/i };
 export const HALIM_PARSE: ParseOpts = {
@@ -397,6 +413,7 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
     const audio = playableFiles(files ?? []);
     sources.push({ key: source.key, name: source.name, url: source.url, ok: !!files, files: audio.length });
     const counts = new Map<string, number>();
+    if (opts.fixMojibake) for (const f of audio) if (f.title) f.title = fixMojibake(f.title);
     for (const f of audio) if (f.title) counts.set(f.title.trim(), (counts.get(f.title.trim()) ?? 0) + 1);
     for (const f of audio) {
       const seconds = parseSeconds(f.length);
@@ -405,6 +422,7 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
       if (!idn) continue;
       const key = songKey(idn.song);
       let song = songs.get(key);
+      if (song && opts.dedupeSeconds && seconds && song.versions.some((v) => v.duration && Math.abs(v.duration - seconds) <= opts.dedupeSeconds!)) continue;
       if (!song) songs.set(key, (song = { key, title: idn.song, arabic: idn.arabic, versions: [] }));
       else if (!song.arabic && idn.arabic) Object.assign(song, { title: idn.song, arabic: true });
       const label = versionLabel(source, idn.detail);
@@ -440,7 +458,7 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
 
 /** Display names for the player ids "<prefix>all" / "<prefix>my" / "<prefix>s:<key>" (songs registered at runtime). */
 const names = new Map<string, string>();
-const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "laugh:": ["ساعة لقلبك", "Saa Le Albak"], "zekrayat:": ["حديث الذكريات", "Hadith El-Zekrayat"], "shahed:": ["شاهد على العصر", "Shahed Ala El-Asr"], "jahin:": ["صلاح جاهين", "Salah Jahin"], "tasgeelat:": ["تسجيلات من زمن فات", "Tasgeelat Men Zaman Fat"], "fattah:": ["عبد الفتاح مصطفى", "Abdel Fattah Mostafa"], "maktaba:": ["زيارة إلى مكتبة فلان", "Maktabet Folan"], "qutuf:": ["قطوف الأدب من كلام العرب", "Qutuf Al-Adab"], "serials:": ["المسلسلات الإذاعية", "Radio serials"], "qal:": ["قال الفيلسوف", "Qal El-Faylasouf"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"] };
+const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "laugh:": ["ساعة لقلبك", "Saa Le Albak"], "zekrayat:": ["حديث الذكريات", "Hadith El-Zekrayat"], "shahed:": ["شاهد على العصر", "Shahed Ala El-Asr"], "jahin:": ["صلاح جاهين", "Salah Jahin"], "tasgeelat:": ["تسجيلات من زمن فات", "Tasgeelat Men Zaman Fat"], "fattah:": ["عبد الفتاح مصطفى", "Abdel Fattah Mostafa"], "maktaba:": ["زيارة إلى مكتبة فلان", "Maktabet Folan"], "qutuf:": ["قطوف الأدب من كلام العرب", "Qutuf Al-Adab"], "serials:": ["المسلسلات الإذاعية", "Radio serials"], "qal:": ["قال الفيلسوف", "Qal El-Faylasouf"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"], "behtimi:": ["الشيخ كامل يوسف البهتيمي", "Sheikh Kamel Youssef El-Behtimi"] };
 export function registerSongNames(lib: Library, prefix = "umm:") {
   for (const s of lib.songs) names.set(prefix + s.key, s.title);
 }

@@ -44,6 +44,7 @@ export default function Home() {
   const halimLast = CLIENTS.halim.store.use((p) => p.last);
   const fairuzLast = CLIENTS.fairuz.store.use((p) => p.last);
   const refaatLast = CLIENTS.refaat.store.use((p) => p.last);
+  const behtimiLast = CLIENTS.behtimi.store.use((p) => p.last);
   const khilafaLast = useK().last;
   const assalLast = ASSAL_EISSA_SERIES.useK().last;
   const shahedYtLast = SHAHED_YT_SERIES.useK().last;
@@ -65,6 +66,7 @@ export default function Home() {
   CLIENTS.halim.useLibrary();
   CLIENTS.fairuz.useLibrary();
   CLIENTS.refaat.useLibrary();
+  CLIENTS.behtimi.useLibrary();
   // The most recent recorded listening across Tafsir and the singer sections.
   const latest = (
     [
@@ -73,6 +75,7 @@ export default function Home() {
       ["halim", halimLast?.at ?? 0],
       ["fairuz", fairuzLast?.at ?? 0],
       ["refaat", refaatLast?.at ?? 0],
+      ["behtimi", behtimiLast?.at ?? 0],
       ["khilafa", khilafaLast?.at ?? 0],
       ["assal", assalLast?.at ?? 0],
       ["shahedyt", shahedYtLast?.at ?? 0],
@@ -130,6 +133,10 @@ export default function Home() {
         <Link href="/refaat" className="dash-btn is-refaat">
           <span className="dash-ico" aria-hidden>🕌</span>
           <span>{lang === "ar" ? "الشيخ محمد رفعت" : "Sheikh Refaat"}</span>
+        </Link>
+        <Link href="/behtimi" className="dash-btn is-behtimi">
+          <span className="dash-ico" aria-hidden>📖</span>
+          <span>{lang === "ar" ? "الشيخ البهتيمي" : "Sheikh El-Behtimi"}</span>
         </Link>
         <Link href="/fairuz" className="dash-btn is-fairuz">
           <span className="dash-ico" aria-hidden>🌙</span>

@@ -180,7 +180,7 @@ function RadioMode({ slug }: { slug: ArtistSlug }) {
   };
   return (
     <div className="radio-modes">
-      <section className="mode-card is-live">
+      {A.liveId && <section className="mode-card is-live">
         <span className="mode-tag tag-live">
           <span className="live-dot" aria-hidden /> {ar ? "بث مباشر" : "LIVE"}
         </span>
@@ -193,7 +193,7 @@ function RadioMode({ slug }: { slug: ArtistSlug }) {
         ) : (
           <p className="banner banner-warn">{ar ? `صف «${A.liveTitleAr.split(" – ")[0]}» مخفي في ملف Excel (عمود «إظهار»).` : "The live row is hidden in the Excel list."}</p>
         )}
-      </section>
+      </section>}
 
       <section className="mode-card is-recorded">
         <span className="mode-tag tag-rec">📼 {ar ? "تسجيلات متتالية" : "PRE-RECORDED"}</span>

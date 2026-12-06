@@ -1,12 +1,13 @@
 import { FAIRUZ_PARSE, HALIM_PARSE, UMM_PARSE, UMM_SOURCES, type ParseOpts, type UmmSource } from "./parse";
 import { REFAAT_PARSE } from "./refaat";
+import { BEHTIMI_PARSE } from "./behtimi";
 
 /**
  * Singer sections (Umm Kulthum, Abdel Halim Hafez…). Each has its own song library from the Internet
  * Archive, its own listening history and favorites, «ملفاتي», continuous play and a live radio.
  * Umm Kulthum keeps the ids/keys it had before this was generalised, so saved progress carries over.
  */
-export type ArtistSlug = "umm" | "halim" | "fairuz" | "refaat";
+export type ArtistSlug = "umm" | "halim" | "fairuz" | "refaat" | "behtimi";
 
 export interface Artist {
   slug: ArtistSlug;
@@ -21,7 +22,7 @@ export interface Artist {
   subtitleAr: string;
   subtitleEn: string;
   mark: string;
-  /** Catalog id of the live radio (Excel row, Show = Section), found in the radio directory at play time. */
+  /** Catalog id of the live radio (Excel row, Show = Section), found in the radio directory at play time; "" = none. */
   liveId: string;
   liveTitleAr: string;
   liveDescAr: string;
@@ -62,6 +63,15 @@ export const FAIRUZ_SOURCES: UmmSource[] = [
 export const REFAAT_SOURCES: UmmSource[] = [
   { key: "t243", item: "Tilawat-khasheea-nadira_Mohamed-Refat-mp3", name: "Internet Archive — باقة من التلاوات الخاشعة والنادرة للقارئ محمد رفعت (243 تلاوة)", url: "https://archive.org/details/Tilawat-khasheea-nadira_Mohamed-Refat-mp3", kind: "mixed" },
   { key: "mukhtara", item: "moharram1965_gmail_20180227", name: "Internet Archive — فضيلة الشيخ محمد رفعت، تلاوات مختارة", url: "https://archive.org/details/moharram1965_gmail_20180227", kind: "mixed" },
+];
+
+export const BEHTIMI_SOURCES: UmmSource[] = [
+  { key: "hafalat", item: "aa-48-22-aaaaaaaaaaa", name: "Internet Archive — مجود البهتيمي: 70 تلاوة من الحفلات الخارجية", url: "https://archive.org/details/aa-48-22-aaaaaaaaaaa", kind: "concert" },
+  { key: "khatma", item: "al-khatma-al-mujawwada-sheikh-kamel-youssef-al-bahtimi-Original-copy", name: "Internet Archive — الختمة المجودة للشيخ البهتيمي (نسخة أصلية)", url: "https://archive.org/details/al-khatma-al-mujawwada-sheikh-kamel-youssef-al-bahtimi-Original-copy", kind: "mixed" },
+  { key: "kabbah", item: "ALKABBAH.COM-KAMEL-BAHTIMY", name: "Internet Archive — المكتبة الكاملة للشيخ البهتيمي (359 تسجيلًا)", url: "https://archive.org/details/ALKABBAH.COM-KAMEL-BAHTIMY", kind: "mixed" },
+  { key: "radio3", item: "Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part3", name: "Internet Archive — التلاوات الإذاعية للشيخ البهتيمي (الجزء الثالث)", url: "https://archive.org/details/Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part3", kind: "studio" },
+  { key: "misc", item: "Bahtimi", name: "Internet Archive — kamil bahtimi", url: "https://archive.org/details/Bahtimi", kind: "mixed" },
+  { key: "kandary", item: "BAHTIMI_KANDARY", name: "Internet Archive — البهتيمي من الكندري", url: "https://archive.org/details/BAHTIMI_KANDARY", kind: "mixed" },
 ];
 
 export const ARTISTS: Record<ArtistSlug, Artist> = {
@@ -146,7 +156,29 @@ export const ARTISTS: Record<ArtistSlug, Artist> = {
     libKey: "smart-radio:refaat-library:v1",
     quran: true,
   },
+  behtimi: {
+    slug: "behtimi",
+    prefix: "behtimi:",
+    route: "/behtimi",
+    api: "/api/behtimi",
+    nameAr: "الشيخ كامل يوسف البهتيمي",
+    nameEn: "Sheikh Kamel Youssef El-Behtimi",
+    titleAr: "الشيخ كامل يوسف البهتيمي",
+    titleEn: "Sheikh Kamel Youssef El-Behtimi",
+    subtitleAr: "التلاوات المجودة: حفلات خارجية، الإذاعة، والختمة المجودة",
+    subtitleEn: "Mujawwad recitations: concerts, radio and the mujawwad khatma",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: BEHTIMI_SOURCES,
+    parse: BEHTIMI_PARSE,
+    storeKeys: ["smart-radio:behtimi-progress:v1", "behtimi-progress"],
+    libKey: "smart-radio:behtimi-library:v1",
+    quran: true,
+  },
 };
+
 
 export const ARTIST_LIST = Object.values(ARTISTS);
 

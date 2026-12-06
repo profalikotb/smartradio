@@ -2828,3 +2828,20 @@ details.tech[open] > summary::before {
 .continue-card.is-qal .cc-bar > span {
   background: #5b5a8a;
 }
+
+/* ===================== الشيخ كامل يوسف البهتيمي ===================== */
+.dash-btn.is-behtimi {
+  border-color: color-mix(in srgb, #1f6f78 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f6f78 14%, transparent));
+}
+.artist-behtimi .umm-mark {
+  background: color-mix(in srgb, #1f6f78 18%, transparent);
+}
+.artist-behtimi .tafsir-sub,
+.continue-card.artist-behtimi .cc-kicker {
+  color: #1f6f78;
+}
+.continue-card.artist-behtimi {
+  border-color: color-mix(in srgb, #1f6f78 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f6f78 12%, transparent));
+}

@@ -59,6 +59,35 @@ function finish(s: string): string {
   return d.length > 70 ? d.slice(0, 68) + "…" : d;
 }
 
+/** Group a reciter's recordings by the first surah named (Mushaf order); unnamed ones go to `misc`. */
+export function quranGrouper(name: RegExp, misc: string, skip = /سير[ةه] حيا[ةه]|قص[ةه] حيا[ةه]|يرويها|حوار|لقاء|برنامج/) {
+  const tidyN = (s: string) => tidy(s.replace(name, " "));
+  return (title: string): { song: string; detail: string } | null => {
+    const raw = title.replace(/^\s*\d{1,3}\s*[-.]\s*/, "").replace(name, " ");
+    if (skip.test(raw)) return null;
+    const s = findSurah(raw);
+    if (!s) return { song: misc, detail: finish(tidyN(raw)) };
+    return { song: `سورة ${SURAHS[s.i]}`, detail: cutSurah(tidyN(raw), s.i) };
+  };
+}
+
+export function quranOrder(misc: string) {
+  return (songTitle: string): number => {
+    if (songTitle === misc) return 999;
+    const i = SURAHS.indexOf(songTitle.replace(/^سورة /, "") as (typeof SURAHS)[number]);
+    return i >= 0 ? i : 998;
+  };
+}
+
+function cutSurah(tidied: string, si: number): string {
+  const toks = tidied.split(" ");
+  const nt = toks.map((t) => normalize(t));
+  const target = SN[si]!.n;
+  let cut = -1;
+  for (let t = 0; t < nt.length && cut < 0; t++) if (target.every((x, k) => nt[t + k] === x || (k === 0 && nt[t + k] === "و" + x))) cut = t;
+  return finish((cut >= 0 ? [...toks.slice(0, cut), ...toks.slice(cut + target.length)] : toks).join(" "));
+}
+
 export function refaatGroup(title: string): { song: string; detail: string } | null {
   const raw = title.replace(/^\s*\d{1,3}\s*[-.]\s*/, "");
   if (/سير[ةه] حيا[ةه]|قص[ةه] حيا[ةه]|يرويها|حوار|لقاء|برنامج/.test(raw)) return null;
