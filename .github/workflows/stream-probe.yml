@@ -5,11 +5,17 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' > r.txt
-          awk '{print $2}' r.txt | sort | uniq -c; grep -v " 206 " r.txt | sed 's/^/BAD /'; echo done
+          for q in 'البهتيمي' 'البهتيمى' 'كامل يوسف البهتيمي' 'Behtimi' 'Bahtimi' 'Al-Bahtimi' 'elbahtimy' 'bahtimy' 'Kamel Youssef'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=downloads" --data-urlencode "rows=300" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.downloads//0)\t\(.title|tostring)"'
+          done | sort -u | sort -t$'\t' -k2,2nr > all.tsv
+          grep -Ei "بهتيم|behtim|bahtim|bahtem|kamel|كامل يوسف" all.tsv > c.tsv; wc -l all.tsv c.tsv
+          cut -f1 c.tsv > ids.txt
+          cat > f.sh <<'SH'
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '(.metadata.title|tostring) as $t | [.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i"))] | "R\t\($id)\t\(length)\t\((map(.length|tostring|tonumber? // 0)|add // 0)/60|floor)\t\($t)\t\(.[0].name // "") ¦ \(.[1].name // "") ¦ \(.[-1].name // "")"' 2>/dev/null
+          SH
+          sed -i 's/^          //' f.sh
+          xargs -a ids.txt -P 16 -n 1 bash f.sh | sort -t$'\t' -k4,4nr
