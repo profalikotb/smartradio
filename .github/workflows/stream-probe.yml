@@ -5,17 +5,11 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - shell: bash {0}
         run: |
-          for q in 'البهتيمي' 'البهتيمى' 'كامل يوسف البهتيمي' 'Behtimi' 'Bahtimi' 'Al-Bahtimi' 'elbahtimy' 'bahtimy' 'Kamel Youssef'; do
-            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=downloads" --data-urlencode "rows=300" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.downloads//0)\t\(.title|tostring)"'
-          done | sort -u | sort -t$'\t' -k2,2nr > all.tsv
-          grep -Ei "بهتيم|behtim|bahtim|bahtem|kamel|كامل يوسف" all.tsv > c.tsv; wc -l all.tsv c.tsv
-          cut -f1 c.tsv > ids.txt
-          cat > f.sh <<'SH'
-          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '(.metadata.title|tostring) as $t | [.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav|flac)$";"i"))] | "R\t\($id)\t\(length)\t\((map(.length|tostring|tonumber? // 0)|add // 0)/60|floor)\t\($t)\t\(.[0].name // "") ¦ \(.[1].name // "") ¦ \(.[-1].name // "")"' 2>/dev/null
-          SH
-          sed -i 's/^          //' f.sh
-          xargs -a ids.txt -P 16 -n 1 bash f.sh | sort -t$'\t' -k4,4nr
+          curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=identifier:*Bahtimi* OR identifier:*bahtimi* OR identifier:*Albhtimi* OR identifier:*nordarby*" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=500" --data-urlencode "output=json" | jq -r '.response.docs[] | "S\t\(.identifier)\t\(.title|tostring)"' | grep -iv "^S\t[0-9]\{3\}-bahtimi"
+          for id in kamil-yusuf- ALKABBAH.COM-KAMEL-BAHTIMY bahtimy-alkabbah.com aa-48-22-aaaaaaaaaaa Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part3 Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part1 Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part2 Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio al-khatma-al-mujawwada-sheikh-kamel-youssef-al-bahtimi-Original-copy nordarby_20151021_2202 kamel-yousef-al-bahtimi AnNoorWaqsmuBAllah_201510nordarby BAHTIMI_KANDARY Bahtimi nordarby_20151024_1409 Nordarby_20151026_2053 nordarby_20151021_2210 KamilYusufAl-Bahtimi; do
+            curl -sS -m 60 "https://archive.org/metadata/$id" | jq -c --arg id "$id" '{id:$id, t:(.metadata.title|tostring), f:[.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg|wav)$";"i")) | {n:.name, t:(.title//""), l:(.length|tostring|tonumber? // 0|floor)}]}' | sed 's/^/J /'
+          done
