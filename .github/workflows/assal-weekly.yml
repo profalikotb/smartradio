@@ -1,0 +1,47 @@
+name: assal-weekly
+# Every Saturday 07:23 AM Cairo: add new «د. إبراهيم العسال» episodes from the official Takween channel.
+on:
+  schedule:
+    - cron: "23 5 * * 6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: assal-weekly
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet yt-dlp
+      - name: Look for new episodes
+        run: python3 scripts/update-assal.py
+      - name: Changed?
+        id: diff
+        run: |
+          if git diff --quiet -- data/assal-episodes.json; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - if: steps.diff.outputs.changed == 'true'
+        name: Test before publishing
+        run: |
+          npm ci --no-audit --no-fund
+          npx vitest run tests/khilafa.test.ts
+      - if: steps.diff.outputs.changed == 'true'
+        name: Commit (Vercel deploys main)
+        run: |
+          git config user.name "assal-weekly"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/assal-episodes.json
+          git commit -m "العسال مع إبراهيم عيسى: حلقات جديدة من قناة تكوين (تحديث أسبوعي)"
+          git push origin HEAD:main

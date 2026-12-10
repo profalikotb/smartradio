@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import ASSAL_EPISODES from "@/data/assal-episodes.json";
 
 /**
  * «الخلافة الإسلامية في 1000 عام» — د. إبراهيم العسال مع الصحفي سيد جبيل، قناة «نعرف» (Ne3raf) على يوتيوب.
@@ -158,13 +159,8 @@ export const ASSAL_EISSA_SERIES = createYtSeries({
   subAr: "الفتنة الكبرى بلا أساطير · بودكاست «جدليات» على قناة «تكوين»",
   subEn: "The Great Fitna — Jadaliyat podcast, Takween",
   mark: "⚔️",
-  videos: [
-    { id: "jcpn3Ttv5W8", title: "لماذا قتلوا عثمان بن عفان؟ (الجزء الأول)" },
-    { id: "HW30xyXw3nc", title: "كيف قُتل عثمان بن عفان؟ (الجزء الثاني)" },
-    { id: "48kOzo7fXXk", title: "موقعة الجمل: كيف وصل الصحابة إلى ساحة القتال؟" },
-    { id: "68iU76s1VXY", title: "معركة صفين: من الحرب إلى خدعة التحكيم" },
-    { id: "Qd8Lccd2LS0", title: "فتوحات أم غزوات؟ (الجزء الأول)" },
-  ],
+  // Updated weekly by .github/workflows/assal-weekly.yml (scripts/update-assal.py).
+  videos: ASSAL_EPISODES,
   feed: "assal",
   sourceUrl: "https://www.youtube.com/@ta9ueen",
   sourceLabelAr: "افتح قناة «تكوين» على يوتيوب",
