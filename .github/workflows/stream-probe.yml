@@ -5,10 +5,19 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - shell: bash {0}
         run: |
-          curl -sS -m 90 -L "https://smartradio-alpha.vercel.app/api/behtimi?v=check" -o b.json -w "HTTP %{http_code} %{url_effective}\n"
-          jq -r '"SRC \(.sources|map("\(.key)=\(.files)/\(.ok)")|join(" "))", "SONGS \(.songs|length) VERS \(.songs|map(.versions|length)|add)", (.songs[]|"S \(.title) \(.versions|length)")' b.json | head -90
-          u=$(jq -r '.songs[0].versions[0].audioUrl' b.json); curl -sS -o /dev/null -L -r 0-1023 -w "AUDIO %{http_code}\n" "$u"
+          pip -q install yt-dlp >/dev/null 2>&1
+          echo "== KHILAFA playlist"
+          yt-dlp --flat-playlist --print "K	%(playlist_index)s	%(id)s	%(duration)s	%(title)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>&1 | grep -v "^WARNING" | tail -8
+          yt-dlp --flat-playlist --print "%(id)s" "https://www.youtube.com/playlist?list=PL4-hDbT07cQB0NlnFwwWT3tfce-DjZaLI" 2>/dev/null | wc -l | sed 's/^/KCOUNT /'
+          echo "== Ne3raf channel recent"
+          yt-dlp --flat-playlist --playlist-end 40 --print "N	%(id)s	%(duration)s	%(title)s" "https://www.youtube.com/@Ne3rafChannel/videos" 2>/dev/null | grep -i "العسال\|الخلافة\|جبيل" 
+          yt-dlp --flat-playlist --print "P	%(id)s	%(title)s	%(playlist_count)s" "https://www.youtube.com/@Ne3rafChannel/playlists" 2>/dev/null | head -30
+          echo "== Takween feed"
+          curl -sS "https://www.youtube.com/feeds/videos.xml?channel_id=UCghhRXyt-Zzj7ebfKlFGUIQ" | grep -o "<yt:videoId>[^<]*</yt:videoId>\|<title>[^<]*</title>\|<published>[^<]*</published>" | sed 's/<[^>]*>//g' | paste - - - | sed 's/^/T\t/' | head -20
+          yt-dlp --flat-playlist --playlist-end 60 --print "TV	%(id)s	%(duration)s	%(title)s" "https://www.youtube.com/channel/UCghhRXyt-Zzj7ebfKlFGUIQ/videos" 2>/dev/null | grep "العس"
+          echo "== search"
+          yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(upload_date)s	%(title)s" "ytsearchdate25:إبراهيم العسال" "ytsearchdate15:العسال إبراهيم عيسى" "ytsearchdate15:العسال سيد جبيل الخلافة" 2>/dev/null | sort -u
