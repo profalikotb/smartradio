@@ -5,13 +5,11 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          c="https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A"
-          yt-dlp --flat-playlist --print "P	%(id)s	%(title)s" "$c/playlists" 2>/dev/null | grep -i "غنائ\|أوبريت\|اوبريت\|صور" 
-          for q in "البرنامج الغنائي" "البرنامج الغنائى" "صورة غنائية" "الصورة الغنائية" "أوبريت" "اوبريت" "الأوبريت الغنائي" "صور غنائية"; do
-            yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(title)s" "$c/search?query=$q" 2>/dev/null
-          done | sort -u
+          for p in PLU-ZPntr7KxY3K92oHAz5wyO4CRue8tjp PLU-ZPntr7KxYo5diwboA8z8jl31NgNOol PLU-ZPntr7KxZBcFQZcfhw-JkPhsB_H2NH; do
+            yt-dlp --flat-playlist --print "L	$p	%(playlist_index)s	%(id)s	%(duration)s	%(title)s" "https://www.youtube.com/playlist?list=$p" 2>/dev/null
+          done
