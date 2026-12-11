@@ -232,3 +232,20 @@ export const SERIALS_YT_SERIES = createYtSeries({
   channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
   channelLabelAr: "قناة الإذاعة المصرية على يوتيوب",
 });
+
+/** Radio song programmes (البرامج الغنائية) found only on the official Egyptian Radio YouTube channel. */
+export const GHINAA_YT_SERIES = createYtSeries({
+  slug: "ghinaayt",
+  route: "/ghinaa-yt",
+  storeKey: "smart-radio:ghinaa-yt:v1",
+  titleAr: "البرامج الغنائية الإذاعية – يوتيوب",
+  titleEn: "Radio song programmes — YouTube",
+  subAr: "صور وأوبريتات غنائية غير موجودة في أرشيف الإنترنت · قناة الإذاعة المصرية الرسمية",
+  subEn: "Radio operettas not on the Internet Archive — official Egyptian Radio channel",
+  mark: "🎶",
+  videos: [{ id: "gtBLi0li6ZA", title: "زارع المعروف – حسن فايق، صلاح سرحان، ملك الجمل، عبد المنعم مدبولي" }],
+  sourceUrl: "https://www.youtube.com/watch?v=gtBLi0li6ZA",
+  sourceLabelAr: "افتح «زارع المعروف» على يوتيوب",
+  channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
+  channelLabelAr: "قناة الإذاعة المصرية على يوتيوب",
+});
