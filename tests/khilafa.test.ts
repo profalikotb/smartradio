@@ -45,3 +45,14 @@ describe("العسال: new episodes from the channel feed", () => {
     expect(S.getK().ids).toHaveLength(n + 1);
   });
 });
+
+import { GHINAA_YT_SERIES } from "@/lib/khilafa";
+describe("البرامج الغنائية الإذاعية (يوتيوب)", () => {
+  it("lists the three official playlists once each", () => {
+    const v = GHINAA_YT_SERIES.cfg.videos!;
+    expect(v).toHaveLength(62);
+    expect(new Set(v.map((x) => x.id)).size).toBe(62);
+    expect(v.every((x) => isYtId(x.id))).toBe(true);
+    expect(v.some((x) => x.title.includes("زارع المعروف"))).toBe(true);
+  });
+});

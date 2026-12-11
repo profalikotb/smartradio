@@ -440,7 +440,7 @@ export const TASGEELAT = createCollection({
   category: "culture",
   unit: "episode",
   search: true,
-  related: { href: "/ghinaa-yt", labelAr: "🎶 زارع المعروف وبرامج غنائية أخرى (يوتيوب الرسمي)", labelEn: "🎶 More song programmes on YouTube" },
+  related: { href: "/ghinaa-yt", labelAr: "🎶 62 برنامجًا غنائيًا وصورة وأوبريت (يوتيوب الرسمي)", labelEn: "🎶 More song programmes on YouTube" },
 });
 
 /**
