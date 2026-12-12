@@ -5,7 +5,7 @@ import { KhilafaContinue } from "@/components/KhilafaContinue";
 import { apiFetch } from "@/lib/api";
 import { isYtId, resumePoint, type YtSeries } from "@/lib/khilafa";
 import { player } from "@/lib/player/controller";
-import { normalize } from "@/lib/search/normalize";
+import { makeMatcher } from "@/lib/search/match";
 import { clock } from "@/lib/tafsir/format";
 import { useLang } from "@/lib/ui";
 
@@ -66,6 +66,11 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const [failed, setFailed] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  // Opened from the global search: start filtered to that query.
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get("q");
+    if (v) setQ(v);
+  }, []);
 
   // Official playlist, or a fixed list of official videos.
   const listOf = (index: number, startSeconds: number) =>
@@ -179,8 +184,8 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   };
 
   const rows = useMemo(() => {
-    const nq = normalize(q.trim());
-    const list = s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" })).filter((r) => !nq || normalize(r.title).includes(nq) || String(r.i + 1) === q.trim());
+    const match = makeMatcher(q);
+    const list = s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" })).filter((r) => match.empty || match(r.title) || String(r.i + 1) === q.trim());
     return s.newestFirst ? list.reverse() : list;
   }, [s.ids, s.titles, s.newestFirst, q]);
 

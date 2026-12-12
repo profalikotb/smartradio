@@ -2845,3 +2845,55 @@ details.tech[open] > summary::before {
   border-color: color-mix(in srgb, #1f6f78 45%, var(--line));
   background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f6f78 12%, transparent));
 }
+
+/* Global search: hits inside the app's sections */
+.content-hits {
+  margin: 0.5rem 0 1rem;
+}
+.hit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.hit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.hit-play {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.hit-ico {
+  color: var(--muted);
+}
+.hit-text {
+  display: grid;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  flex: 1;
+}
+.hit-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hit-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

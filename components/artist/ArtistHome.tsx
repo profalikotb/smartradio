@@ -9,7 +9,7 @@ import { clientFor } from "@/lib/umm/client";
 import type { ArtistSlug } from "@/lib/umm/artists";
 import { surahStats, toggleFavId, type ListenProgress } from "@/lib/tafsir/progress";
 import type { Song } from "@/lib/umm/parse";
-import { normalize } from "@/lib/search/normalize";
+import { makeMatcher } from "@/lib/search/match";
 import { catalogById } from "@/lib/catalog";
 import { useLang, useMounted } from "@/lib/ui";
 import { arCount, REC } from "@/lib/tafsir/format";
@@ -29,6 +29,11 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
   const mounted = useMounted();
   const [mode, setMode] = useState<"songs" | "radio" | "mine">("songs");
   const [q, setQ] = useState("");
+  // Opened from the global search: start filtered to that query.
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get("q");
+    if (v) setQ(v);
+  }, []);
   const [filter, setFilter] = useState<Filter>("all");
   const { library, status, stale } = c.useLibrary();
   const progress = c.store.use((p) => p);
@@ -40,9 +45,9 @@ export function ArtistHome({ slug }: { slug: ArtistSlug }) {
 
   const rows = useMemo(() => {
     const songs = library?.songs ?? [];
-    const nq = normalize(q.trim());
+    const match = makeMatcher(q);
     const list = songs.filter((s) => {
-      if (nq && !normalize(s.title).includes(nq)) return false;
+      if (!match.empty && !match(`${s.title} ${s.versions.map((v) => v.label).join(" ")}`)) return false;
       if (filter === "fav") return progress.favIds.includes(s.key);
       if (filter === "recent") return progress.recentIds.includes(s.key);
       if (filter === "heard") return s.versions.some((v) => progress.episodes[v.id]);

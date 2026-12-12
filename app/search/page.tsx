@@ -12,6 +12,9 @@ import { useAppState } from "@/lib/store";
 import type { Category, DirectoryStation } from "@/lib/types";
 import { fmt, fmtDate } from "@/lib/i18n";
 import { useT } from "@/lib/ui";
+import Link from "next/link";
+import { searchContent } from "@/lib/search/content";
+import { CLIENTS } from "@/lib/umm/client";
 
 const CATS: Category[] = ["quran", "religious", "news", "culture", "sports", "music", "regional"];
 
@@ -30,6 +33,9 @@ export default function SearchPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => inputRef.current?.focus(), []);
+  // Song libraries of the artist sections, so their songs are searchable too (cached after the first load).
+  const libs = [CLIENTS.umm.useLibrary(), CLIENTS.halim.useLibrary(), CLIENTS.fairuz.useLibrary(), CLIENTS.refaat.useLibrary(), CLIENTS.behtimi.useLibrary()];
+  const content = useMemo(() => searchContent(q), [q, ...libs.map((l) => l.library)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Debounced, cancellable directory search. Stale responses are dropped via AbortController.
   useEffect(() => {
@@ -125,7 +131,38 @@ export default function SearchPage() {
       {(dirState === "unavailable" || dirState === "error" || dirState === "timeout") && <p className="banner banner-warn">{t.directoryDown}</p>}
       {dirState === "offline" && <p className="banner banner-warn">{t.directoryOffline}</p>}
 
-      {q.trim() && !results.length && dirState !== "loading" && <p className="muted">{t.noResults}</p>}
+      {content.length > 0 && (
+        <section className="content-hits" aria-label="في أقسام التطبيق">
+          <h2 className="section-title">
+            في أقسام التطبيق <span className="muted">({content.length >= 60 ? "60+" : content.length})</span>
+          </h2>
+          <ul className="hit-list">
+            {content.map((h) => (
+              <li key={h.key} className="hit-row">
+                {h.play ? (
+                  <button className="icon-btn hit-play" onClick={h.play} aria-label={`تشغيل ${h.title}`}>
+                    <Icon name="play" size={18} />
+                  </button>
+                ) : (
+                  <span className="hit-play hit-ico" aria-hidden>
+                    <Icon name={h.section === "قسم" ? "quran" : "play"} size={16} />
+                  </span>
+                )}
+                <Link href={h.href} className="hit-text">
+                  <span className="hit-title">{h.title}</span>
+                  <span className="hit-sub">
+                    {h.section}
+                    {h.sub ? ` · ${h.sub}` : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {results.length > 0 && <h2 className="section-title">الإذاعات</h2>}
+        </section>
+      )}
+
+      {q.trim() && !results.length && !content.length && dirState !== "loading" && <p className="muted">{t.noResults}</p>}
 
       <ul className="station-list">
         {results.map((r) => {

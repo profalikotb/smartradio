@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { CollectionContinue } from "./CollectionContinue";
@@ -7,7 +7,7 @@ import { COLLECTIONS, type CollectionSlug } from "@/lib/october";
 import { player, usePlayer } from "@/lib/player/controller";
 import { toggleFavId } from "@/lib/tafsir/progress";
 import { useLang } from "@/lib/ui";
-import { normalize } from "@/lib/search/normalize";
+import { makeMatcher } from "@/lib/search/match";
 
 export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const c = COLLECTIONS[slug];
@@ -18,18 +18,23 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const [singer, setSinger] = useState<string>("");
   const [favOnly, setFavOnly] = useState(false);
   const [q, setQ] = useState("");
+  // Opened from the global search: start filtered to that query.
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get("q");
+    if (v) setQ(v);
+  }, []);
   const playingId = snap.station?.id.startsWith(cfg.prefix) ? snap.station.streams[snap.streamIndex]?.id : undefined;
   const active = snap.status === "playing" || snap.status === "buffering";
   const ep1 = cfg.unit === "episode";
   const ser = cfg.unit === "serial";
   const list = useMemo(
     () => {
-      const nq = normalize(q.trim());
+      const match = makeMatcher(q);
       return cfg.songs.filter(
         (s) =>
           (!singer || s.singer.includes(singer)) &&
           (!favOnly || progress.favIds.includes(c.epId(s.n))) &&
-          (!nq || normalize(`${s.title} ${s.note ?? ""} ${s.parts?.map((p) => p.title ?? "").join(" ") ?? ""}`).includes(nq)),
+          (match.empty || match(`${s.title} ${s.singer} ${s.note ?? ""} ${s.parts?.map((p) => p.title ?? "").join(" ") ?? ""}`)),
       );
     },
     [cfg.songs, singer, favOnly, progress.favIds, c, q],
