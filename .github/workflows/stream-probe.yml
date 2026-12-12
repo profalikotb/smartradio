@@ -10,6 +10,16 @@ jobs:
       - shell: bash {0}
         run: |
           pip -q install yt-dlp >/dev/null 2>&1
-          for p in PLU-ZPntr7KxY3K92oHAz5wyO4CRue8tjp PLU-ZPntr7KxYo5diwboA8z8jl31NgNOol PLU-ZPntr7KxZBcFQZcfhw-JkPhsB_H2NH; do
-            yt-dlp --flat-playlist --print "L	$p	%(playlist_index)s	%(id)s	%(duration)s	%(title)s" "https://www.youtube.com/playlist?list=$p" 2>/dev/null
-          done
+          for q in 'عواد باع أرضه' 'عواد باع ارضه' 'عواد باع' 'awad ba3 ardo'; do
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=60" --data-urlencode "output=json" | jq -r '.response.docs[] | "\(.identifier)\t\(.title|tostring)"'
+          done | sort -u > ids.tsv; sed 's/^/S\t/' ids.tsv | grep "عواد"
+          cut -f1 ids.tsv > all.txt
+          cat > f.sh <<'SH'
+          id="$1"; curl -sS -m 40 "https://archive.org/metadata/$id" | jq -r --arg id "$id" '.files[]? | select(.source=="original") | select(.name|test("\\.(mp3|m4a|ogg)$";"i")) | "F\t\($id)\t\(.length//"")\t\(.name)\t\(.title//"")"' 2>/dev/null
+          SH
+          sed -i 's/^          //' f.sh
+          xargs -a all.txt -P 12 -n1 bash f.sh | grep "عواد"
+          c="https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A"
+          yt-dlp --flat-playlist --print "O	%(id)s	%(duration)s	%(channel)s	%(title)s" "$c/search?query=عواد باع" 2>/dev/null | head
+          yt-dlp --flat-playlist --print "Y	%(id)s	%(duration)s	%(channel)s	%(title)s" "ytsearch20:أوبريت عواد باع أرضه" "ytsearch10:عواد باع ارضه اوبريت اذاعي" 2>/dev/null | sort -u | grep "عواد"
+          for id in $(yt-dlp --flat-playlist --print "%(id)s" "ytsearch20:أوبريت عواد باع أرضه" 2>/dev/null); do curl -sS -o /dev/null -w "E $id %{http_code}\n" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json"; done
