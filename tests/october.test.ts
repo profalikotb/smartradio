@@ -152,3 +152,17 @@ describe("قال الفيلسوف", () => {
   });
 });
 
+
+import { GHINAA_SONGS } from "@/lib/ghinaa";
+describe("البرامج الغنائية الإذاعية (صوت)", () => {
+  it("has unique works in three groups with real files", () => {
+    expect(GHINAA_SONGS.length).toBe(90);
+    const t = GHINAA_SONGS.map((s) => s.title);
+    expect(new Set(t).size).toBe(t.length);
+    for (const s of GHINAA_SONGS) {
+      expect(["برامج غنائية", "صور غنائية", "أوبريتات"]).toContain(s.singer);
+      expect(s.parts![0]!.dur).toBeGreaterThan(120);
+    }
+    for (const x of ["زارع المعروف", "عواد باع أرضه", "وَعْد الحُر", "الشاطر حسن"]) expect(t).toContain(x);
+  });
+});

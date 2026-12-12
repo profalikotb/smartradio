@@ -2,6 +2,7 @@
 import { createCollection, type ColSong } from "./collections";
 import { SERIALS } from "./serials";
 import { QAL } from "./qal";
+import { GHINAA } from "./ghinaa";
 
 /**
  * «أغاني نصر أكتوبر 1973» — hand-picked from the Internet Archive item "Album_Wataniyat_Songs"
@@ -440,7 +441,7 @@ export const TASGEELAT = createCollection({
   category: "culture",
   unit: "episode",
   search: true,
-  related: { href: "/ghinaa-yt", labelAr: "🎶 63 برنامجًا غنائيًا وصورة وأوبريت (يوتيوب الرسمي)", labelEn: "🎶 More song programmes on YouTube" },
+  related: { href: "/ghinaa", labelAr: "🎶 البرامج الغنائية الإذاعية: 90 برنامجًا وصورة وأوبريت (صوت)", labelEn: "🎶 Radio song programmes (audio)" },
 });
 
 /**
@@ -696,7 +697,7 @@ export const QUTUF = createCollection({
   search: true,
 });
 
-export const COLLECTIONS = { serials: SERIALS, qal: QAL, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
+export const COLLECTIONS = { serials: SERIALS, qal: QAL, ghinaa: GHINAA, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

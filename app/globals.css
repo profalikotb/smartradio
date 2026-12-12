@@ -2897,3 +2897,22 @@ details.tech[open] > summary::before {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===================== البرامج الغنائية الإذاعية ===================== */
+.dash-btn.is-ghinaa {
+  border-color: color-mix(in srgb, #a0522d 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #a0522d 13%, transparent));
+}
+.ghinaa-mark {
+  background: color-mix(in srgb, #a0522d 16%, transparent);
+}
+.ghinaa .tafsir-sub,
+.continue-card.is-ghinaa .cc-kicker {
+  color: #a0522d;
+}
+.continue-card.is-ghinaa {
+  border-color: color-mix(in srgb, #a0522d 45%, var(--line));
+}
+.continue-card.is-ghinaa .cc-bar > span {
+  background: #a0522d;
+}
