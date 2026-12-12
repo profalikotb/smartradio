@@ -166,3 +166,14 @@ describe("البرامج الغنائية الإذاعية (صوت)", () => {
     for (const x of ["زارع المعروف", "عواد باع أرضه", "وَعْد الحُر", "الشاطر حسن"]) expect(t).toContain(x);
   });
 });
+
+import { ZAKIREEN_SONGS } from "@/lib/zakireen";
+describe("مع الذاكرين", () => {
+  it("has 53 titled episodes plus dated broadcasts, unique titles, real files", () => {
+    expect(ZAKIREEN_SONGS.filter((s) => s.singer === "الحلقات المعنونة")).toHaveLength(53);
+    expect(ZAKIREEN_SONGS.length).toBeGreaterThan(140);
+    const t = ZAKIREEN_SONGS.map((s) => s.title);
+    expect(new Set(t).size).toBe(t.length);
+    for (const s of ZAKIREEN_SONGS) expect(s.parts![0]!.dur).toBeGreaterThan(200);
+  });
+});

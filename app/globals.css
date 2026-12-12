@@ -2916,3 +2916,22 @@ details.tech[open] > summary::before {
 .continue-card.is-ghinaa .cc-bar > span {
   background: #a0522d;
 }
+
+/* ===================== مع الذاكرين ===================== */
+.dash-btn.is-zakireen {
+  border-color: color-mix(in srgb, #2e7d5b 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2e7d5b 13%, transparent));
+}
+.zakireen-mark {
+  background: color-mix(in srgb, #2e7d5b 16%, transparent);
+}
+.zakireen .tafsir-sub,
+.continue-card.is-zakireen .cc-kicker {
+  color: #2e7d5b;
+}
+.continue-card.is-zakireen {
+  border-color: color-mix(in srgb, #2e7d5b 45%, var(--line));
+}
+.continue-card.is-zakireen .cc-bar > span {
+  background: #2e7d5b;
+}
