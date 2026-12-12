@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: pip -q install yt-dlp && python3 fd2.py
+      - run: pip -q install yt-dlp && python3 fd3.py
