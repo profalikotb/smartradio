@@ -151,3 +151,12 @@ describe("قال الفيلسوف", () => {
     for (const s of QAL_SONGS) expect(s.parts![0]!.dur).toBeGreaterThan(120);
   });
 });
+
+describe("تسجيلات من زمن فات: عواد باع أرضه", () => {
+  it("is listed once among the operettas", () => {
+    const s = TASGEELAT.cfg.songs.filter((x) => x.title === "عواد باع أرضه");
+    expect(s).toHaveLength(1);
+    expect(s[0]!.singer).toBe("أوبريتات وصور غنائية");
+    expect(new Set(TASGEELAT.cfg.songs.map((x) => x.n)).size).toBe(TASGEELAT.cfg.songs.length);
+  });
+});
