@@ -240,7 +240,7 @@ export const GHINAA_YT_SERIES = createYtSeries({
   storeKey: "smart-radio:ghinaa-yt:v1",
   titleAr: "البرامج الغنائية الإذاعية – يوتيوب",
   titleEn: "Radio song programmes — YouTube",
-  subAr: "62 برنامجًا: البرامج الغنائية والصور الغنائية والأوبريتات · قناة الإذاعة المصرية الرسمية",
+  subAr: "63 برنامجًا: البرامج الغنائية والصور الغنائية والأوبريتات · قناة الإذاعة المصرية الرسمية",
   subEn: "Radio operettas not on the Internet Archive — official Egyptian Radio channel",
   mark: "🎶",
   // The three official playlists (البرامج الغنائية · الصور الغنائية · الأوبريتات الغنائية). * = Arabic title translated from the English one on YouTube.
@@ -292,6 +292,7 @@ export const GHINAA_YT_SERIES = createYtSeries({
     { id: "DpqR3zGC1Cc", title: "صورة غنائية: يوم الفرح – عفاف راضي – محمد ثروت · 26 د" },
     { id: "quiyH5W5Nvk", title: "صورة غنائية: رمضان كريم · 17 د" },
     { id: "BxpZ4sX7uNM", title: "أوبريت: طريق السلامة * · 31 د" },
+    { id: "mPU-OuTZ5Cg", title: "أوبريت: عواد باع أرضه – سعاد مكاوي وسيد إسماعيل (مرسي جميل عزيز · كمال الطويل) · 26 د" },
     { id: "Yhb3qw4emcc", title: "أوبريت: الرجل السعيد · 24 د" },
     { id: "g9EfeZcEceU", title: "أوبريت: غيطان الدهب · 28 د" },
     { id: "TuZdVQfE-sk", title: "أوبريت: بنت السلطان – فايدة كامل – محمد قنديل · 18 د" },

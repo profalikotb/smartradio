@@ -50,8 +50,9 @@ import { GHINAA_YT_SERIES } from "@/lib/khilafa";
 describe("البرامج الغنائية الإذاعية (يوتيوب)", () => {
   it("lists the three official playlists once each", () => {
     const v = GHINAA_YT_SERIES.cfg.videos!;
-    expect(v).toHaveLength(62);
-    expect(new Set(v.map((x) => x.id)).size).toBe(62);
+    expect(v).toHaveLength(63);
+    expect(new Set(v.map((x) => x.id)).size).toBe(63);
+    expect(v.some((x) => x.title.includes("عواد باع أرضه"))).toBe(true);
     expect(v.every((x) => isYtId(x.id))).toBe(true);
     expect(v.some((x) => x.title.includes("زارع المعروف"))).toBe(true);
   });
