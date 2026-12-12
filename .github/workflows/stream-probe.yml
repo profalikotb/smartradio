@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: python3 gh.py
+      - run: python3 gh2.py
