@@ -9,7 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - shell: bash {0}
-        run: |
-          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' > r.txt
-          awk '{print $2}' r.txt | sort | uniq -c; grep -v " 206 " r.txt | sed 's/^/BAD /'; echo done
+      - run: pip -q install yt-dlp && python3 fd.py
