@@ -57,3 +57,13 @@ describe("البرامج الغنائية الإذاعية (يوتيوب)", () =
     expect(v.some((x) => x.title.includes("زارع المعروف"))).toBe(false);
   });
 });
+
+import { SERIALS_YT_SERIES } from "@/lib/khilafa";
+describe("المسلسلات (يوتيوب): الفردوس المفقود", () => {
+  it("has all 18 episodes in order, once each", () => {
+    const v = SERIALS_YT_SERIES.cfg.videos!.filter((x) => x.title.startsWith("الفردوس المفقود"));
+    expect(v).toHaveLength(18);
+    v.forEach((x, i) => expect(x.title).toContain(`الحلقة ${i + 1} من 18`));
+    expect(new Set(SERIALS_YT_SERIES.cfg.videos!.map((x) => x.id)).size).toBe(SERIALS_YT_SERIES.cfg.videos!.length);
+  });
+});
