@@ -5,8 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: stream-probe }
-      - run: pip -q install yt-dlp && python3 fd3.py
+      - shell: bash {0}
+        run: |
+          for id in 4T6yb3AzgXc 7wRa-1kFm58 yqVv-FdANQQ Dalp_xNvMWg wjwCarETz1M AS-2kaJymXk WH6W98ofLmM _lnEIBaM3CY glKdhrufZ_U X_8PHARwYP0 SZZn2O8Pdmo 1vrdCNUvOxA k-k_7q4p36k zawks3BtC7c T8TZohsw0hQ RhunF8eVQow 34Gfxzuw_4I iih2FstgSuQ; do curl -sS -o /dev/null -w "E %{http_code}\n" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json"; done | sort | uniq -c
