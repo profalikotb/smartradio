@@ -9,4 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: pip -q install yt-dlp && python3 kw3.py
+      - shell: bash {0}
+        run: |
+          xargs -a urls.txt -P 12 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' > r.txt
+          awk '{print $2}' r.txt | sort | uniq -c; grep -v " 206 " r.txt | sed 's/^/BAD /'
+          for id in YAFjofsqVkA 1pWpUV_sRIA DPHYjECep_E iDf5C156IXM; do curl -sS "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json" -o o.json -w "E $id %{http_code} "; jq -r .title o.json; done; echo done
