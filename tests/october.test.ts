@@ -177,3 +177,16 @@ describe("مع الذاكرين", () => {
     for (const s of ZAKIREEN_SONGS) expect(s.parts![0]!.dur).toBeGreaterThan(200);
   });
 });
+
+import { KELMETEEN_SONGS } from "@/lib/kelmeteen";
+import { KELMETEEN_YT_SERIES } from "@/lib/khilafa";
+describe("كلمتين وبس", () => {
+  it("has each archive episode once, and the YouTube-only ones apart", () => {
+    const t = KELMETEEN_SONGS.map((s) => s.title);
+    expect(t).toHaveLength(36);
+    expect(new Set(t).size).toBe(36);
+    expect(t.filter((x) => x === "أضرار التدخين")).toHaveLength(1);
+    const yt = KELMETEEN_YT_SERIES.cfg.videos!.map((v) => v.title.replace(" *", ""));
+    for (const x of yt) expect(t).not.toContain(x);
+  });
+});

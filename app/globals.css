@@ -2935,3 +2935,22 @@ details.tech[open] > summary::before {
 .continue-card.is-zakireen .cc-bar > span {
   background: #2e7d5b;
 }
+
+/* ===================== كلمتين وبس ===================== */
+.dash-btn.is-kelmeteen {
+  border-color: color-mix(in srgb, #b8860b 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #b8860b 13%, transparent));
+}
+.kelmeteen-mark {
+  background: color-mix(in srgb, #b8860b 16%, transparent);
+}
+.kelmeteen .tafsir-sub,
+.continue-card.is-kelmeteen .cc-kicker {
+  color: #b8860b;
+}
+.continue-card.is-kelmeteen {
+  border-color: color-mix(in srgb, #b8860b 45%, var(--line));
+}
+.continue-card.is-kelmeteen .cc-bar > span {
+  background: #b8860b;
+}
