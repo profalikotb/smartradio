@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: python3 sr12.py
+      - run: python3 sr13.py
