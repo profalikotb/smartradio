@@ -3238,3 +3238,28 @@ details.tech[open] > summary::before {
   display: block;
   margin-top: 1px;
 }
+
+/* ===================== الأغاني الدينية ===================== */
+.dash-btn.is-religious {
+  border-color: color-mix(in srgb, #1f6f5c 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f6f5c 13%, transparent));
+}
+.religious-mark {
+  background: color-mix(in srgb, #1f6f5c 16%, transparent);
+}
+.religious .tafsir-sub,
+.continue-card.is-religious .cc-kicker {
+  color: #1f6f5c;
+}
+.continue-card.is-religious {
+  border-color: color-mix(in srgb, #1f6f5c 45%, var(--line));
+}
+.continue-card.is-religious .cc-bar > span {
+  background: #1f6f5c;
+}
+.col-singer {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-2);
+}

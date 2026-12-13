@@ -75,7 +75,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
       {cfg.search && (
         <label className="search-box">
           <Icon name="search" size={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث باسم الضيف أو البرنامج…" : "Search…"} aria-label={ar ? "بحث" : "Search"} inputMode="search" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? (cfg.searchHintAr ?? "ابحث باسم الضيف أو البرنامج…") : "Search…"} aria-label={ar ? "بحث" : "Search"} inputMode="search" />
         </label>
       )}
       <div className="chips" role="group" aria-label={ar ? "تصفية" : "Filter"}>
@@ -113,6 +113,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                 </span>
                 <span className="surah-main">
                   <strong>{s.title}</strong>
+                  {cfg.showSinger && <span className="col-singer">{s.singer}</span>}
                   <span className="muted small">
                     {s.note ?? (s.parts?.some((x) => x.title) ? s.parts.map((x) => x.title).filter(Boolean).join(" · ") : s.singer)}
                     {s.parts && s.parts.length > 0 ? (

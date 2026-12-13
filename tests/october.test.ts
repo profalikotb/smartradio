@@ -220,3 +220,14 @@ describe("الابتهالات", () => {
     expect(IBTIHALAT_SONGS.some((x) => /سورة|تلاوة|أذان/.test(x.title))).toBe(false);
   });
 });
+
+import { RELIGIOUS_SONGS } from "@/lib/religious";
+describe("الأغاني الدينية", () => {
+  it("has every category, unique recordings, credits", () => {
+    for (const c of ["رمضان", "المديح النبوي", "الحج", "دعاء وتسابيح"]) expect(RELIGIOUS_SONGS.some((s) => s.singer.endsWith(c))).toBe(true);
+    const keys = RELIGIOUS_SONGS.map((s) => `${s.parts![0]!.item}/${s.parts![0]!.file}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(RELIGIOUS_SONGS.map((s) => s.title + s.singer)).size).toBe(RELIGIOUS_SONGS.length);
+    expect(RELIGIOUS_SONGS.find((s) => s.title === "رمضان جانا")!.note).toContain("محمود الشريف");
+  });
+});

@@ -8,6 +8,7 @@ import { KELMETEEN } from "./kelmeteen";
 import { ELMIMAN } from "./elmiman";
 import { ANDALUS } from "./andalus";
 import { IBTIHALAT } from "./ibtihalat";
+import { RELIGIOUS } from "./religious";
 
 /**
  * «أغاني نصر أكتوبر 1973» — hand-picked from the Internet Archive item "Album_Wataniyat_Songs"
@@ -702,7 +703,7 @@ export const QUTUF = createCollection({
   search: true,
 });
 
-export const COLLECTIONS = { serials: SERIALS, qal: QAL, ghinaa: GHINAA, zakireen: ZAKIREEN, kelmeteen: KELMETEEN, elmiman: ELMIMAN, andalus: ANDALUS, ibtihalat: IBTIHALAT, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
+export const COLLECTIONS = { serials: SERIALS, qal: QAL, ghinaa: GHINAA, zakireen: ZAKIREEN, kelmeteen: KELMETEEN, elmiman: ELMIMAN, andalus: ANDALUS, ibtihalat: IBTIHALAT, religious: RELIGIOUS, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

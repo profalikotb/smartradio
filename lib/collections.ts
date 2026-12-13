@@ -53,6 +53,10 @@ export interface CollectionConfig {
   related?: { href: string; labelAr: string; labelEn: string };
   /** Sibling pages shown as tabs (e.g. audio ↔ YouTube). */
   tabs?: SectionTab[];
+  /** Show the performer on its own line (when notes hold the credits). */
+  showSinger?: boolean;
+  /** Arabic placeholder of the search box. */
+  searchHintAr?: string;
 }
 
 export interface Collection {
