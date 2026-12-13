@@ -11,4 +11,4 @@ jobs:
         with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          python3 sr15.py
+          pip install -q yt-dlp && python3 sr16.py
