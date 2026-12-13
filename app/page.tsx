@@ -14,6 +14,7 @@ import { ZAKIREEN } from "@/lib/zakireen";
 import { KELMETEEN } from "@/lib/kelmeteen";
 import { ELMIMAN } from "@/lib/elmiman";
 import { ANDALUS } from "@/lib/andalus";
+import { IBTIHALAT } from "@/lib/ibtihalat";
 import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
 import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES, useK } from "@/lib/khilafa";
@@ -78,6 +79,7 @@ export default function Home() {
   const kelmeteenLast = KELMETEEN.store.use((p) => p.last);
   const elmimanLast = ELMIMAN.store.use((p) => p.last);
   const andalusLast = ANDALUS.store.use((p) => p.last);
+  const ibtihalatLast = IBTIHALAT.store.use((p) => p.last);
   const router = useRouter();
   CLIENTS.umm.useLibrary(); // warm the singer libraries so "continue" works in one tap
   CLIENTS.halim.useLibrary();
@@ -121,6 +123,7 @@ export default function Home() {
       ["kelmeteen", kelmeteenLast?.at ?? 0],
       ["elmiman", elmimanLast?.at ?? 0],
       ["andalus", andalusLast?.at ?? 0],
+      ["ibtihalat", ibtihalatLast?.at ?? 0],
     ] as const
   )
     .filter(([, at]) => at > 0)
@@ -166,6 +169,10 @@ export default function Home() {
         <Link href="/qurra" className="dash-btn is-qurra">
           <span className="dash-ico" aria-hidden>🕋</span>
           <span>{lang === "ar" ? "كبار القرّاء" : "Great reciters"}</span>
+        </Link>
+        <Link href="/ibtihalat" className="dash-btn is-ibtihalat">
+          <span className="dash-ico" aria-hidden>🤲</span>
+          <span>{lang === "ar" ? "الابتهالات" : "Ibtihalat"}</span>
         </Link>
         <Link href="/behtimi" className="dash-btn is-behtimi">
           <span className="dash-ico" aria-hidden>📖</span>
@@ -261,6 +268,10 @@ export default function Home() {
           onClick={() => {
             // Most recent of Tafsir / Umm Kulthum / Abdel Halim, then the last radio station.
             for (const k of latest) {
+              if (k === "ibtihalat") {
+                if (IBTIHALAT.continueLast()) return;
+                continue;
+              }
               if (k === "andalus") {
                 if (ANDALUS.continueLast()) return;
                 continue;
@@ -366,7 +377,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" || latest[0] === "ibtihalat" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>

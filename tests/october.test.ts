@@ -208,3 +208,15 @@ describe("الأندلس – السرجاني", () => {
     expect(ANDALUS_SONGS[11]!.title).toBe("سقوط الأندلس");
   });
 });
+
+import { IBTIHALAT_SONGS } from "@/lib/ibtihalat";
+describe("الابتهالات", () => {
+  it("has the three munshids, unique titles per munshid, no Quran recitations", () => {
+    for (const w of ["النقشبندي", "نصر الدين طوبار", "طه الفشني"]) {
+      const s = IBTIHALAT_SONGS.filter((x) => x.singer === w);
+      expect(s.length).toBeGreaterThan(40);
+      expect(new Set(s.map((x) => x.title)).size).toBe(s.length);
+    }
+    expect(IBTIHALAT_SONGS.some((x) => /سورة|تلاوة|أذان/.test(x.title))).toBe(false);
+  });
+});

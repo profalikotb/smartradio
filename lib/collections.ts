@@ -77,7 +77,7 @@ export function createCollection(cfg: CollectionConfig): Collection {
 
   const partsOf = (s: ColSong) =>
     s.parts?.length
-      ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${p.item ?? cfg.item}/${encodeURIComponent(p.file)}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
+      ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${p.item ?? cfg.item}/${p.file.split("/").map(encodeURIComponent).join("/")}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
       : [{ url: urlOf(s), id: epId(s.n), seconds: undefined as number | undefined, label: label(s) }];
   const idsOf = (s: ColSong) => partsOf(s).map((p) => p.id);
   const songOf = (id: string) => {
