@@ -231,3 +231,12 @@ describe("الأغاني الدينية", () => {
     expect(RELIGIOUS_SONGS.find((s) => s.title === "رمضان جانا")!.note).toContain("محمود الشريف");
   });
 });
+
+import { RELIGIOUS_YT_SERIES } from "@/lib/khilafa";
+describe("شادية ونجاة – الأغاني الدينية", () => {
+  it("audio + YouTube", () => {
+    expect(RELIGIOUS_SONGS.filter((s) => s.singer.startsWith("شادية")).length).toBe(4);
+    expect(RELIGIOUS_SONGS.some((s) => s.title === "كريم يا شهر الصيام")).toBe(true);
+    expect(RELIGIOUS_YT_SERIES.cfg.videos!.length).toBe(13);
+  });
+});

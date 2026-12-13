@@ -51,6 +51,8 @@ export interface YtSeriesConfig {
   channelLabelAr: string;
   /** Show the fixed list grouped by serial (title before the first " – "). */
   grouped?: boolean;
+  /** Arabic words for grouped lists, e.g. { item: "أغنية", group: "مطربًا", open: "اضغط على اسم المطرب لعرض أغانيه" }. */
+  wordsAr?: { item: string; group: string; open: string };
   tabs?: { href: string; labelAr: string; labelEn: string }[];
 }
 
@@ -475,4 +477,41 @@ export const KELMETEEN_YT_SERIES = createYtSeries({
   sourceLabelAr: "قائمة «كلمتين وبس» على قناة الإذاعة المصرية",
   channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
   channelLabelAr: "قناة الإذاعة المصرية على يوتيوب",
+});
+
+/** Religious songs that are not on the Internet Archive (no official uploads; fan channels). */
+export const RELIGIOUS_YT_SERIES = createYtSeries({
+  slug: "religiousyt",
+  route: "/religious-yt",
+  storeKey: "smart-radio:religious-yt:v1",
+  titleAr: "الأغاني الدينية – يوتيوب",
+  titleEn: "Religious songs — YouTube",
+  subAr: "أغانٍ غير موجودة في أرشيف الإنترنت · نجاة الصغيرة · شادية",
+  subEn: "Songs not on the Internet Archive — Nagat, Shadia",
+  mark: "🕌",
+  videos: [
+    { id: "6pB_xtia1U8", title: "نجاة الصغيرة – يا حبيب الله والناس يا نور السماء (1950) · ألحان: رياض السنباطي (قناة «خيال السنباطي»)" },
+    { id: "5NfAGxMLGmo", title: "نجاة الصغيرة – قصائد دينية من ألحان رياض السنباطي (مجموعة) · 35 د (قناة «العاشق للطرب الأصيل»)" },
+    { id: "cXkDfyV2SXE", title: "نجاة الصغيرة – يا رب انصر أمتنا · ألحان: رياض السنباطي (قناة «خيال السنباطي»)" },
+    { id: "IDExmRqYU8M", title: "نجاة الصغيرة – ناديت بإيماني · كلمات: عبد الفتاح مصطفى · ألحان: جمال سلامة (قناة «Mohamed shehata»)" },
+    { id: "6IRd7noTimE", title: "نجاة الصغيرة – قلوب هداها الله · ألحان: جمال سلامة (قناة «Mohamed shehata»)" },
+    { id: "obPxlWcHOms", title: "نجاة الصغيرة – سبّحت يا ربي ذاتك · ألحان: جمال سلامة (قناة «SAKER KW»)" },
+    { id: "hXkih4Nzxrs", title: "نجاة الصغيرة – يا رب أبدعت ملكك + قلوب هداها الله (قناة «rafia jalel»)" },
+    { id: "dpqPdOZ6t8M", title: "نجاة الصغيرة – يا طاعة الديان (دعاء) (قناة «محمد المرسي»)" },
+    { id: "U9rulpUMHY0", title: "نجاة الصغيرة – محمد يا رسول الله (قناة «يحيى جان»)" },
+    { id: "Kd9xwpsHVuA", title: "نجاة الصغيرة – نجوى الرسول (قناة «حماد مزيد»)" },
+    { id: "kITNU3nMGHI", title: "شادية – خد بإيدي (فيديو حفل الليلة المحمدية 13/11/1986) (قناة «Shadia Forever»)" },
+    { id: "lfALAm-XYKg", title: "شادية – دعاء سبحانك (قناة «Haloumme»)" },
+    { id: "HTd00VvG5-Q", title: "شادية – سبحانك (من فيلم «ليلة من عمري») (قناة «sho sho»)" },
+  ],
+  sourceUrl: "https://www.youtube.com/watch?v=6pB_xtia1U8",
+  sourceLabelAr: "قنوات محبّي الطرب على يوتيوب (لا توجد رفعات رسمية)",
+  channelUrl: "https://www.youtube.com/watch?v=IDExmRqYU8M",
+  channelLabelAr: "ناديت بإيماني على يوتيوب",
+  grouped: true,
+  wordsAr: { item: "أغنية", group: "مطرب", open: "اضغط على اسم المطرب لعرض أغانيه" },
+  tabs: [
+    { href: "/religious-songs", labelAr: "🎧 مسموعة · تعمل والشاشة مقفولة", labelEn: "🎧 Audio · works with screen locked" },
+    { href: "/religious-yt", labelAr: "📺 على يوتيوب", labelEn: "📺 On YouTube" },
+  ],
 });

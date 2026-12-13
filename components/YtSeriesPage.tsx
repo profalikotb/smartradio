@@ -253,7 +253,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
       )}
       <p className="hint">
         {ar && C.grouped
-          ? "يُحفظ موضعك في كل حلقة تلقائيًا. صوت يوتيوب يتوقف عند قفل الشاشة؛ للاستماع والشاشة مقفولة استخدم تبويب «مسموعة»."
+          ? `يُحفظ موضعك في كل ${C.wordsAr?.item ?? "حلقة"} تلقائيًا. صوت يوتيوب يتوقف عند قفل الشاشة؛ للاستماع والشاشة مقفولة استخدم تبويب «مسموعة».`
           : ar
           ? "يعمل عبر مشغّل يوتيوب الرسمي (الحلقات الرسمية للقناة): يُحفظ موضعك في كل حلقة تلقائيًا. يتوقف الصوت عند قفل شاشة iPhone أو مغادرة الصفحة، وقد تظهر إعلانات يوتيوب."
           : "Uses YouTube's official player and the channel's official playlist; your position is saved per episode. Audio stops when the screen locks; YouTube may show ads."}
@@ -262,7 +262,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
       <div className="surah-tools">
         <label className="search-box">
           <Icon name="search" size={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث بعنوان الحلقة أو رقمها…" : "Search episodes…"} aria-label={ar ? "بحث في الحلقات" : "Search episodes"} inputMode="search" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? (C.wordsAr ? `ابحث باسم ال${C.wordsAr.item}…` : "ابحث بعنوان الحلقة أو رقمها…") : "Search episodes…"} aria-label={ar ? "بحث في الحلقات" : "Search episodes"} inputMode="search" />
         </label>
         {!C.grouped && <div className="chips" role="group">
           <button className={`chip-btn ${!s.newestFirst ? "is-on" : ""}`} aria-pressed={!s.newestFirst} onClick={() => updateK((st) => ({ ...st, newestFirst: false }))}>
@@ -272,7 +272,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
             {ar ? "الأحدث أولًا" : "Newest first"}
           </button>
         </div>}
-        {C.grouped && s.ids.length > 0 && <p className="hint">{ar ? `${groupVideos(s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" }))).length} عملًا · ${s.ids.length} حلقة — اضغط على المسلسل لعرض حلقاته.` : `${s.ids.length} episodes.`}</p>}
+        {C.grouped && s.ids.length > 0 && <p className="hint">{ar ? `${groupVideos(s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" }))).length} ${C.wordsAr?.group ?? "عملًا"} · ${s.ids.length} ${C.wordsAr?.item ?? "حلقة"} — ${C.wordsAr?.open ?? "اضغط على المسلسل لعرض حلقاته"}.` : `${s.ids.length} episodes.`}</p>}
         {!C.grouped && s.ids.length > 0 && <p className="hint">{ar ? `${s.ids.length} ${s.ids.length >= 3 && s.ids.length <= 10 ? "حلقات" : "حلقة"} من القناة الرسمية.` : `${s.ids.length} episodes.`}</p>}
       </div>
 
@@ -297,7 +297,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
                     <strong>{g.name}</strong>
                     {g.sub && <span className="ser-sub">{g.sub}</span>}
                     <span className="muted small">
-                      {one ? (ar ? "ملف واحد" : "Single file") : ar ? `${g.all} حلقة` : `${g.all} episodes`}
+                      {one ? (ar ? "ملف واحد" : "Single file") : ar ? `${g.all} ${C.wordsAr?.item ?? "حلقة"}` : `${g.all} episodes`}
                       {g.source ? ` · ${g.source}` : ""}
                       {!one && watched ? (ar ? ` · شوهد ${watched}` : ` · ${watched} watched`) : ""}
                       {one && epStatus(g.eps[0]!.id) ? <> · {epStatus(g.eps[0]!.id)}</> : null}
