@@ -2954,3 +2954,22 @@ details.tech[open] > summary::before {
 .continue-card.is-kelmeteen .cc-bar > span {
   background: #b8860b;
 }
+
+/* ===================== العلم والإيمان ===================== */
+.dash-btn.is-elmiman {
+  border-color: color-mix(in srgb, #2b5c8a 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2b5c8a 13%, transparent));
+}
+.elmiman-mark {
+  background: color-mix(in srgb, #2b5c8a 16%, transparent);
+}
+.elmiman .tafsir-sub,
+.continue-card.is-elmiman .cc-kicker {
+  color: #2b5c8a;
+}
+.continue-card.is-elmiman {
+  border-color: color-mix(in srgb, #2b5c8a 45%, var(--line));
+}
+.continue-card.is-elmiman .cc-bar > span {
+  background: #2b5c8a;
+}

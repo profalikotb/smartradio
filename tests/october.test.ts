@@ -190,3 +190,13 @@ describe("كلمتين وبس", () => {
     for (const x of yt) expect(t).not.toContain(x);
   });
 });
+
+import { ELMIMAN_SONGS } from "@/lib/elmiman";
+describe("العلم والإيمان", () => {
+  it("has 184 episodes in broadcast order with unique titles", () => {
+    expect(ELMIMAN_SONGS).toHaveLength(184);
+    expect(new Set(ELMIMAN_SONGS.map((s) => s.title)).size).toBe(184);
+    expect(ELMIMAN_SONGS[0]!.title).toBe("الجهاز العصبي");
+    expect(ELMIMAN_SONGS[0]!.note).toBe("الحلقة 1");
+  });
+});
