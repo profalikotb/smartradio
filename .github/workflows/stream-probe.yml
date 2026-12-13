@@ -5,8 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - shell: bash {0}
-        run: |
-          for id in owSFzAwzR7M 3jJVfQP9G4Y FiaZAzA4_c4 BxpZ4sX7uNM; do curl -sS "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$id&format=json" -o o.json; echo "T $id $(jq -r .title o.json)"; done
+      - uses: actions/checkout@v4
+        with: { ref: stream-probe }
+      - run: python3 ei.py
