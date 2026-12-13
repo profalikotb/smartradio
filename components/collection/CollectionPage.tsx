@@ -8,6 +8,8 @@ import { player, usePlayer } from "@/lib/player/controller";
 import { toggleFavId } from "@/lib/tafsir/progress";
 import { useLang } from "@/lib/ui";
 import { makeMatcher } from "@/lib/search/match";
+import { SectionTabs } from "@/components/SectionTabs";
+import { clock } from "@/lib/tafsir/format";
 
 export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const c = COLLECTIONS[slug];
@@ -18,6 +20,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const [singer, setSinger] = useState<string>("");
   const [favOnly, setFavOnly] = useState(false);
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<number | null>(null);
   // Opened from the global search: start filtered to that query.
   useEffect(() => {
     const v = new URLSearchParams(location.search).get("q");
@@ -51,7 +54,8 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
         </div>
       </header>
 
-      {cfg.related && (
+      {cfg.tabs && <SectionTabs tabs={cfg.tabs} />}
+      {cfg.related && !cfg.tabs && (
         <Link href={cfg.related.href} className="btn btn-sm related-link">
           {ar ? cfg.related.labelAr : cfg.related.labelEn} ←
         </Link>
@@ -127,9 +131,39 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
                   )}
                 </span>
               </button>
+              {ids.length > 1 && (
+                <button
+                  className={`icon-btn parts-toggle ${open === s.n ? "is-on" : ""}`}
+                  aria-expanded={open === s.n}
+                  aria-label={ar ? `الحلقات (${ids.length})` : `Episodes (${ids.length})`}
+                  onClick={() => setOpen((v) => (v === s.n ? null : s.n))}
+                >
+                  <span className="parts-count">{ids.length}</span>
+                  <span aria-hidden>{open === s.n ? "▴" : "▾"}</span>
+                </button>
+              )}
               <button className={`icon-btn ${fav ? "is-on" : ""}`} aria-pressed={fav} aria-label={ar ? "المفضلة" : "Favorite"} onClick={() => c.store.update((p) => toggleFavId(p, id))}>
                 <Icon name="star" size={20} />
               </button>
+              {open === s.n && ids.length > 1 && (
+                <ol className="part-list">
+                  {s.parts!.map((pt, k) => {
+                    const e = progress.episodes[ids[k]!];
+                    const on = playingId === ids[k];
+                    return (
+                      <li key={ids[k]}>
+                        <button className={`part-row ${on ? "is-on" : ""} ${e?.done ? "is-done" : ""}`} onClick={() => (on && active ? player().stop() : c.play(i, { songs: list, part: k }))}>
+                          <span className="part-no">{on && active ? "■" : k + 1}</span>
+                          <span className="part-title">{pt.title ?? (ar ? `الجزء ${k + 1}` : `Part ${k + 1}`)}</span>
+                          <span className="muted small part-meta">
+                            {e?.done ? "✓" : e?.pos ? <bdi dir="ltr">{clock(e.pos)}</bdi> : <bdi dir="ltr">{Math.round(pt.dur / 60)}′</bdi>}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
             </li>
           );
         })}

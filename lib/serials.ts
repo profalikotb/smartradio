@@ -127,5 +127,8 @@ export const SERIALS = createCollection({
   category: "culture",
   unit: "serial",
   search: true,
-  related: { href: "/serials-yt", labelAr: "📺 عجبي · مش معقول · دماء على الصحراء · عصر الحب · قشتمر · الفردوس المفقود وغيرها (يوتيوب)", labelEn: "📺 More on YouTube" },
+  tabs: [
+    { href: "/serials", labelAr: "🎧 مسموعة · تعمل والشاشة مقفولة", labelEn: "🎧 Audio · works with screen locked" },
+    { href: "/serials-yt", labelAr: "📺 على يوتيوب", labelEn: "📺 On YouTube" },
+  ],
 });

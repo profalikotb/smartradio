@@ -8,6 +8,8 @@ import { player } from "@/lib/player/controller";
 import { makeMatcher } from "@/lib/search/match";
 import { clock } from "@/lib/tafsir/format";
 import { useLang } from "@/lib/ui";
+import { SectionTabs } from "@/components/SectionTabs";
+import { groupVideos } from "@/lib/yt/group";
 
 /* Minimal typing of YouTube's official IFrame Player API. */
 type YTList = { listType: "playlist"; list: string; index?: number; startSeconds?: number } | { playlist: string[]; index?: number; startSeconds?: number };
@@ -66,6 +68,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const [failed, setFailed] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [openG, setOpenG] = useState<string | null>(null);
   // Opened from the global search: start filtered to that query.
   useEffect(() => {
     const v = new URLSearchParams(location.search).get("q");
@@ -189,6 +192,37 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
     return s.newestFirst ? list.reverse() : list;
   }, [s.ids, s.titles, s.newestFirst, q]);
 
+  const groups = useMemo(() => {
+    if (!C.grouped) return [];
+    const match = makeMatcher(q);
+    return groupVideos(s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" })))
+      .map((g) => ({ ...g, all: g.eps.length, eps: match.empty || match(`${g.name} ${g.sub}`) ? g.eps : g.eps.filter((e) => match(`${g.name} ${g.sub} ${e.label}`)) }))
+      .filter((g) => g.eps.length);
+  }, [C.grouped, s.ids, s.titles, q]);
+  const lastId = current ?? s.last?.id;
+  const lastGroup = groups.find((g) => g.eps.some((e) => e.id === lastId))?.key;
+  // The serial being followed starts open.
+  useEffect(() => {
+    if (lastGroup && openG === null) setOpenG(lastGroup);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastGroup]);
+
+  const epStatus = (id: string) => {
+    const ep = s.eps[id];
+    return ep?.done ? (ar ? "✓ شوهدت" : "✓ watched") : ep?.pos ? (
+      <>
+        {ar ? "توقفت عند " : "Stopped at "}
+        <bdi dir="ltr">{clock(ep.pos)}</bdi>
+      </>
+    ) : null;
+  };
+  const playEp = (id: string, i: number) => {
+    const ep = s.eps[id];
+    const at = ep && !ep.done ? ep.pos : 0;
+    if (failed) window.open(`https://www.youtube.com/watch?v=${id}${C.playlistId ? `&list=${C.playlistId}` : ""}&t=${at}s`, "_blank", "noopener");
+    else playAt(i, at);
+  };
+
   return (
     <div className={`page tafsir khilafa ${C.slug}`}>
       <header className="tafsir-hero">
@@ -200,6 +234,8 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
           <p className="tafsir-sub">{ar ? C.subAr : C.subEn}</p>
         </div>
       </header>
+
+      {C.tabs && <SectionTabs tabs={C.tabs} />}
 
       <KhilafaContinue series={S} onResume={playAt} />
 
@@ -216,7 +252,9 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
         </p>
       )}
       <p className="hint">
-        {ar
+        {ar && C.grouped
+          ? "يُحفظ موضعك في كل حلقة تلقائيًا. صوت يوتيوب يتوقف عند قفل الشاشة؛ للاستماع والشاشة مقفولة استخدم تبويب «مسموعة»."
+          : ar
           ? "يعمل عبر مشغّل يوتيوب الرسمي (الحلقات الرسمية للقناة): يُحفظ موضعك في كل حلقة تلقائيًا. يتوقف الصوت عند قفل شاشة iPhone أو مغادرة الصفحة، وقد تظهر إعلانات يوتيوب."
           : "Uses YouTube's official player and the channel's official playlist; your position is saved per episode. Audio stops when the screen locks; YouTube may show ads."}
       </p>
@@ -226,18 +264,89 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
           <Icon name="search" size={18} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "ابحث بعنوان الحلقة أو رقمها…" : "Search episodes…"} aria-label={ar ? "بحث في الحلقات" : "Search episodes"} inputMode="search" />
         </label>
-        <div className="chips" role="group">
+        {!C.grouped && <div className="chips" role="group">
           <button className={`chip-btn ${!s.newestFirst ? "is-on" : ""}`} aria-pressed={!s.newestFirst} onClick={() => updateK((st) => ({ ...st, newestFirst: false }))}>
             {ar ? "من الأولى" : "First first"}
           </button>
           <button className={`chip-btn ${s.newestFirst ? "is-on" : ""}`} aria-pressed={!!s.newestFirst} onClick={() => updateK((st) => ({ ...st, newestFirst: true }))}>
             {ar ? "الأحدث أولًا" : "Newest first"}
           </button>
-        </div>
-        {s.ids.length > 0 && <p className="hint">{ar ? `${s.ids.length} ${s.ids.length >= 3 && s.ids.length <= 10 ? "حلقات" : "حلقة"} من القناة الرسمية.` : `${s.ids.length} episodes.`}</p>}
+        </div>}
+        {C.grouped && s.ids.length > 0 && <p className="hint">{ar ? `${groupVideos(s.ids.map((id, i) => ({ id, i, title: s.titles[id] ?? "" }))).length} عملًا · ${s.ids.length} حلقة — اضغط على المسلسل لعرض حلقاته.` : `${s.ids.length} episodes.`}</p>}
+        {!C.grouped && s.ids.length > 0 && <p className="hint">{ar ? `${s.ids.length} ${s.ids.length >= 3 && s.ids.length <= 10 ? "حلقات" : "حلقة"} من القناة الرسمية.` : `${s.ids.length} episodes.`}</p>}
       </div>
 
-      <ul className="surah-list">
+      {C.grouped && (
+        <ul className="ser-groups">
+          {groups.map((g) => {
+            const one = g.all === 1;
+            const isOpen = !one && (openG === g.key || !!q.trim());
+            const watched = g.eps.filter((e) => s.eps[e.id]?.done).length;
+            const next = g.eps.find((e) => !s.eps[e.id]?.done) ?? g.eps[0]!;
+            const started = g.eps.some((e) => s.eps[e.id]);
+            const isLast = g.key === lastGroup;
+            return (
+              <li key={g.key} className={`ser-group ${isLast ? "is-last" : ""} ${isOpen ? "is-open" : ""}`}>
+                <div className="ser-head">
+                  <button
+                    className="ser-title"
+                    aria-expanded={one ? undefined : isOpen}
+                    disabled={one && !ready && !failed}
+                    onClick={() => (one ? playEp(g.eps[0]!.id, g.eps[0]!.i) : setOpenG(isOpen ? "" : g.key))}
+                  >
+                    <strong>{g.name}</strong>
+                    {g.sub && <span className="ser-sub">{g.sub}</span>}
+                    <span className="muted small">
+                      {one ? (ar ? "ملف واحد" : "Single file") : ar ? `${g.all} حلقة` : `${g.all} episodes`}
+                      {g.source ? ` · ${g.source}` : ""}
+                      {!one && watched ? (ar ? ` · شوهد ${watched}` : ` · ${watched} watched`) : ""}
+                      {one && epStatus(g.eps[0]!.id) ? <> · {epStatus(g.eps[0]!.id)}</> : null}
+                    </span>
+                    {!one && watched > 0 && (
+                      <span className="surah-bar" aria-hidden>
+                        <span style={{ width: `${(watched / g.all) * 100}%` }} />
+                      </span>
+                    )}
+                  </button>
+                  <button className="btn btn-sm btn-gold ser-play" disabled={!ready && !failed} onClick={() => playEp(next.id, next.i)} aria-label={ar ? `تشغيل ${g.name}` : `Play ${g.name}`}>
+                    <Icon name="play" size={16} /> {one ? (ar ? "تشغيل" : "Play") : started ? (ar ? "متابعة" : "Resume") : ar ? "ابدأ" : "Start"}
+                  </button>
+                  {!one && (
+                    <span className="ser-chev" aria-hidden onClick={() => setOpenG(isOpen ? "" : g.key)}>
+                      {isOpen ? "▴" : "▾"}
+                    </span>
+                  )}
+                </div>
+                {isOpen && (
+                  <ol className="part-list">
+                    {g.eps.map((e, k) => {
+                      const on = e.id === lastId;
+                      const st = epStatus(e.id);
+                      const head = e.section !== (g.eps[k - 1]?.section ?? "") || (k === 0 && e.section) ? e.section || (ar ? "حلقات أخرى" : "More") : null;
+                      return (
+                        <li key={e.id}>
+                          {head && <p className="part-section">{head}</p>}
+                          <button className={`part-row ${on ? "is-on" : ""} ${s.eps[e.id]?.done ? "is-done" : ""}`} disabled={!ready && !failed} onClick={() => playEp(e.id, e.i)}>
+                            <span className="part-no">{g.eps.length === g.all ? k + 1 : "•"}</span>
+                            <span className="part-title">
+                              {e.label || (ar ? "تشغيل" : "Play")}
+                              {e.meta && <span className="muted small part-sub">{e.meta}</span>}
+                            </span>
+                            {st && <span className="muted small part-meta">{st}</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </li>
+            );
+          })}
+          {ready && !groups.length && <li className="muted">{q ? (ar ? "لا نتائج." : "No results.") : ar ? "تظهر الحلقات بعد تحميل المشغّل…" : "Episodes appear once the player loads…"}</li>}
+        </ul>
+      )}
+
+      {!C.grouped && <ul className="surah-list">
         {rows.map(({ id, i, title }) => {
           const ep = s.eps[id];
           const pct = ep?.done ? 100 : ep?.dur ? Math.min(100, (ep.pos / ep.dur) * 100) : 0;
@@ -278,7 +387,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
           );
         })}
         {ready && !s.ids.length && <li className="muted">{ar ? "تظهر الحلقات بعد تحميل المشغّل…" : "Episodes appear once the player loads…"}</li>}
-      </ul>
+      </ul>}
       <p className="hint">
         <a href={C.channelUrl} target="_blank" rel="noreferrer">
           {ar ? C.channelLabelAr : "Channel on YouTube"}

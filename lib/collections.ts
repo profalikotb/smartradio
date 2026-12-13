@@ -22,6 +22,12 @@ export interface ColSong {
 
 import type { ListenProgress } from "./tafsir/progress";
 
+export interface SectionTab {
+  href: string;
+  labelAr: string;
+  labelEn: string;
+}
+
 export interface CollectionConfig {
   slug: string;
   route: string;
@@ -45,6 +51,8 @@ export interface CollectionConfig {
   search?: boolean;
   /** A related section (e.g. official YouTube episodes) linked under the header. */
   related?: { href: string; labelAr: string; labelEn: string };
+  /** Sibling pages shown as tabs (e.g. audio ↔ YouTube). */
+  tabs?: SectionTab[];
 }
 
 export interface Collection {
@@ -62,7 +70,7 @@ export interface Collection {
   progressOf(s: ColSong, p: ListenProgress): { pct: number; done: boolean; started: boolean; total: number };
   /** Stream ids belonging to a song/episode. */
   idsOf(s: ColSong): string[];
-  play(index: number, opts?: { shuffle?: boolean; fromStart?: boolean; at?: number; songs?: ColSong[] }): void;
+  play(index: number, opts?: { shuffle?: boolean; fromStart?: boolean; at?: number; songs?: ColSong[]; part?: number }): void;
   continueLast(): boolean;
 }
 
@@ -146,7 +154,14 @@ export function createCollection(cfg: CollectionConfig): Collection {
     const song = order[index];
     let si = order.slice(0, index).reduce((a, s) => a + partsOf(s).length, 0);
     let at = opts.at;
-    if (song && !opts.fromStart && opts.at === undefined && !opts.shuffle) {
+    if (song && opts.part !== undefined && !opts.shuffle) {
+      // A chosen part of a multi-part serial: resume inside it unless finished.
+      const ids = idsOf(song);
+      const k = Math.max(0, Math.min(ids.length - 1, opts.part));
+      const e = store.get().episodes[ids[k]!];
+      si += k;
+      at = opts.at ?? (e && !e.done ? e.pos : 0);
+    } else if (song && !opts.fromStart && opts.at === undefined && !opts.shuffle) {
       const p = store.get();
       const ids = idsOf(song);
       const k = ids.findIndex((id) => !p.episodes[id]?.done);
