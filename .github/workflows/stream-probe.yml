@@ -9,4 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: python3 sr14.py
+      - shell: bash {0}
+        run: |
+          xargs -a urls.txt -d '\n' -P 16 -I{} sh -c 'c=$(curl -sS -o /dev/null -L -r 0-1023 -m 40 -w "%{http_code}" "{}"); echo "H $c {}"' > r.txt
+          awk '{print $2}' r.txt | sort | uniq -c; grep -v " 206 " r.txt | head -5 | sed 's/^/BAD /'; echo done
