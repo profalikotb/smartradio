@@ -77,3 +77,12 @@ describe("دماء على الصحراء · عصر الحب · قشتمر", () =
     }
   });
 });
+
+describe("عجبي · مش معقول", () => {
+  const v = SERIALS_YT_SERIES.cfg.videos!;
+  it("has the Hassan Abdeen episodes", () => {
+    expect(v.filter((x) => x.title.startsWith("عجبي – حسن عابدين")).length).toBeGreaterThanOrEqual(7);
+    expect(v.filter((x) => x.title.startsWith("مش معقول")).length).toBeGreaterThanOrEqual(20);
+    expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
+  });
+});

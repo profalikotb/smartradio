@@ -106,6 +106,7 @@ export const SERIALS_SONGS: ColSong[] = [
   { n: 101, title: "وراء الحاجز", singer: "", parts: [{ item: "51._20190627", file: "01. المسلسل الإذاعي ״وراء الحاجز״ ˖˖ نسخة مجمعة.mp3", dur: 3951 }] },
   { n: 102, title: "ويبقى الحب", singer: "ليلى علوي", parts: [{ item: "ebj-vu-woox-lw", file: "المسلسل الإذاعي ويبقى الحب ׀ ليلى علوي ׀ نسخة مجمعة [ebjVuWOoxLw].mp3", dur: 7917 }] },
   { n: 103, title: "يوميات نائب في الأرياف", singer: "", parts: [{ item: "51._20190627", file: "المسلسل الإذاعي ״يوميات نائب في الأرياف״ ˖˖ نسخة مجمعة.mp3", dur: 10004 }] },
+  { n: 104, title: "مش معقول", singer: "حسن عابدين – خيرية أحمد", note: "3 حلقات صوتية · باقي الحلقات في صفحة يوتيوب", parts: [{ item: "hazem_20190517", file: "مش معقول - حسن عابدين – خيرية أحمد  - في بيتنا تليفون.mp3", dur: 1791, title: "في بيتنا تليفون" }, { item: "hazem_20190517_2137", file: "مش معقول - حسن عابدين – خيرية أحمد -شكرًا لِرجُل البريد.mp3", dur: 1798, title: "شكرًا لرجل البريد" }, { item: "20240314_20240314_0522", file: "إذاعة البرنامج العام_البرنامج الدرامي_مش معقول .. مجنون الشهرة_الإذاعة المصرية.mp3", dur: 1605, title: "مجنون الشهرة" }] },
 ];
 
 export const SERIALS = createCollection({
@@ -126,5 +127,5 @@ export const SERIALS = createCollection({
   category: "culture",
   unit: "serial",
   search: true,
-  related: { href: "/serials-yt", labelAr: "📺 الفردوس المفقود (18 حلقة) · الدنيا على جناح يمامة · ينابيع الحب · الزهور تتفتح في الخريف (يوتيوب)", labelEn: "📺 More on YouTube" },
+  related: { href: "/serials-yt", labelAr: "📺 عجبي · مش معقول · دماء على الصحراء · عصر الحب · قشتمر · الفردوس المفقود وغيرها (يوتيوب)", labelEn: "📺 More on YouTube" },
 });
