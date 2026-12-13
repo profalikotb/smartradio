@@ -5,8 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: python3 qr4.py
+      - run: python3 ib.py
