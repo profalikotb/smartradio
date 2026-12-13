@@ -2973,3 +2973,22 @@ details.tech[open] > summary::before {
 .continue-card.is-elmiman .cc-bar > span {
   background: #2b5c8a;
 }
+
+/* ===================== الأندلس – السرجاني ===================== */
+.dash-btn.is-andalus {
+  border-color: color-mix(in srgb, #7a4f9a 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #7a4f9a 13%, transparent));
+}
+.andalus-mark {
+  background: color-mix(in srgb, #7a4f9a 16%, transparent);
+}
+.andalus .tafsir-sub,
+.continue-card.is-andalus .cc-kicker {
+  color: #7a4f9a;
+}
+.continue-card.is-andalus {
+  border-color: color-mix(in srgb, #7a4f9a 45%, var(--line));
+}
+.continue-card.is-andalus .cc-bar > span {
+  background: #7a4f9a;
+}

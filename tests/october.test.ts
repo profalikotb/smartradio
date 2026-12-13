@@ -200,3 +200,11 @@ describe("العلم والإيمان", () => {
     expect(ELMIMAN_SONGS[0]!.note).toBe("الحلقة 1");
   });
 });
+
+import { ANDALUS_SONGS } from "@/lib/andalus";
+describe("الأندلس – السرجاني", () => {
+  it("has the 12 lectures in order", () => {
+    expect(ANDALUS_SONGS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(ANDALUS_SONGS[11]!.title).toBe("سقوط الأندلس");
+  });
+});
