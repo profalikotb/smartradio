@@ -173,6 +173,11 @@ export const CLIENTS: Record<ArtistSlug, ArtistClient> = {
   fairuz: createArtistClient(ARTISTS.fairuz),
   refaat: createArtistClient(ARTISTS.refaat),
   behtimi: createArtistClient(ARTISTS.behtimi),
+  ismail: createArtistClient(ARTISTS.ismail),
+  minshawi: createArtistClient(ARTISTS.minshawi),
+  basit: createArtistClient(ARTISTS.basit),
+  husary: createArtistClient(ARTISTS.husary),
+  shoaisha: createArtistClient(ARTISTS.shoaisha),
 };
 export const clientFor = (slug: ArtistSlug) => CLIENTS[slug];
 

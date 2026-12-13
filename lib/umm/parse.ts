@@ -235,6 +235,8 @@ export interface ParseOpts {
   order?: (songTitle: string) => number;
   /** Several sources hold the same recordings: drop a version within this many seconds of one already kept (same song). */
   dedupeSeconds?: number;
+  /** Pass titles the song parser rejects straight to `group` (Quran libraries with Latin surah names). */
+  groupRawTitles?: boolean;
   /** Repair Windows-1256 Arabic titles that were stored as Latin-1 («ÓæÑÉ» → «سورة»). */
   fixMojibake?: boolean;
 }
@@ -344,7 +346,15 @@ export function parseSeconds(len?: string): number {
 export function identify(f: IaFile, titleCounts: Map<string, number>, opts: ParseOpts = UMM_PARSE): { song: string; arabic: boolean; detail: string } | null {
   let r = identifyRaw(f, titleCounts, opts);
   if (r && opts.cleanup && r.detail) r = { ...r, detail: r.detail.replace(opts.cleanup, " ").replace(/\s+/g, " ").replace(/^[-–—_\s]+|[-–—_\s]+$/g, "").trim() };
-  if (!r || !opts.group) return r;
+  if (!opts.group) return r;
+  if (!r) {
+    // Titles the song parser can't read («009 - At-Tawba»): let the grouper try the raw title.
+    if (!opts.groupRawTitles) return null;
+    const raw = (f.title || f.name.replace(/\.[a-z0-9]{2,5}$/i, "")).trim();
+    if (!raw || opts.exclude.test(raw)) return null;
+    const g0 = opts.group(raw);
+    return g0 ? { ...g0, arabic: true } : null;
+  }
   const g = opts.group(`${r.song} ${r.detail}`.trim());
   return g ? { ...g, arabic: true } : null;
 }
@@ -458,7 +468,7 @@ export function buildLibrary(input: { source: UmmSource; files: IaFile[] | null 
 
 /** Display names for the player ids "<prefix>all" / "<prefix>my" / "<prefix>s:<key>" (songs registered at runtime). */
 const names = new Map<string, string>();
-const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "laugh:": ["ساعة لقلبك", "Saa Le Albak"], "zekrayat:": ["حديث الذكريات", "Hadith El-Zekrayat"], "shahed:": ["شاهد على العصر", "Shahed Ala El-Asr"], "jahin:": ["صلاح جاهين", "Salah Jahin"], "tasgeelat:": ["تسجيلات من زمن فات", "Tasgeelat Men Zaman Fat"], "fattah:": ["عبد الفتاح مصطفى", "Abdel Fattah Mostafa"], "maktaba:": ["زيارة إلى مكتبة فلان", "Maktabet Folan"], "qutuf:": ["قطوف الأدب من كلام العرب", "Qutuf Al-Adab"], "serials:": ["المسلسلات الإذاعية", "Radio serials"], "qal:": ["قال الفيلسوف", "Qal El-Faylasouf"], "ghinaa:": ["البرامج الغنائية الإذاعية", "Radio song programmes"], "zakireen:": ["مع الذاكرين", "Ma'a Al-Zakireen"], "kelmeteen:": ["كلمتين وبس – فؤاد المهندس", "Kelmeteen W Bass"], "elmiman:": ["العلم والإيمان – د. مصطفى محمود", "Science and Faith"], "andalus:": ["الأندلس – د. راغب السرجاني", "Al-Andalus — El-Sergany"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"], "behtimi:": ["الشيخ كامل يوسف البهتيمي", "Sheikh Kamel Youssef El-Behtimi"] };
+const PREFIX_NAMES: Record<string, [string, string]> = { "umm:": ["أم كلثوم", "Umm Kulthum"], "halim:": ["عبد الحليم حافظ", "Abdel Halim Hafez"], "fairuz:": ["فيروز", "Fairuz"], "october:": ["أغاني نصر أكتوبر", "October 1973 songs"], "wataniyat:": ["وطنيات أم كلثوم وعبد الحليم وشادية", "Patriotic songs"], "laugh:": ["ساعة لقلبك", "Saa Le Albak"], "zekrayat:": ["حديث الذكريات", "Hadith El-Zekrayat"], "shahed:": ["شاهد على العصر", "Shahed Ala El-Asr"], "jahin:": ["صلاح جاهين", "Salah Jahin"], "tasgeelat:": ["تسجيلات من زمن فات", "Tasgeelat Men Zaman Fat"], "fattah:": ["عبد الفتاح مصطفى", "Abdel Fattah Mostafa"], "maktaba:": ["زيارة إلى مكتبة فلان", "Maktabet Folan"], "qutuf:": ["قطوف الأدب من كلام العرب", "Qutuf Al-Adab"], "serials:": ["المسلسلات الإذاعية", "Radio serials"], "qal:": ["قال الفيلسوف", "Qal El-Faylasouf"], "ghinaa:": ["البرامج الغنائية الإذاعية", "Radio song programmes"], "zakireen:": ["مع الذاكرين", "Ma'a Al-Zakireen"], "kelmeteen:": ["كلمتين وبس – فؤاد المهندس", "Kelmeteen W Bass"], "elmiman:": ["العلم والإيمان – د. مصطفى محمود", "Science and Faith"], "andalus:": ["الأندلس – د. راغب السرجاني", "Al-Andalus — El-Sergany"], "refaat:": ["الشيخ محمد رفعت", "Sheikh Mohamed Refaat"], "behtimi:": ["الشيخ كامل يوسف البهتيمي", "Sheikh Kamel Youssef El-Behtimi"], "ismail:": ["الشيخ مصطفى إسماعيل", "Sheikh Mostafa Ismail"], "minshawi:": ["الشيخ محمد صديق المنشاوي", "Sheikh El-Minshawi"], "basit:": ["الشيخ عبد الباسط عبد الصمد", "Sheikh Abdul Basit"], "husary:": ["الشيخ محمود خليل الحصري", "Sheikh El-Husary"], "shoaisha:": ["الشيخ أبو العينين شعيشع", "Sheikh Shoaisha"] };
 export function registerSongNames(lib: Library, prefix = "umm:") {
   for (const s of lib.songs) names.set(prefix + s.key, s.title);
 }

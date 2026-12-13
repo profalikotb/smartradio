@@ -2992,3 +2992,68 @@ details.tech[open] > summary::before {
 .continue-card.is-andalus .cc-bar > span {
   background: #7a4f9a;
 }
+
+/* ===================== كبار القرّاء ===================== */
+.dash-btn.is-qurra {
+  border-color: color-mix(in srgb, #1f6f78 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #c9a227 14%, transparent));
+}
+.qurra-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.qurra-card {
+  display: grid;
+  gap: 4px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  border-inline-start: 4px solid var(--qc, var(--emerald));
+}
+.qurra-name {
+  font-weight: 800;
+  font-size: 1.08rem;
+}
+.qurra-sub {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.qurra-last {
+  font-size: 0.78rem;
+  color: var(--qc, var(--emerald));
+  font-weight: 700;
+}
+.qurra-card.artist-refaat { --qc: #b07d2b; }
+.qurra-card.artist-behtimi { --qc: #1f6f78; }
+.qurra-card.artist-ismail { --qc: #8a5a1f; }
+.artist-ismail .umm-mark { background: color-mix(in srgb, #8a5a1f 18%, transparent); }
+.artist-ismail .tafsir-sub,
+.continue-card.artist-ismail .cc-kicker { color: #8a5a1f; }
+.continue-card.artist-ismail { border-color: color-mix(in srgb, #8a5a1f 45%, var(--line)); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #8a5a1f 12%, transparent)); }
+.qurra-card.artist-minshawi { --qc: #2f6b4f; }
+.artist-minshawi .umm-mark { background: color-mix(in srgb, #2f6b4f 18%, transparent); }
+.artist-minshawi .tafsir-sub,
+.continue-card.artist-minshawi .cc-kicker { color: #2f6b4f; }
+.continue-card.artist-minshawi { border-color: color-mix(in srgb, #2f6b4f 45%, var(--line)); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2f6b4f 12%, transparent)); }
+.qurra-card.artist-basit { --qc: #3b4f8a; }
+.artist-basit .umm-mark { background: color-mix(in srgb, #3b4f8a 18%, transparent); }
+.artist-basit .tafsir-sub,
+.continue-card.artist-basit .cc-kicker { color: #3b4f8a; }
+.continue-card.artist-basit { border-color: color-mix(in srgb, #3b4f8a 45%, var(--line)); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #3b4f8a 12%, transparent)); }
+.qurra-card.artist-husary { --qc: #6b3b6b; }
+.artist-husary .umm-mark { background: color-mix(in srgb, #6b3b6b 18%, transparent); }
+.artist-husary .tafsir-sub,
+.continue-card.artist-husary .cc-kicker { color: #6b3b6b; }
+.continue-card.artist-husary { border-color: color-mix(in srgb, #6b3b6b 45%, var(--line)); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #6b3b6b 12%, transparent)); }
+.qurra-card.artist-shoaisha { --qc: #7a6a1f; }
+.artist-shoaisha .umm-mark { background: color-mix(in srgb, #7a6a1f 18%, transparent); }
+.artist-shoaisha .tafsir-sub,
+.continue-card.artist-shoaisha .cc-kicker { color: #7a6a1f; }
+.continue-card.artist-shoaisha { border-color: color-mix(in srgb, #7a6a1f 45%, var(--line)); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #7a6a1f 12%, transparent)); }

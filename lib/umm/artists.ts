@@ -1,13 +1,14 @@
 import { FAIRUZ_PARSE, HALIM_PARSE, UMM_PARSE, UMM_SOURCES, type ParseOpts, type UmmSource } from "./parse";
 import { REFAAT_PARSE } from "./refaat";
 import { BEHTIMI_PARSE } from "./behtimi";
+import { BASIT_PARSE, HUSARY_PARSE, ISMAIL_PARSE, MINSHAWI_PARSE, SHOAISHA_PARSE } from "./qurra";
 
 /**
  * Singer sections (Umm Kulthum, Abdel Halim Hafez…). Each has its own song library from the Internet
  * Archive, its own listening history and favorites, «ملفاتي», continuous play and a live radio.
  * Umm Kulthum keeps the ids/keys it had before this was generalised, so saved progress carries over.
  */
-export type ArtistSlug = "umm" | "halim" | "fairuz" | "refaat" | "behtimi";
+export type ArtistSlug = "umm" | "halim" | "fairuz" | "refaat" | "behtimi" | "ismail" | "minshawi" | "basit" | "husary" | "shoaisha";
 
 export interface Artist {
   slug: ArtistSlug;
@@ -72,6 +73,28 @@ export const BEHTIMI_SOURCES: UmmSource[] = [
   { key: "radio3", item: "Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part3", name: "Internet Archive — التلاوات الإذاعية للشيخ البهتيمي (الجزء الثالث)", url: "https://archive.org/details/Tilawat-Sheikh-Kamel-Youssef-Al-Bahtimi-From-Egypt-Radio-Studio-Part3", kind: "studio" },
   { key: "misc", item: "Bahtimi", name: "Internet Archive — kamil bahtimi", url: "https://archive.org/details/Bahtimi", kind: "mixed" },
   { key: "kandary", item: "BAHTIMI_KANDARY", name: "Internet Archive — البهتيمي من الكندري", url: "https://archive.org/details/BAHTIMI_KANDARY", kind: "mixed" },
+];
+
+export const ISMAIL_SOURCES: UmmSource[] = [
+  { key: "tilawat", item: "Mustafa_Ismaiil_uP_bY_mUSLEm", name: "Internet Archive — باقة التلاوات الخاشعة والنادرة للقارئ مصطفى إسماعيل (1190 تلاوة)", url: "https://archive.org/details/Mustafa_Ismaiil_uP_bY_mUSLEm", kind: "mixed" },
+];
+
+export const MINSHAWI_SOURCES: UmmSource[] = [
+  { key: "torath", item: "Torath_Mensheoui-1_uP_bY_mUSLEm", name: "Internet Archive — المكتبة الشاملة لتراث الشيخ محمد صديق المنشاوي", url: "https://archive.org/details/Torath_Mensheoui-1_uP_bY_mUSLEm", kind: "mixed" },
+  { key: "tilawat", item: "Mohammad_Seddik_Al-Minchaoui_uP_bY_mUSLEm", name: "Internet Archive — باقة التلاوات الخاشعة والنادرة للقارئ المنشاوي (1185 تلاوة)", url: "https://archive.org/details/Mohammad_Seddik_Al-Minchaoui_uP_bY_mUSLEm", kind: "mixed" },
+];
+
+export const BASIT_SOURCES: UmmSource[] = [
+  { key: "tilawat", item: "Abdel_Baset_Abd-Samad_TilawaT_Nadira_uP_bY_mUSLEm", name: "Internet Archive — التلاوات الخاشعة والتسجيلات النادرة للقارئ عبد الباسط عبد الصمد", url: "https://archive.org/details/Abdel_Baset_Abd-Samad_TilawaT_Nadira_uP_bY_mUSLEm", kind: "mixed" },
+];
+
+export const HUSARY_SOURCES: UmmSource[] = [
+  { key: "studio", item: "Islamic_Tape-80_uP_bY_mUSLEm", name: "Internet Archive — تلاوات مجودة للقارئ محمود خليل الحصري (تسجيل استوديو)", url: "https://archive.org/details/Islamic_Tape-80_uP_bY_mUSLEm", kind: "studio" },
+  { key: "mushaf", item: "Mahmood_Khaleel_Al-Husaree-M", name: "Internet Archive — محمود خليل الحصري — المصحف المجود (حفص عن عاصم)", url: "https://archive.org/details/Mahmood_Khaleel_Al-Husaree-M", kind: "studio" },
+];
+
+export const SHOAISHA_SOURCES: UmmSource[] = [
+  { key: "tilawat", item: "Abou_Il_Ainin_Chiichaa_uP_bY_mUSLEm", name: "Internet Archive — باقة من أجمل تلاوات القارئ أبو العينين شعيشع (239 تلاوة)", url: "https://archive.org/details/Abou_Il_Ainin_Chiichaa_uP_bY_mUSLEm", kind: "mixed" },
 ];
 
 export const ARTISTS: Record<ArtistSlug, Artist> = {
@@ -175,6 +198,111 @@ export const ARTISTS: Record<ArtistSlug, Artist> = {
     parse: BEHTIMI_PARSE,
     storeKeys: ["smart-radio:behtimi-progress:v1", "behtimi-progress"],
     libKey: "smart-radio:behtimi-library:v1",
+    quran: true,
+  },
+  ismail: {
+    slug: "ismail",
+    prefix: "ismail:",
+    route: "/ismail",
+    api: "/api/ismail",
+    nameAr: "الشيخ مصطفى إسماعيل",
+    nameEn: "Sheikh Mostafa Ismail",
+    titleAr: "الشيخ مصطفى إسماعيل",
+    titleEn: "Sheikh Mostafa Ismail",
+    subtitleAr: "التلاوات المجودة والنادرة: الحفلات الخارجية والإذاعة ومساجد مصر والعالم",
+    subtitleEn: "Mujawwad recitations",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: ISMAIL_SOURCES,
+    parse: ISMAIL_PARSE,
+    storeKeys: ["smart-radio:ismail-progress:v1", "ismail-progress"],
+    libKey: "smart-radio:ismail-library:v1",
+    quran: true,
+  },
+  minshawi: {
+    slug: "minshawi",
+    prefix: "minshawi:",
+    route: "/minshawi",
+    api: "/api/minshawi",
+    nameAr: "الشيخ محمد صديق المنشاوي",
+    nameEn: "Sheikh Mohamed Siddiq El-Minshawi",
+    titleAr: "الشيخ محمد صديق المنشاوي",
+    titleEn: "Sheikh Mohamed Siddiq El-Minshawi",
+    subtitleAr: "التلاوات المجودة: الإذاعة والحفلات في مصر وسوريا وليبيا والعراق",
+    subtitleEn: "Mujawwad recitations",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: MINSHAWI_SOURCES,
+    parse: MINSHAWI_PARSE,
+    storeKeys: ["smart-radio:minshawi-progress:v1", "minshawi-progress"],
+    libKey: "smart-radio:minshawi-library:v1",
+    quran: true,
+  },
+  basit: {
+    slug: "basit",
+    prefix: "basit:",
+    route: "/basit",
+    api: "/api/basit",
+    nameAr: "الشيخ عبد الباسط عبد الصمد",
+    nameEn: "Sheikh Abdul Basit Abdul Samad",
+    titleAr: "الشيخ عبد الباسط عبد الصمد",
+    titleEn: "Sheikh Abdul Basit Abdul Samad",
+    subtitleAr: "التلاوات المجودة والتسجيلات النادرة من مصر والعالم",
+    subtitleEn: "Mujawwad recitations",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: BASIT_SOURCES,
+    parse: BASIT_PARSE,
+    storeKeys: ["smart-radio:basit-progress:v1", "basit-progress"],
+    libKey: "smart-radio:basit-library:v1",
+    quran: true,
+  },
+  husary: {
+    slug: "husary",
+    prefix: "husary:",
+    route: "/husary",
+    api: "/api/husary",
+    nameAr: "الشيخ محمود خليل الحصري",
+    nameEn: "Sheikh Mahmoud Khalil El-Husary",
+    titleAr: "الشيخ محمود خليل الحصري",
+    titleEn: "Sheikh Mahmoud Khalil El-Husary",
+    subtitleAr: "المصحف المجود كاملًا وتلاوات مجودة من الاستوديو",
+    subtitleEn: "Mujawwad recitations",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: HUSARY_SOURCES,
+    parse: HUSARY_PARSE,
+    storeKeys: ["smart-radio:husary-progress:v1", "husary-progress"],
+    libKey: "smart-radio:husary-library:v1",
+    quran: true,
+  },
+  shoaisha: {
+    slug: "shoaisha",
+    prefix: "shoaisha:",
+    route: "/shoaisha",
+    api: "/api/shoaisha",
+    nameAr: "الشيخ أبو العينين شعيشع",
+    nameEn: "Sheikh Abul-Einein Shoaisha",
+    titleAr: "الشيخ أبو العينين شعيشع",
+    titleEn: "Sheikh Abul-Einein Shoaisha",
+    subtitleAr: "تلاوات مجودة: الإذاعة والحفلات في مصر والعالم",
+    subtitleEn: "Mujawwad recitations",
+    mark: "📖",
+    liveId: "",
+    liveTitleAr: "",
+    liveDescAr: "",
+    sources: SHOAISHA_SOURCES,
+    parse: SHOAISHA_PARSE,
+    storeKeys: ["smart-radio:shoaisha-progress:v1", "shoaisha-progress"],
+    libKey: "smart-radio:shoaisha-library:v1",
     quran: true,
   },
 };

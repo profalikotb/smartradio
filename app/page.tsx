@@ -50,6 +50,11 @@ export default function Home() {
   const fairuzLast = CLIENTS.fairuz.store.use((p) => p.last);
   const refaatLast = CLIENTS.refaat.store.use((p) => p.last);
   const behtimiLast = CLIENTS.behtimi.store.use((p) => p.last);
+  const ismailLast = CLIENTS.ismail.store.use((p) => p.last);
+  const minshawiLast = CLIENTS.minshawi.store.use((p) => p.last);
+  const basitLast = CLIENTS.basit.store.use((p) => p.last);
+  const husaryLast = CLIENTS.husary.store.use((p) => p.last);
+  const shoaishaLast = CLIENTS.shoaisha.store.use((p) => p.last);
   const khilafaLast = useK().last;
   const assalLast = ASSAL_EISSA_SERIES.useK().last;
   const shahedYtLast = SHAHED_YT_SERIES.useK().last;
@@ -88,6 +93,11 @@ export default function Home() {
       ["fairuz", fairuzLast?.at ?? 0],
       ["refaat", refaatLast?.at ?? 0],
       ["behtimi", behtimiLast?.at ?? 0],
+      ["ismail", ismailLast?.at ?? 0],
+      ["minshawi", minshawiLast?.at ?? 0],
+      ["basit", basitLast?.at ?? 0],
+      ["husary", husaryLast?.at ?? 0],
+      ["shoaisha", shoaishaLast?.at ?? 0],
       ["khilafa", khilafaLast?.at ?? 0],
       ["assal", assalLast?.at ?? 0],
       ["shahedyt", shahedYtLast?.at ?? 0],
@@ -152,6 +162,10 @@ export default function Home() {
         <Link href="/refaat" className="dash-btn is-refaat">
           <span className="dash-ico" aria-hidden>🕌</span>
           <span>{lang === "ar" ? "الشيخ محمد رفعت" : "Sheikh Refaat"}</span>
+        </Link>
+        <Link href="/qurra" className="dash-btn is-qurra">
+          <span className="dash-ico" aria-hidden>🕋</span>
+          <span>{lang === "ar" ? "كبار القرّاء" : "Great reciters"}</span>
         </Link>
         <Link href="/behtimi" className="dash-btn is-behtimi">
           <span className="dash-ico" aria-hidden>📖</span>
