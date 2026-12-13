@@ -67,3 +67,13 @@ describe("المسلسلات (يوتيوب): الفردوس المفقود", () 
     expect(new Set(SERIALS_YT_SERIES.cfg.videos!.map((x) => x.id)).size).toBe(SERIALS_YT_SERIES.cfg.videos!.length);
   });
 });
+
+describe("دماء على الصحراء · عصر الحب · قشتمر", () => {
+  const v = SERIALS_YT_SERIES.cfg.videos!;
+  it("has every episode in order", () => {
+    for (const [name, total] of [["دماء على الصحراء", 51], ["عصر الحب", 30], ["قشتمر", 29]] as const) {
+      const eps = v.filter((x) => x.title.startsWith(name) && /الحلقة \d+ من/.test(x.title));
+      expect(eps.map((x) => Number(/الحلقة (\d+)/.exec(x.title)![1]))).toEqual(Array.from({ length: total }, (_, i) => i + 1));
+    }
+  });
+});
