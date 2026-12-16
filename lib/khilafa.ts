@@ -417,7 +417,7 @@ export const GHINAA_YT_SERIES = createYtSeries({
   storeKey: "smart-radio:ghinaa-yt:v1",
   titleAr: "البرامج الغنائية – يوتيوب فقط",
   titleEn: "Radio song programmes — YouTube",
-  subAr: "28 برنامجًا غير موجود صوتًا في أرشيف الإنترنت · قناة الإذاعة المصرية الرسمية",
+  subAr: "برامج غير موجودة صوتًا في أرشيف الإنترنت · قناة الإذاعة المصرية الرسمية وقنوات محبّي الطرب",
   subEn: "Radio operettas not on the Internet Archive — official Egyptian Radio channel",
   mark: "🎶",
   // The three official playlists (البرامج الغنائية · الصور الغنائية · الأوبريتات الغنائية), minus those with an audio copy.
@@ -450,11 +450,22 @@ export const GHINAA_YT_SERIES = createYtSeries({
     { id: "DpqR3zGC1Cc", title: "صورة غنائية: يوم الفرح – عفاف راضي – محمد ثروت · 26 د" },
     { id: "BxpZ4sX7uNM", title: "أوبريت: طريق السلامة · 31 د" },
     { id: "Yhb3qw4emcc", title: "أوبريت: الرجل السعيد · 24 د" },
+    { id: "S9WjoysoWE4", title: "أوبريت: فجر جديد (فجر 23 يوليو 1962) – شادية، نجاة، فايزة أحمد، فايدة كامل، وردة · كلمات عبد الوهاب محمد · ألحان بليغ حمدي · 9 د (قناة «assim almaghibi»)" },
+    { id: "KUd20k3PTXw", title: "أوبريت: أفراح رمضان – سيد إسماعيل، محمد عبد المطلب، محمد رشدي، كارم محمود، صفاء أبو السعود · 20 د (قناة «اذاعتنا-4»)" },
+    { id: "9H9M_SmLe-o", title: "أوبريت: ليلة من ألف ليلة · 88 د (قناة «Ibrahim Khalid»)" },
+    { id: "2uczALncxRQ", title: "أوبريت: عزيزة ويونس (الجزء الأول) – صباح، محمد جمال · 66 د (قناة «همسة»)" },
+    { id: "S5zheGRNGrs", title: "أوبريت: عزيزة ويونس (الجزء الثاني) – صباح، محمد جمال · 57 د (قناة «همسة»)" },
+    { id: "DXZTQ82u3O4", title: "أوبريت: ماسية البدوية · 45 د (قناة «محمد ابوعطية»)" },
+    { id: "igyQnjg5998", title: "أوبريت: موسم العز (الأخوين رحباني) – صباح، نصري شمس الدين، وديع الصافي · 82 د (قناة «kamaleng1»)" },
   ],
   sourceUrl: "https://www.youtube.com/playlist?list=PLU-ZPntr7KxY3K92oHAz5wyO4CRue8tjp",
   sourceLabelAr: "قائمة «البرامج الغنائية» على يوتيوب",
   channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
   channelLabelAr: "قناة الإذاعة المصرية على يوتيوب",
+  tabs: [
+    { href: "/ghinaa", labelAr: "🎧 مسموعة · تعمل والشاشة مقفولة", labelEn: "🎧 Audio · works with screen locked" },
+    { href: "/ghinaa-yt", labelAr: "📺 على يوتيوب", labelEn: "📺 On YouTube" },
+  ],
 });
 
 /** «كلمتين وبس» episodes found only on the official Egyptian Radio YouTube playlist (not on the Internet Archive). */

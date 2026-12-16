@@ -156,7 +156,7 @@ describe("قال الفيلسوف", () => {
 import { GHINAA_SONGS } from "@/lib/ghinaa";
 describe("البرامج الغنائية الإذاعية (صوت)", () => {
   it("has unique works in three groups with real files", () => {
-    expect(GHINAA_SONGS.length).toBe(90);
+    expect(GHINAA_SONGS.length).toBe(93);
     const t = GHINAA_SONGS.map((s) => s.title);
     expect(new Set(t).size).toBe(t.length);
     for (const s of GHINAA_SONGS) {

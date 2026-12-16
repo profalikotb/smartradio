@@ -96,6 +96,9 @@ export const GHINAA_SONGS: ColSong[] = [
   { n: 88, title: "مَولِد الصباح", singer: "أوبريتات", parts: [{ item: "04._20211116", file: "13. الأوبريت الغنائي׃ مَولِد الصباح.mp3", dur: 763 }] },
   { n: 89, title: "وَعْد الحُر", singer: "أوبريتات", note: "عبد الله غيث", parts: [{ item: "04._20211116", file: "06. الأوبريت الغنائي׃ وَعْد الحُر ˖˖ عبد الله غيث.mp3", dur: 3385 }] },
   { n: 90, title: "يا سيد", singer: "أوبريتات", parts: [{ item: "04._20211116", file: "08. الأوبريت الغنائي׃ يا سيد.mp3", dur: 851 }] },
+  { n: 91, title: "ست الدار", singer: "أوبريتات", note: "وضع إدوارد ياني سليمان · موسيقى سيد مصطفى وأحمد عبد القادر · غناء فايدة كامل، عباس البليدي، عصمت عبد العليم · إخراج عثمان أباظة", parts: [{ item: "1312017_20170114_2311", file: "اوبريت ست الدار  13-1-2017.mp3", dur: 2452 }] },
+  { n: 92, title: "فرط الرمان", singer: "أوبريتات", note: "3 أجزاء · من «كنوز الفن والأدب»", parts: [{ item: "689043", file: "فرط الرمان 1 ـ كنوز الفن والأدب.mp3", dur: 2672, title: "الجزء الأول" }, { item: "348709", file: "فرط الرمان 2 ـ كنوز الفن والأدب.mp3", dur: 1435, title: "الجزء الثاني" }, { item: "57894", file: "فرط الرمان 3 ـ كنوز الفن والأدب.mp3", dur: 3190, title: "الجزء الثالث" }] },
+  { n: 93, title: "حمار شهاب الدين (مسرح العرائس)", singer: "أوبريتات", note: "تأليف صلاح جاهين · موسيقى سيد مكاوي · إخراج ناجي شاكر وإبراهيم سالم · صوت تسجيل العرض", parts: [{ item: "puppet-show-shihab-el-dins-donkey-arabic", file: "حمار شهاب الدين ج1.mp4", dur: 3577, title: "الجزء الأول" }, { item: "puppet-show-shihab-el-dins-donkey-arabic", file: "حمار شهاب الدين ج2.mp4", dur: 2414, title: "الجزء الثاني" }] },
 ];
 
 export const GHINAA = createCollection({
@@ -116,5 +119,8 @@ export const GHINAA = createCollection({
   category: "music",
   unit: "episode",
   search: true,
-  related: { href: "/ghinaa-yt", labelAr: "📺 برامج أخرى موجودة على يوتيوب فقط", labelEn: "📺 More on YouTube" },
+  tabs: [
+    { href: "/ghinaa", labelAr: "🎧 مسموعة · تعمل والشاشة مقفولة", labelEn: "🎧 Audio · works with screen locked" },
+    { href: "/ghinaa-yt", labelAr: "📺 على يوتيوب", labelEn: "📺 On YouTube" },
+  ],
 });
