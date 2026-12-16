@@ -3263,3 +3263,15 @@ details.tech[open] > summary::before {
   font-weight: 600;
   color: var(--text-2);
 }
+
+/* ===================== مرتل المنشاوي 1967 ===================== */
+.dash-btn.is-minshawi1967 {
+  border-color: color-mix(in srgb, #2f5d8a 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2f5d8a 13%, transparent));
+}
+.minshawi1967-mark { background: color-mix(in srgb, #2f5d8a 16%, transparent); }
+.minshawi1967 .tafsir-sub,
+.continue-card.is-minshawi1967 .cc-kicker { color: #2f5d8a; }
+.continue-card.is-minshawi1967 { border-color: color-mix(in srgb, #2f5d8a 45%, var(--line)); }
+.continue-card.is-minshawi1967 .cc-bar > span { background: #2f5d8a; }
+.qurra-card.qurra-new { border-width: 2px; }

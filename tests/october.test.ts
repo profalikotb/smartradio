@@ -240,3 +240,13 @@ describe("شادية ونجاة – الأغاني الدينية", () => {
     expect(RELIGIOUS_YT_SERIES.cfg.videos!.length).toBe(13);
   });
 });
+
+import { MINSHAWI1967_SONGS } from "@/lib/minshawi1967";
+describe("المصحف المرتل الجديد – المنشاوي", () => {
+  it("has all 114 surahs in order, Baqara is the 1967 recording", () => {
+    expect(MINSHAWI1967_SONGS.map((s) => s.n)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1));
+    expect(MINSHAWI1967_SONGS[1]!.title).toBe("سورة البقرة");
+    expect(MINSHAWI1967_SONGS[1]!.parts![0]!.dur).toBe(10187);
+    expect(MINSHAWI1967_SONGS[113]!.title).toBe("سورة الناس");
+  });
+});

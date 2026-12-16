@@ -23,6 +23,12 @@ export default function QurraPage() {
         </div>
       </header>
       <ul className="qurra-list">
+        <li>
+          <Link href="/minshawi-1967" className="qurra-card artist-minshawi qurra-new">
+            <span className="qurra-name">{ar ? "🆕 المصحف المرتل الجديد – الشيخ المنشاوي" : "🆕 El-Minshawi — the new murattal (1967)"}</span>
+            <span className="qurra-sub">{ar ? "ختمة الإذاعة المصرية المُعاد تسجيلها 1967 · 114 سورة" : "Egyptian Radio khatma, 114 surahs"}</span>
+          </Link>
+        </li>
         {list.map(({ k, at }) => {
           const a = ARTISTS[k];
           return (
