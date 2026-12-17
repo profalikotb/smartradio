@@ -11,6 +11,7 @@ import { IBTIHALAT } from "./ibtihalat";
 import { RELIGIOUS } from "./religious";
 import { MINSHAWI1967 } from "./minshawi1967";
 import { HUSARY_KHATMA } from "./husarykhatma";
+import { BANNA_KHATMA } from "./bannakhatma";
 
 /**
  * «أغاني نصر أكتوبر 1973» — hand-picked from the Internet Archive item "Album_Wataniyat_Songs"
@@ -705,7 +706,7 @@ export const QUTUF = createCollection({
   search: true,
 });
 
-export const COLLECTIONS = { serials: SERIALS, qal: QAL, ghinaa: GHINAA, zakireen: ZAKIREEN, kelmeteen: KELMETEEN, elmiman: ELMIMAN, andalus: ANDALUS, ibtihalat: IBTIHALAT, religious: RELIGIOUS, minshawi1967: MINSHAWI1967, husarykhatma: HUSARY_KHATMA, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
+export const COLLECTIONS = { serials: SERIALS, qal: QAL, ghinaa: GHINAA, zakireen: ZAKIREEN, kelmeteen: KELMETEEN, elmiman: ELMIMAN, andalus: ANDALUS, ibtihalat: IBTIHALAT, religious: RELIGIOUS, minshawi1967: MINSHAWI1967, husarykhatma: HUSARY_KHATMA, bannakhatma: BANNA_KHATMA, october: OCTOBER, wataniyat: WATANIYAT, laugh: LAUGH, zekrayat: ZEKRAYAT, shahed: SHAHED, jahin: JAHIN, tasgeelat: TASGEELAT, fattah: FATTAH, maktaba: MAKTABA, qutuf: QUTUF } as const;
 export type CollectionSlug = keyof typeof COLLECTIONS;
 
 // ---------- names kept for existing imports ----------

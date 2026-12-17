@@ -263,3 +263,12 @@ describe("ختمات الحصري – حفص وورش", () => {
     expect(HUSARY_KHATMA_SONGS.find((x) => x.singer === "رواية ورش" && x.title === "سورة البقرة")!.parts![0]!.file).toContain("AlBaqarah");
   });
 });
+
+import { BANNA_KHATMA_SONGS } from "@/lib/bannakhatma";
+describe("المصحف المرتل – البنا", () => {
+  it("has 114 surahs in order", () => {
+    expect(BANNA_KHATMA_SONGS.map((s) => s.n)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1));
+    expect(BANNA_KHATMA_SONGS[1]!.title).toBe("سورة البقرة");
+    expect(BANNA_KHATMA_SONGS[1]!.parts![0]!.dur).toBe(8063);
+  });
+});

@@ -3286,3 +3286,14 @@ details.tech[open] > summary::before {
 .continue-card.is-husarykhatma .cc-kicker { color: #6b4a1f; }
 .continue-card.is-husarykhatma { border-color: color-mix(in srgb, #6b4a1f 45%, var(--line)); }
 .continue-card.is-husarykhatma .cc-bar > span { background: #6b4a1f; }
+
+/* ===================== مرتل البنا ===================== */
+.dash-btn.is-bannakhatma {
+  border-color: color-mix(in srgb, #1f5f6b 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f5f6b 13%, transparent));
+}
+.bannakhatma-mark { background: color-mix(in srgb, #1f5f6b 16%, transparent); }
+.bannakhatma .tafsir-sub,
+.continue-card.is-bannakhatma .cc-kicker { color: #1f5f6b; }
+.continue-card.is-bannakhatma { border-color: color-mix(in srgb, #1f5f6b 45%, var(--line)); }
+.continue-card.is-bannakhatma .cc-bar > span { background: #1f5f6b; }
