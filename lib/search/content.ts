@@ -1,6 +1,6 @@
 "use client";
 import { COLLECTIONS } from "@/lib/october";
-import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, KHILAFA_SERIES, RELIGIOUS_YT_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES } from "@/lib/khilafa";
+import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, KHILAFA_SERIES, RELIGIOUS_YT_SERIES, ARABIC_YT_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES } from "@/lib/khilafa";
 import { ARTIST_LIST } from "@/lib/umm/artists";
 import { CLIENTS } from "@/lib/umm/client";
 import { makeMatcher } from "./match";
@@ -16,7 +16,7 @@ export interface ContentHit {
   play?: () => void;
 }
 
-const SERIES = [KHILAFA_SERIES, ASSAL_EISSA_SERIES, SHAHED_YT_SERIES, SERIALS_YT_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, RELIGIOUS_YT_SERIES];
+const SERIES = [KHILAFA_SERIES, ASSAL_EISSA_SERIES, SHAHED_YT_SERIES, SERIALS_YT_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, RELIGIOUS_YT_SERIES, ARABIC_YT_SERIES];
 
 export function searchContent(query: string, limit = 60): ContentHit[] {
   const match = makeMatcher(query);

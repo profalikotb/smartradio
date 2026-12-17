@@ -3297,3 +3297,14 @@ details.tech[open] > summary::before {
 .continue-card.is-bannakhatma .cc-kicker { color: #1f5f6b; }
 .continue-card.is-bannakhatma { border-color: color-mix(in srgb, #1f5f6b 45%, var(--line)); }
 .continue-card.is-bannakhatma .cc-bar > span { background: #1f5f6b; }
+
+/* ===================== اللغة العربية ===================== */
+.dash-btn.is-arabic {
+  border-color: color-mix(in srgb, #7a3b1f 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #7a3b1f 13%, transparent));
+}
+.arabic-mark { background: color-mix(in srgb, #7a3b1f 16%, transparent); }
+.arabic .tafsir-sub,
+.continue-card.is-arabic .cc-kicker { color: #7a3b1f; }
+.continue-card.is-arabic { border-color: color-mix(in srgb, #7a3b1f 45%, var(--line)); }
+.continue-card.is-arabic .cc-bar > span { background: #7a3b1f; }

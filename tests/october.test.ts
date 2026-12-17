@@ -273,3 +273,19 @@ describe("المصحف المرتل – البنا", () => {
     expect(BANNA_KHATMA_SONGS.every((s) => s.parts![0]!.file.includes("بدون صدى"))).toBe(true);
   });
 });
+
+import { ARABIC_SONGS } from "@/lib/arabic";
+import { ARABIC_YT_SERIES } from "@/lib/khilafa";
+describe("اللغة العربية", () => {
+  it("audio programmes + YouTube", () => {
+    const by = (p: string) => ARABIC_SONGS.filter((s) => s.singer === p).length;
+    expect(by("لغتنا الجميلة")).toBeGreaterThan(500);
+    expect(by("لسان العرب")).toBe(22);
+    expect(by("قول على قول")).toBe(17);
+    expect(by("قل ولا تقل")).toBe(14);
+    expect(ARABIC_SONGS.some((s) => /[A-Za-z]/.test(s.title))).toBe(false);
+    const v = ARABIC_YT_SERIES.cfg.videos!;
+    expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
+    expect(v.filter((x) => x.title.startsWith("لسان العرب")).length).toBe(45);
+  });
+});
