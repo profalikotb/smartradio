@@ -3,7 +3,7 @@ def get(u,t=60):
     try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'probe'}),timeout=t))
     except Exception: return None
 ids={}
-for q in ['title:(الحصري) AND title:(ورش)','title:(الحصرى) AND title:(ورش)','title:(husary) AND title:(warsh)','title:(hussary) AND title:(warsh)','title:(husari) AND title:(warsh)','title:(hosary) AND title:(warsh)','title:(alhusary)','title:(husary) AND title:(murattal)','title:(الحصري) AND title:(مرتل)','title:(الحصري) AND title:(الإذاعة)','title:(الحصري) AND title:(الاذاعة)','title:(الحصرى) AND title:(مرتل)','title:(hussary)','title:(husary)','title:(al-husary)','title:(hosary)','title:(husari)']:
+for q in ['title:(الحصري) AND title:(حفص)','title:(الحصرى) AND title:(حفص)','title:(الحصري) AND title:(المصحف)','title:(الحصرى) AND title:(المصحف)','title:(الحصري) AND title:(الاذاعه)','title:(husary) AND title:(hafs)','title:(hussary) AND title:(hafs)','husary radio','الحصري نسخة الإذاعة','الحصري نسخة الاذاعة','mahmoud-khalil-alhusary']:
     u='https://archive.org/advancedsearch.php?'+urllib.parse.urlencode([('q',q+' AND mediatype:audio'),('fl[]','identifier'),('fl[]','title'),('fl[]','downloads'),('rows',150),('output','json')])
     r=(get(u) or {}).get('response',{}); print('Q',q,r.get('numFound'))
     for x in r.get('docs',[]): ids.setdefault(x['identifier'],(str(x.get('title')),x.get('downloads',0)))
@@ -14,7 +14,7 @@ def files(i):
     return i,m,fs
 with cf.ThreadPoolExecutor(16) as ex:
     for i,m,fs in ex.map(files,list(ids)):
-        if len(fs)<60: continue
+        if len(fs)<100: continue
         t,dl=ids[i]
         L=[float(f.get('length') or 0) for f in fs]
         kb=sorted(set(round(int(f['size'])*8/float(f['length'])/1000) for f in fs if f.get('size') and f.get('length') and float(f['length'])>0))
