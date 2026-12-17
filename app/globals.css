@@ -3275,3 +3275,14 @@ details.tech[open] > summary::before {
 .continue-card.is-minshawi1967 { border-color: color-mix(in srgb, #2f5d8a 45%, var(--line)); }
 .continue-card.is-minshawi1967 .cc-bar > span { background: #2f5d8a; }
 .qurra-card.qurra-new { border-width: 2px; }
+
+/* ===================== ختمات الحصري ===================== */
+.dash-btn.is-husarykhatma {
+  border-color: color-mix(in srgb, #6b4a1f 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #6b4a1f 13%, transparent));
+}
+.husarykhatma-mark { background: color-mix(in srgb, #6b4a1f 16%, transparent); }
+.husarykhatma .tafsir-sub,
+.continue-card.is-husarykhatma .cc-kicker { color: #6b4a1f; }
+.continue-card.is-husarykhatma { border-color: color-mix(in srgb, #6b4a1f 45%, var(--line)); }
+.continue-card.is-husarykhatma .cc-bar > span { background: #6b4a1f; }

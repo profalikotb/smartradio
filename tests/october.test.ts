@@ -250,3 +250,16 @@ describe("المصحف المرتل الجديد – المنشاوي", () => {
     expect(MINSHAWI1967_SONGS[113]!.title).toBe("سورة الناس");
   });
 });
+
+import { HUSARY_KHATMA_SONGS } from "@/lib/husarykhatma";
+describe("ختمات الحصري – حفص وورش", () => {
+  it("has 114 surahs for each riwaya", () => {
+    for (const r of ["رواية حفص", "رواية ورش"]) {
+      const s = HUSARY_KHATMA_SONGS.filter((x) => x.singer === r);
+      expect(s).toHaveLength(114);
+      expect(s[1]!.title).toBe("سورة البقرة");
+      expect(s[113]!.title).toBe("سورة الناس");
+    }
+    expect(HUSARY_KHATMA_SONGS.find((x) => x.singer === "رواية ورش" && x.title === "سورة البقرة")!.parts![0]!.file).toContain("AlBaqarah");
+  });
+});
