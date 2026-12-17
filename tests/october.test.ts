@@ -289,3 +289,12 @@ describe("اللغة العربية", () => {
     expect(v.filter((x) => x.title.startsWith("لسان العرب")).length).toBe(45);
   });
 });
+
+describe("قل ولا تقل – الإذاعة المصرية", () => {
+  it("has the official clips and the archive channel clips, grouped by presenter", () => {
+    const v = ARABIC_YT_SERIES.cfg.videos!.filter((x) => x.title.startsWith("قل ولا تقل"));
+    expect(v.length).toBeGreaterThanOrEqual(55);
+    expect(v.filter((x) => x.title.includes("القناة الرسمية")).length).toBe(4);
+    expect(v.some((x) => x.title.includes("بصوت علي عيسى"))).toBe(true);
+  });
+});
