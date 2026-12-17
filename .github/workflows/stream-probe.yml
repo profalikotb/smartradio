@@ -11,4 +11,4 @@ jobs:
         with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          python3 sr29.py
+          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; python3 sr32.py
