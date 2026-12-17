@@ -11,4 +11,4 @@ jobs:
         with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip install -q yt-dlp && python3 sr37.py
+          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip install -q yt-dlp && python3 sr38.py
