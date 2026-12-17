@@ -26,7 +26,7 @@ export default function QurraPage() {
         <li>
           <Link href="/banna-khatma" className="qurra-card artist-basit qurra-new">
             <span className="qurra-name">{ar ? "🆕 المصحف المرتل – الشيخ محمود علي البنا" : "🆕 El-Banna — complete murattal"}</span>
-            <span className="qurra-sub">{ar ? "رواية حفص · نسخة الإذاعة · 114 سورة" : "Hafs, radio copy, 114 surahs"}</span>
+            <span className="qurra-sub">{ar ? "رواية حفص · نسخة الإذاعة المصرية بدون صدى · 114 سورة" : "Hafs, radio copy, 114 surahs"}</span>
           </Link>
         </li>
         <li>

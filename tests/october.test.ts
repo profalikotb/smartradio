@@ -269,6 +269,7 @@ describe("المصحف المرتل – البنا", () => {
   it("has 114 surahs in order", () => {
     expect(BANNA_KHATMA_SONGS.map((s) => s.n)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1));
     expect(BANNA_KHATMA_SONGS[1]!.title).toBe("سورة البقرة");
-    expect(BANNA_KHATMA_SONGS[1]!.parts![0]!.dur).toBe(8063);
+    expect(BANNA_KHATMA_SONGS[1]!.parts![0]!.dur).toBe(8003);
+    expect(BANNA_KHATMA_SONGS.every((s) => s.parts![0]!.file.includes("بدون صدى"))).toBe(true);
   });
 });
