@@ -11,4 +11,4 @@ jobs:
         with: { ref: stream-probe }
       - shell: bash {0}
         run: |
-          python3 sr29.py
+          python3 sr27.py
