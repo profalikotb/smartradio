@@ -87,3 +87,15 @@ describe("عجبي · مش معقول", () => {
     expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
   });
 });
+
+import { IMAM_CAMERA_SERIES } from "@/lib/khilafa";
+import { groupVideos } from "@/lib/yt/group";
+describe("الكاميرا الخفية – حسين الإمام", () => {
+  it("has the three shows, unique videos", () => {
+    const v = IMAM_CAMERA_SERIES.cfg.videos!;
+    expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
+    const g = groupVideos(v.map((x, i) => ({ id: x.id, i, title: x.title })));
+    expect(g.map((x) => x.name)).toEqual(["حسين على الهوا", "حسين في الاستديو", "ما تيجي أقولك"]);
+    expect(v.some((x) => /[|�]/.test(x.title))).toBe(false);
+  });
+});
