@@ -24,6 +24,12 @@ export default function QurraPage() {
       </header>
       <ul className="qurra-list">
         <li>
+          <Link href="/hifz" className="qurra-card artist-husary qurra-new">
+            <span className="qurra-name">{ar ? "🔁 تكرار الآيات للحفظ – الشيخ الحصري" : "🔁 Ayah repetition — El-Husary"}</span>
+            <span className="qurra-sub">{ar ? "آية آية مع عدد مرات التكرار ومهلة للترديد" : "Ayah by ayah, with repeats and a pause to repeat after him"}</span>
+          </Link>
+        </li>
+        <li>
           <Link href="/banna-khatma" className="qurra-card artist-basit qurra-new">
             <span className="qurra-name">{ar ? "🆕 المصحف المرتل – الشيخ محمود علي البنا" : "🆕 El-Banna — complete murattal"}</span>
             <span className="qurra-sub">{ar ? "رواية حفص · نسخة الإذاعة المصرية بدون صدى · 114 سورة" : "Hafs, radio copy, 114 surahs"}</span>

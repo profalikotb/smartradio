@@ -3314,3 +3314,100 @@ details.tech[open] > summary::before {
   border-color: color-mix(in srgb, #8a2f4a 45%, var(--line));
   background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #8a2f4a 13%, transparent));
 }
+
+/* ===================== تكرار الآيات للحفظ ===================== */
+.dash-btn.is-hifz {
+  border-color: color-mix(in srgb, #2e6b3f 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #2e6b3f 13%, transparent));
+}
+.hifz-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  margin: 0.6rem 0;
+}
+.hifz-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.hifz-field.hifz-wide {
+  grid-column: 1 / -1;
+}
+.hifz-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.hifz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.hifz-main {
+  flex: 1 1 100%;
+  min-height: 52px;
+  font-size: 1.1rem;
+}
+.hifz-controls .btn:not(.hifz-main) {
+  flex: 1;
+}
+.hifz-status {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: var(--emerald-soft);
+  font-weight: 700;
+  text-align: center;
+}
+.hifz-err {
+  color: #b3261e;
+  font-weight: 600;
+}
+.hifz-ayat {
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.hifz-ayat li button {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  padding: 0.6rem 0.8rem;
+  text-align: start;
+  cursor: pointer;
+  font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+  font-size: 1.45rem;
+  line-height: 2.1;
+}
+.hifz-ayat li.is-on button {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+}
+.hifz-no {
+  color: var(--gold);
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+.hifz-mark { background: color-mix(in srgb, #2e6b3f 16%, transparent); }
+.hifz-page .hifz-ayat { padding-bottom: 5rem; }

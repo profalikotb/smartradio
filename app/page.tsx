@@ -191,6 +191,10 @@ export default function Home() {
           <span className="dash-ico" aria-hidden>🕋</span>
           <span>{lang === "ar" ? "كبار القرّاء" : "Great reciters"}</span>
         </Link>
+        <Link href="/hifz" className="dash-btn is-hifz">
+          <span className="dash-ico" aria-hidden>🔁</span>
+          <span>{lang === "ar" ? "تكرار الآيات للحفظ" : "Memorise ayat"}</span>
+        </Link>
         <Link href="/hidden-camera" className="dash-btn is-imamcamera">
           <span className="dash-ico" aria-hidden>🎥</span>
           <span>{lang === "ar" ? "الكاميرا الخفية" : "Hidden camera"}</span>

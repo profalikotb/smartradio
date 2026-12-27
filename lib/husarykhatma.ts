@@ -252,4 +252,5 @@ export const HUSARY_KHATMA = createCollection({
   search: true,
   showSinger: true,
   searchHintAr: "ابحث باسم السورة…",
+  related: { href: "/hifz", labelAr: "🔁 تكرار الآيات للحفظ بصوت الحصري", labelEn: "🔁 Ayah repetition for memorisation" },
 });
