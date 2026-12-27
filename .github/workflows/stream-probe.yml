@@ -5,8 +5,8 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with: { ref: stream-probe }
-      - run: pip install -q yt-dlp && python3 sr39.py
+      - run: python3 hz.py
