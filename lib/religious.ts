@@ -165,6 +165,10 @@ export const RELIGIOUS_SONGS: ColSong[] = [
   { n: 160, title: "خشوع (لا إله إلا الله)", singer: "ياسمين الخيام · دعاء وتسابيح", note: "ألحان: عمار الشريعي · كلمات: عبد الوهاب محمد", parts: [{ item: "Ebtehalat_Ramadan", file: "خشوع - لا إله إلا الله - ياسمين الخيام ، عمار الشريعي ، عبدالوهاب محمد.mp3", dur: 398 }] },
   { n: 161, title: "اللهم اقبل دعايا", singer: "شادية · دعاء وتسابيح", parts: [{ item: "ward2u_031", file: "allahum-aqbil-daeaya.mp3", dur: 232 }] },
   { n: 162, title: "قل ادعوا الله إن يمسسك ضر", singer: "شادية · دعاء وتسابيح", parts: [{ item: "ward2u_031", file: "qul-ideu-allah.mp3", dur: 238 }] },
+  { n: 163, title: "إمام الدعاة – تتر البداية", singer: "محمد فؤاد · تترات المسلسلات", parts: [{ item: "moharram1000_gmail_20170924_2327", file: "إمام الدعاة تتر البداية  .. محمد فؤاد.mp3", dur: 238 }] },
+  { n: 164, title: "إمام الدعاة – تتر النهاية", singer: "محمد فؤاد · تترات المسلسلات", parts: [{ item: "moharram1000_gmail_20170924_2327", file: "إمام الدعاة تتر النهاية .. محمد فؤاد.mp3", dur: 129 }] },
+  { n: 165, title: "هارون الرشيد – تتر البداية", singer: "علي الحجار · تترات المسلسلات", parts: [{ item: "moharram1000_gmail_20170924_2327", file: "هارون الرشيد تتر البداية - علي الحجار - عمار الشريعي.mp3", dur: 179 }] },
+  { n: 166, title: "الحسن والحسين – موسيقى تتر النهاية", singer: "موسيقى · تترات المسلسلات", parts: [{ item: "necepal55_yahoo_201401", file: "موسيقى تتر نهاية مسلسل الحسن و الحسين.mp3", dur: 199 }] },
 ];
 
 export const RELIGIOUS = createCollection({
@@ -181,13 +185,14 @@ export const RELIGIOUS = createCollection({
   sourceNameAr: "أرشيف الإنترنت",
   storeKeys: ["smart-radio:religious-progress:v1", "religious-progress"],
   songs: RELIGIOUS_SONGS,
-  singers: ["رمضان", "المديح النبوي", "الحج", "دعاء وتسابيح"],
+  singers: ["رمضان", "المديح النبوي", "الحج", "دعاء وتسابيح", "تترات المسلسلات"],
   category: "music",
   search: true,
   showSinger: true,
   tabs: [
     { href: "/religious-songs", labelAr: "🎧 مسموعة · تعمل والشاشة مقفولة", labelEn: "🎧 Audio · works with screen locked" },
     { href: "/religious-yt", labelAr: "📺 على يوتيوب", labelEn: "📺 On YouTube" },
+    { href: "/religious-tatr", labelAr: "🎬 تترات المسلسلات", labelEn: "🎬 Serial themes" },
   ],
   searchHintAr: "ابحث باسم الأغنية أو المطرب أو الملحن…",
 });

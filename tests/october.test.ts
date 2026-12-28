@@ -313,3 +313,13 @@ describe("أولو العزم + Ramadan songs", () => {
     for (const t of ["وحوي يا وحوي", "مرحب شهر الصوم", "أهو جه يا ولاد", "الكحكة أم سكر", "نداء المسحراتي"]) expect(r.some((s) => s.title === t)).toBe(true);
   });
 });
+
+import { RELIGIOUS_TATR_SERIES } from "@/lib/khilafa";
+describe("religious serial themes", () => {
+  it("groups themes by serial, unique ids", () => {
+    const v = RELIGIOUS_TATR_SERIES.cfg.videos!;
+    expect(new Set(v.map((x) => x.id)).size).toBe(v.length);
+    for (const n of ["محمد رسول الله", "إمام الدعاة", "الخواجة عبد القادر", "الكعبة المشرفة", "لا إله إلا الله"]) expect(v.some((x) => x.title.startsWith(n + " – "))).toBe(true);
+    expect(v.every((x) => x.title.split(" – ").length >= 2 && /\(قناة «.+»\)$/.test(x.title))).toBe(true);
+  });
+});

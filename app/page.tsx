@@ -23,7 +23,7 @@ import { ARABIC } from "@/lib/arabic";
 import { OLO } from "@/lib/ololazm";
 import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
-import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, RELIGIOUS_YT_SERIES, ARABIC_YT_SERIES, IMAM_CAMERA_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES, useK } from "@/lib/khilafa";
+import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, RELIGIOUS_YT_SERIES, RELIGIOUS_TATR_SERIES, ARABIC_YT_SERIES, IMAM_CAMERA_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES, useK } from "@/lib/khilafa";
 import { useRouter } from "next/navigation";
 import { CLIENTS } from "@/lib/umm/client";
 import { continueLast, getManifest, useManifest } from "@/lib/tafsir/client";
@@ -69,6 +69,7 @@ export default function Home() {
   const ghinaaYtLast = GHINAA_YT_SERIES.useK().last;
   const kelmeteenYtLast = KELMETEEN_YT_SERIES.useK().last;
   const religiousYtLast = RELIGIOUS_YT_SERIES.useK().last;
+  const religiousTatrLast = RELIGIOUS_TATR_SERIES.useK().last;
   const octoberLast = octoberStore.use((p) => p.last);
   const wataniyatLast = WATANIYAT.store.use((p) => p.last);
   const laughLast = LAUGH.store.use((p) => p.last);
@@ -122,6 +123,7 @@ export default function Home() {
       ["ghinaayt", ghinaaYtLast?.at ?? 0],
       ["kelmeteenyt", kelmeteenYtLast?.at ?? 0],
       ["religiousyt", religiousYtLast?.at ?? 0],
+      ["religioustatr", religiousTatrLast?.at ?? 0],
       ["october", octoberLast?.at ?? 0],
       ["wataniyat", wataniyatLast?.at ?? 0],
       ["laugh", laughLast?.at ?? 0],
@@ -221,6 +223,10 @@ export default function Home() {
         <Link href="/minshawi-1967" className="dash-btn is-minshawi1967">
           <span className="dash-ico" aria-hidden>📖</span>
           <span>{lang === "ar" ? "مرتل المنشاوي الجديد" : "Minshawi 1967"}</span>
+        </Link>
+        <Link href="/religious-tatr" className="dash-btn is-religious">
+          <span className="dash-ico" aria-hidden>🎬</span>
+          <span>{lang === "ar" ? "تترات المسلسلات الدينية" : "Religious serial themes"}</span>
         </Link>
         <Link href="/religious-songs" className="dash-btn is-religious">
           <span className="dash-ico" aria-hidden>🕌</span>
@@ -428,6 +434,10 @@ export default function Home() {
                 if (continueOctober()) return;
                 continue;
               }
+              if (k === "religioustatr") {
+                router.push("/religious-tatr?resume=1");
+                return;
+              }
               if (k === "religiousyt") {
                 router.push("/religious-yt?resume=1");
                 return;
@@ -469,7 +479,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" || latest[0] === "ibtihalat" || latest[0] === "religious" || latest[0] === "minshawi1967" || latest[0] === "husarykhatma" || latest[0] === "bannakhatma" || latest[0] === "arabic" || latest[0] === "olo" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] === "religiousyt" ? <KhilafaContinue series={RELIGIOUS_YT_SERIES} compact /> : latest[0] === "arabicyt" ? <KhilafaContinue series={ARABIC_YT_SERIES} compact /> : latest[0] === "imamcamera" ? <KhilafaContinue series={IMAM_CAMERA_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" || latest[0] === "ibtihalat" || latest[0] === "religious" || latest[0] === "minshawi1967" || latest[0] === "husarykhatma" || latest[0] === "bannakhatma" || latest[0] === "arabic" || latest[0] === "olo" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] === "religiousyt" ? <KhilafaContinue series={RELIGIOUS_YT_SERIES} compact /> : latest[0] === "religioustatr" ? <KhilafaContinue series={RELIGIOUS_TATR_SERIES} compact /> : latest[0] === "arabicyt" ? <KhilafaContinue series={ARABIC_YT_SERIES} compact /> : latest[0] === "imamcamera" ? <KhilafaContinue series={IMAM_CAMERA_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>
