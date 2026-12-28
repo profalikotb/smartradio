@@ -3411,3 +3411,14 @@ details.tech[open] > summary::before {
 }
 .hifz-mark { background: color-mix(in srgb, #2e6b3f 16%, transparent); }
 .hifz-page .hifz-ayat { padding-bottom: 5rem; }
+
+/* ===================== أولو العزم ===================== */
+.dash-btn.is-olo {
+  border-color: color-mix(in srgb, #1f6f5c 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #1f6f5c 13%, transparent));
+}
+.olo-mark { background: color-mix(in srgb, #1f6f5c 16%, transparent); }
+.olo .tafsir-sub,
+.continue-card.is-olo .cc-kicker { color: #1f6f5c; }
+.continue-card.is-olo { border-color: color-mix(in srgb, #1f6f5c 45%, var(--line)); }
+.continue-card.is-olo .cc-bar > span { background: #1f6f5c; }

@@ -298,3 +298,18 @@ describe("قل ولا تقل – الإذاعة المصرية", () => {
     expect(v.some((x) => x.title.includes("بصوت علي عيسى"))).toBe(true);
   });
 });
+
+import { OLO_SONGS } from "@/lib/ololazm";
+describe("أولو العزم + Ramadan songs", () => {
+  it("has 65 dated episodes across three stories, no duplicates", () => {
+    expect(OLO_SONGS.length).toBe(65);
+    expect(new Set(OLO_SONGS.map((s) => s.title + s.singer)).size).toBe(65);
+    expect(OLO_SONGS.filter((s) => s.singer.includes("إبراهيم")).length).toBe(35);
+    expect(OLO_SONGS.every((s) => /^الحلقة \d+ · \d\d\/\d\d\/2025$/.test(s.title))).toBe(true);
+  });
+  it("has the old Ramadan songs", () => {
+    const r = RELIGIOUS_SONGS.filter((s) => s.singer.endsWith("رمضان"));
+    expect(r.length).toBeGreaterThanOrEqual(58);
+    for (const t of ["وحوي يا وحوي", "مرحب شهر الصوم", "أهو جه يا ولاد", "الكحكة أم سكر", "نداء المسحراتي"]) expect(r.some((s) => s.title === t)).toBe(true);
+  });
+});
