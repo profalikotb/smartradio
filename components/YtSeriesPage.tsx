@@ -57,6 +57,8 @@ const PLAYING = 1;
 const PAUSED = 2;
 const ENDED = 0;
 
+const BLOCKED_KEY = "smart-radio:yt-blocked:v1";
+
 export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const C = S.cfg;
   const { getK, updateK, recordK } = S;
@@ -66,6 +68,26 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const yt = useRef<YTPlayer | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Videos whose owners block playback outside YouTube (errors 101/150 …): opened in the YouTube app instead.
+  const [blocked, setBlocked] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(BLOCKED_KEY) ?? "[]") as string[]);
+    } catch {
+      return new Set();
+    }
+  });
+  const [blockedNow, setBlockedNow] = useState<string | null>(null);
+  const markBlocked = (id: string) =>
+    setBlocked((b) => {
+      const n = new Set(b).add(id);
+      try {
+        localStorage.setItem(BLOCKED_KEY, JSON.stringify([...n]));
+      } catch {
+        /* storage blocked */
+      }
+      return n;
+    });
+  const ytUrl = (id: string, at = 0) => `https://www.youtube.com/watch?v=${id}${C.playlistId ? `&list=${C.playlistId}` : ""}&t=${Math.floor(at)}s`;
   const [current, setCurrent] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [openG, setOpenG] = useState<string | null>(null);
@@ -128,7 +150,19 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
                 save();
               } else if (e.data === PAUSED || e.data === ENDED) save();
             },
-            onError: () => setFailed(true),
+            onError: (e: { data: number }) => {
+              if ([2, 5, 100, 101, 150].includes(e.data)) {
+                const p = yt.current;
+                const id = p?.getVideoData?.()?.video_id || getK().ids[p?.getPlaylistIndex?.() ?? -1] || "";
+                if (isYtId(id)) {
+                  markBlocked(id);
+                  setBlockedNow(id);
+                  setCurrent(id);
+                  return;
+                }
+              }
+              setFailed(true);
+            },
           },
         });
         timer = setInterval(() => {
@@ -219,8 +253,10 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
   const playEp = (id: string, i: number) => {
     const ep = s.eps[id];
     const at = ep && !ep.done ? ep.pos : 0;
-    if (failed) window.open(`https://www.youtube.com/watch?v=${id}${C.playlistId ? `&list=${C.playlistId}` : ""}&t=${at}s`, "_blank", "noopener");
-    else playAt(i, at);
+    if (failed || blocked.has(id)) {
+      setBlockedNow(blocked.has(id) ? id : null);
+      window.open(ytUrl(id, at), "_blank", "noopener");
+    } else playAt(i, at);
   };
 
   return (
@@ -243,6 +279,14 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
         <div ref={host} />
         {!ready && !failed && <span className="video-wait">{ar ? "جارٍ تحميل مشغّل يوتيوب…" : "Loading YouTube player…"}</span>}
       </div>
+      {blockedNow && !failed && (
+        <p className="banner banner-warn" role="alert">
+          {ar ? "صاحب هذا الفيديو لا يسمح بتشغيله خارج يوتيوب. " : "This video can only be played on YouTube. "}
+          <a href={ytUrl(blockedNow, s.eps[blockedNow]?.done ? 0 : s.eps[blockedNow]?.pos ?? 0)} target="_blank" rel="noopener noreferrer">
+            {ar ? "افتحه في يوتيوب ↗" : "Open on YouTube ↗"}
+          </a>
+        </p>
+      )}
       {failed && (
         <p className="banner banner-warn" role="alert">
           {ar ? "تعذّر تشغيل مشغّل يوتيوب هنا. " : "YouTube player failed. "}
@@ -309,7 +353,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
                     )}
                   </button>
                   <button className="btn btn-sm btn-gold ser-play" disabled={!ready && !failed} onClick={() => playEp(next.id, next.i)} aria-label={ar ? `تشغيل ${g.name}` : `Play ${g.name}`}>
-                    <Icon name="play" size={16} /> {one ? (ar ? "تشغيل" : "Play") : started ? (ar ? "متابعة" : "Resume") : ar ? "ابدأ" : "Start"}
+                    <Icon name="play" size={16} /> {blocked.has(next.id) ? (ar ? "يوتيوب ↗" : "YouTube ↗") : one ? (ar ? "تشغيل" : "Play") : started ? (ar ? "متابعة" : "Resume") : ar ? "ابدأ" : "Start"}
                   </button>
                   {!one && (
                     <span className="ser-chev" aria-hidden onClick={() => setOpenG(isOpen ? "" : g.key)}>
@@ -333,6 +377,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
                               {e.meta && <span className="muted small part-sub">{e.meta}</span>}
                             </span>
                             {st && <span className="muted small part-meta">{st}</span>}
+                            {blocked.has(e.id) && <span className="muted small part-meta">{ar ? "↗ يوتيوب" : "↗ YouTube"}</span>}
                           </button>
                         </li>
                       );
@@ -357,7 +402,7 @@ export function YtSeriesPage({ series: S }: { series: YtSeries }) {
                 disabled={!ready && !failed}
                 onClick={() => {
                   const at = ep && !ep.done ? ep.pos : 0;
-                  if (failed) window.open(`https://www.youtube.com/watch?v=${id}${C.playlistId ? `&list=${C.playlistId}` : ""}&t=${at}s`, "_blank", "noopener");
+                  if (failed || blocked.has(id)) window.open(ytUrl(id, at), "_blank", "noopener");
                   else playAt(i, at);
                 }}
               >
