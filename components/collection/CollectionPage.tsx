@@ -70,6 +70,16 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
         </Link>
       )}
 
+      {cfg.external?.length ? (
+        <div className="external-links">
+          {cfg.external.map((x) => (
+            <a key={x.href} href={x.href} target="_blank" rel="noopener noreferrer" className="btn btn-sm external-link">
+              {ar ? x.labelAr : x.labelEn} ↗
+            </a>
+          ))}
+        </div>
+      ) : null}
+
       <CollectionContinue slug={slug} />
 
       <div className="chips" role="group" style={{ margin: "8px 0" }}>

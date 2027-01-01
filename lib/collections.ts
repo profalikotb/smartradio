@@ -101,6 +101,8 @@ export interface CollectionConfig {
   showSinger?: boolean;
   /** Arabic placeholder of the search box. */
   searchHintAr?: string;
+  /** Outside links (e.g. a Telegram library) opened in their own app/tab. */
+  external?: { href: string; labelAr: string; labelEn: string }[];
 }
 
 export interface Collection {

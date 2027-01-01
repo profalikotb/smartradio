@@ -3431,3 +3431,6 @@ details.tech[open] > summary::before {
 .continue-card.is-thaqafi .cc-kicker { color: #7a2e4a; }
 .continue-card.is-thaqafi { border-color: color-mix(in srgb, #7a2e4a 45%, var(--line)); }
 .continue-card.is-thaqafi .cc-bar > span { background: #7a2e4a; }
+
+.external-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.external-link { text-decoration: none; }
