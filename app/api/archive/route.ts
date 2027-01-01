@@ -33,7 +33,10 @@ async function tracksOf(id: string): Promise<ArchiveTrack[]> {
     const r = await fetch(`https://archive.org/metadata/${id}`, { signal: ctrl.signal, cache: "no-store" });
     if (!r.ok) throw new Error(`archive ${r.status}`);
     const meta = (await r.json()) as { files?: IaFile[]; dir?: string };
-    const audio = (meta.files ?? []).filter((f) => f.source === "original" && /\.mp3$/i.test(f.name) && /mp3/i.test(f.format ?? "mp3"));
+    const files = meta.files ?? [];
+    let audio = files.filter((f) => f.source === "original" && /\.mp3$/i.test(f.name) && /mp3/i.test(f.format ?? "mp3"));
+    // Items uploaded as WAV/FLAC/OGG only: fall back to the archive's own MP3 derivatives.
+    if (!audio.length) audio = files.filter((f) => /\.mp3$/i.test(f.name) && /mp3/i.test(f.format ?? ""));
     // Per-file titles are often one placeholder repeated on every file; use them only when distinctive.
     const counts = new Map<string, number>();
     for (const f of audio) if (f.title) counts.set(f.title, (counts.get(f.title) ?? 0) + 1);

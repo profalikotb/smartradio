@@ -18,6 +18,50 @@ export interface ColSong {
   parts?: { file: string; dur: number; title?: string; /** Another archive item than cfg.item. */ item?: string }[];
   /** Short description shown under the title. */
   note?: string;
+  /** Whole Internet Archive item whose MP3 files make this episode, resolved at runtime via /api/archive. */
+  archive?: string;
+}
+
+type ResolvedPart = { url: string; label: string; seconds?: number };
+const RESOLVED_KEY = "smart-radio:archive-parts:v1";
+const resolved: Map<string, ResolvedPart[]> = (() => {
+  try {
+    if (typeof localStorage === "undefined") return new Map();
+    return new Map(Object.entries(JSON.parse(localStorage.getItem(RESOLVED_KEY) ?? "{}") as Record<string, ResolvedPart[]>));
+  } catch {
+    return new Map();
+  }
+})();
+function saveResolved() {
+  try {
+    localStorage.setItem(RESOLVED_KEY, JSON.stringify(Object.fromEntries(resolved)));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+/** Fetches the track lists of archive-backed episodes (8 items per request) and caches them on the device. */
+export async function resolveArchiveItems(ids: string[]): Promise<void> {
+  const todo = [...new Set(ids)].filter((id) => !resolved.has(id));
+  if (!todo.length) return;
+  const { apiFetch } = await import("./api");
+  const batches: string[][] = [];
+  for (let i = 0; i < todo.length; i += 8) batches.push(todo.slice(i, i + 8));
+  await Promise.all(
+    batches.map(async (batch) => {
+      try {
+        const r = await apiFetch(`/api/archive?ids=${batch.map(encodeURIComponent).join(",")}`);
+        if (!r.ok) return;
+        const { tracks } = (await r.json()) as { tracks: ResolvedPart[] };
+        for (const id of batch) {
+          const mine = tracks.filter((t) => t.url.startsWith(`https://archive.org/download/${id}/`));
+          if (mine.length) resolved.set(id, mine);
+        }
+      } catch {
+        /* offline: try again next visit */
+      }
+    }),
+  );
+  saveResolved();
 }
 
 import type { ListenProgress } from "./tafsir/progress";
@@ -46,7 +90,7 @@ export interface CollectionConfig {
   singers?: string[];
   category?: "music" | "culture";
   /** Wording: «أغنية» (default), «حلقة» or «مسلسل». */
-  unit?: "song" | "episode" | "serial";
+  unit?: "song" | "episode" | "serial" | "play";
   /** Show a search box over the list. */
   search?: boolean;
   /** A related section (e.g. official YouTube episodes) linked under the header. */
@@ -76,6 +120,8 @@ export interface Collection {
   idsOf(s: ColSong): string[];
   play(index: number, opts?: { shuffle?: boolean; fromStart?: boolean; at?: number; songs?: ColSong[]; part?: number }): void;
   continueLast(): boolean;
+  /** Resolves archive-backed episodes (no-op for fixed file lists). */
+  prepare(): Promise<void>;
 }
 
 export function createCollection(cfg: CollectionConfig): Collection {
@@ -87,10 +133,16 @@ export function createCollection(cfg: CollectionConfig): Collection {
   const epId = (n: number) => `${cfg.slug === "october" ? "oct" : cfg.slug}-${n}`;
   const label = (s: ColSong) => (s.singer ? `${s.title} – ${s.singer}` : s.title);
 
-  const partsOf = (s: ColSong) =>
-    s.parts?.length
+  const partsOf = (s: ColSong) => {
+    const r = s.archive && !s.parts?.length ? resolved.get(s.archive) : undefined;
+    if (r?.length)
+      return r.map((p, k, all) => ({ url: p.url, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.seconds, label: all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }));
+    return s.parts?.length
       ? s.parts.map((p, k, all) => ({ url: `https://archive.org/download/${p.item ?? cfg.item}/${p.file.split("/").map(encodeURIComponent).join("/")}`, id: all.length > 1 ? `${epId(s.n)}.${k + 1}` : epId(s.n), seconds: p.dur, label: p.title ? `${label(s)} – ${p.title}` : all.length > 1 ? `${label(s)} – الجزء ${k + 1} من ${all.length}` : label(s) }))
-      : [{ url: urlOf(s), id: epId(s.n), seconds: undefined as number | undefined, label: label(s) }];
+      : [{ url: s.archive ? `https://archive.org/details/${s.archive}` : urlOf(s), id: epId(s.n), seconds: undefined as number | undefined, label: label(s) }];
+  };
+  const unresolved = (list: ColSong[]) => list.filter((s) => s.archive && !s.parts?.length && !resolved.has(s.archive)).map((s) => s.archive!);
+  const prepare = () => resolveArchiveItems(unresolved(cfg.songs));
   const idsOf = (s: ColSong) => partsOf(s).map((p) => p.id);
   const songOf = (id: string) => {
     const base = id.replace(/\.\d+$/, "");
@@ -151,6 +203,12 @@ export function createCollection(cfg: CollectionConfig): Collection {
 
   const play: Collection["play"] = (index, opts = {}) => {
     const list = opts.songs ?? cfg.songs;
+    if (unresolved(list).length) {
+      void prepare().then(() => {
+        if (!unresolved([list[index]!].filter(Boolean)).length) play(index, opts);
+      });
+      return;
+    }
     if (opts.shuffle) mix = shuffled(list);
     const order = opts.shuffle ? mix! : list;
     const st = opts.shuffle ? station(mixId, mix!, true) : station(allId, list, false);
@@ -192,5 +250,5 @@ export function createCollection(cfg: CollectionConfig): Collection {
     return true;
   };
 
-  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, urlOf, epId, label, songOf, progressOf, idsOf, play, continueLast };
+  return { cfg, store, allId, mixId, source: `https://archive.org/details/${cfg.item}`, url, urlOf, epId, label, songOf, progressOf, idsOf, play, continueLast, prepare };
 }

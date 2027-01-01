@@ -323,3 +323,12 @@ describe("religious serial themes", () => {
     expect(v.every((x) => x.title.split(" – ").length >= 2 && /\(قناة «.+»\)$/.test(x.title))).toBe(true);
   });
 });
+
+import { THAQAFI_SONGS } from "@/lib/thaqafi";
+describe("Second Programme plays", () => {
+  it("lists archive-backed plays with categories", () => {
+    expect(THAQAFI_SONGS.length).toBe(41);
+    expect(new Set(THAQAFI_SONGS.map((s) => s.archive)).size).toBe(41);
+    expect(THAQAFI_SONGS.every((s) => /^[A-Za-z0-9._-]{3,100}$/.test(s.archive ?? "") && / · (مسرح عربي|مسرح عالمي|سهرات درامية)$/.test(s.singer))).toBe(true);
+  });
+});

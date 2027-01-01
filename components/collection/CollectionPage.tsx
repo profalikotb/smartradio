@@ -21,6 +21,14 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const [favOnly, setFavOnly] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<number | null>(null);
+  const [, setReady] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void c.prepare().then(() => live && setReady((x) => x + 1));
+    return () => {
+      live = false;
+    };
+  }, [c]);
   // Opened from the global search: start filtered to that query.
   useEffect(() => {
     const v = new URLSearchParams(location.search).get("q");
@@ -30,6 +38,7 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
   const active = snap.status === "playing" || snap.status === "buffering";
   const ep1 = cfg.unit === "episode";
   const ser = cfg.unit === "serial";
+  const play1 = cfg.unit === "play";
   const list = useMemo(
     () => {
       const match = makeMatcher(q);
@@ -168,14 +177,14 @@ export function CollectionPage({ slug }: { slug: CollectionSlug }) {
             </li>
           );
         })}
-        {!list.length && <li className="muted">{ar ? (ser ? "لا توجد مسلسلات في هذا الاختيار." : ep1 ? "لا توجد حلقات في هذا الاختيار." : "لا توجد أغانٍ في هذا الاختيار.") : "Nothing here."}</li>}
+        {!list.length && <li className="muted">{ar ? (play1 ? "لا توجد مسرحيات في هذا الاختيار." : ser ? "لا توجد مسلسلات في هذا الاختيار." : ep1 ? "لا توجد حلقات في هذا الاختيار." : "لا توجد أغانٍ في هذا الاختيار.") : "Nothing here."}</li>}
       </ul>
       <p className="hint">
         {ar ? "المصدر: " : "Source: "}
         <a href={c.source} target="_blank" rel="noreferrer">
           Internet Archive — {ar ? cfg.sourceNameAr : cfg.item}
         </a>
-        {ar ? (ser ? ". يُحفظ موضعك في كل مسلسل تلقائيًا، والتشغيل متصل مسلسل بعد مسلسل بلا إعلانات." : ep1 ? ". يُحفظ موضع كل حلقة تلقائيًا، والتشغيل متصل حلقة بعد حلقة بلا إعلانات." : ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات.") : ". Position saved; plays continuously, no ads."}
+        {ar ? (play1 ? ". يُحفظ موضعك في كل مسرحية تلقائيًا، والتشغيل متصل مسرحية بعد مسرحية بلا إعلانات." : ser ? ". يُحفظ موضعك في كل مسلسل تلقائيًا، والتشغيل متصل مسلسل بعد مسلسل بلا إعلانات." : ep1 ? ". يُحفظ موضع كل حلقة تلقائيًا، والتشغيل متصل حلقة بعد حلقة بلا إعلانات." : ". يُحفظ موضع كل أغنية تلقائيًا، والتشغيل متصل أغنية بعد أغنية بلا إعلانات.") : ". Position saved; plays continuously, no ads."}
       </p>
     </div>
   );

@@ -21,6 +21,7 @@ import { HUSARY_KHATMA } from "@/lib/husarykhatma";
 import { BANNA_KHATMA } from "@/lib/bannakhatma";
 import { ARABIC } from "@/lib/arabic";
 import { OLO } from "@/lib/ololazm";
+import { THAQAFI } from "@/lib/thaqafi";
 import { continueOctober, FATTAH, MAKTABA, QUTUF, JAHIN, LAUGH, octoberStore, SHAHED, TASGEELAT, WATANIYAT, ZEKRAYAT } from "@/lib/october";
 import { CollectionContinue } from "@/components/collection/CollectionContinue";
 import { ASSAL_EISSA_SERIES, GHINAA_YT_SERIES, KELMETEEN_YT_SERIES, RELIGIOUS_YT_SERIES, RELIGIOUS_TATR_SERIES, ARABIC_YT_SERIES, IMAM_CAMERA_SERIES, SERIALS_YT_SERIES, SHAHED_YT_SERIES, useK } from "@/lib/khilafa";
@@ -94,6 +95,7 @@ export default function Home() {
   const bannaKhatmaLast = BANNA_KHATMA.store.use((p) => p.last);
   const arabicLast = ARABIC.store.use((p) => p.last);
   const oloLast = OLO.store.use((p) => p.last);
+  const thaqafiLast = THAQAFI.store.use((p) => p.last);
   const arabicYtLast = ARABIC_YT_SERIES.useK().last;
   const imamCamLast = IMAM_CAMERA_SERIES.useK().last;
   const router = useRouter();
@@ -148,6 +150,7 @@ export default function Home() {
       ["bannakhatma", bannaKhatmaLast?.at ?? 0],
       ["arabic", arabicLast?.at ?? 0],
       ["olo", oloLast?.at ?? 0],
+      ["thaqafi", thaqafiLast?.at ?? 0],
       ["arabicyt", arabicYtLast?.at ?? 0],
       ["imamcamera", imamCamLast?.at ?? 0],
     ] as const
@@ -199,6 +202,10 @@ export default function Home() {
         <Link href="/hifz" className="dash-btn is-hifz">
           <span className="dash-ico" aria-hidden>🔁</span>
           <span>{lang === "ar" ? "تكرار الآيات للحفظ" : "Memorise ayat"}</span>
+        </Link>
+        <Link href="/thaqafi-plays" className="dash-btn is-thaqafi">
+          <span className="dash-ico" aria-hidden>🎭</span>
+          <span>{lang === "ar" ? "مسرحيات البرنامج الثاني" : "Cultural Programme plays"}</span>
         </Link>
         <Link href="/olo-alazm" className="dash-btn is-olo">
           <span className="dash-ico" aria-hidden>🌙</span>
@@ -330,6 +337,10 @@ export default function Home() {
           onClick={() => {
             // Most recent of Tafsir / Umm Kulthum / Abdel Halim, then the last radio station.
             for (const k of latest) {
+              if (k === "thaqafi") {
+                if (THAQAFI.continueLast()) return;
+                continue;
+              }
               if (k === "olo") {
                 if (OLO.continueLast()) return;
                 continue;
@@ -479,7 +490,7 @@ export default function Home() {
         </button>
       </nav>
 
-      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" || latest[0] === "ibtihalat" || latest[0] === "religious" || latest[0] === "minshawi1967" || latest[0] === "husarykhatma" || latest[0] === "bannakhatma" || latest[0] === "arabic" || latest[0] === "olo" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] === "religiousyt" ? <KhilafaContinue series={RELIGIOUS_YT_SERIES} compact /> : latest[0] === "religioustatr" ? <KhilafaContinue series={RELIGIOUS_TATR_SERIES} compact /> : latest[0] === "arabicyt" ? <KhilafaContinue series={ARABIC_YT_SERIES} compact /> : latest[0] === "imamcamera" ? <KhilafaContinue series={IMAM_CAMERA_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
+      {latest[0] === "wataniyat" || latest[0] === "laugh" || latest[0] === "zekrayat" || latest[0] === "shahed" || latest[0] === "jahin" || latest[0] === "tasgeelat" || latest[0] === "fattah" || latest[0] === "maktaba" || latest[0] === "qutuf" || latest[0] === "serials" || latest[0] === "qal" || latest[0] === "ghinaa" || latest[0] === "zakireen" || latest[0] === "kelmeteen" || latest[0] === "elmiman" || latest[0] === "andalus" || latest[0] === "ibtihalat" || latest[0] === "religious" || latest[0] === "minshawi1967" || latest[0] === "husarykhatma" || latest[0] === "bannakhatma" || latest[0] === "arabic" || latest[0] === "olo" || latest[0] === "thaqafi" ? <CollectionContinue slug={latest[0]} compact /> : latest[0] === "october" ? <OctoberContinue compact /> : latest[0] === "khilafa" ? <KhilafaContinue compact /> : latest[0] === "assal" ? <KhilafaContinue series={ASSAL_EISSA_SERIES} compact /> : latest[0] === "shahedyt" ? <KhilafaContinue series={SHAHED_YT_SERIES} compact /> : latest[0] === "serialsyt" ? <KhilafaContinue series={SERIALS_YT_SERIES} compact /> : latest[0] === "ghinaayt" ? <KhilafaContinue series={GHINAA_YT_SERIES} compact /> : latest[0] === "kelmeteenyt" ? <KhilafaContinue series={KELMETEEN_YT_SERIES} compact /> : latest[0] === "religiousyt" ? <KhilafaContinue series={RELIGIOUS_YT_SERIES} compact /> : latest[0] === "religioustatr" ? <KhilafaContinue series={RELIGIOUS_TATR_SERIES} compact /> : latest[0] === "arabicyt" ? <KhilafaContinue series={ARABIC_YT_SERIES} compact /> : latest[0] === "imamcamera" ? <KhilafaContinue series={IMAM_CAMERA_SERIES} compact /> : latest[0] && latest[0] !== "tafsir" ? <ArtistContinue slug={latest[0]} compact /> : <TafsirContinue compact />}
 
       {showResume && lastView && (
         <button className="resume-card" onClick={() => player().playById(lastView.id)}>

@@ -3422,3 +3422,12 @@ details.tech[open] > summary::before {
 .continue-card.is-olo .cc-kicker { color: #1f6f5c; }
 .continue-card.is-olo { border-color: color-mix(in srgb, #1f6f5c 45%, var(--line)); }
 .continue-card.is-olo .cc-bar > span { background: #1f6f5c; }
+
+/* ===================== مسرحيات البرنامج الثاني ===================== */
+.dash-btn.is-thaqafi {
+  border-color: color-mix(in srgb, #7a2e4a 45%, var(--line));
+  background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #7a2e4a 13%, transparent));
+}
+.continue-card.is-thaqafi .cc-kicker { color: #7a2e4a; }
+.continue-card.is-thaqafi { border-color: color-mix(in srgb, #7a2e4a 45%, var(--line)); }
+.continue-card.is-thaqafi .cc-bar > span { background: #7a2e4a; }
