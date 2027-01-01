@@ -69,6 +69,10 @@ export const THAQAFI = createCollection({
   search: true,
   showSinger: true,
   searchHintAr: "ابحث باسم المسرحية أو المؤلف…",
+  tabs: [
+    { href: "/thaqafi-plays", labelAr: "🎭 مسرحيات مسموعة", labelEn: "🎭 Audio plays" },
+    { href: "/plays-yt", labelAr: "📺 مسرحيات مصورة", labelEn: "📺 Filmed plays" },
+  ],
   external: [
     { href: "https://t.me/Theater_Thakafy2/898", labelAr: "🐈 القط – آرثر ميللر (تيليجرام)", labelEn: "🐈 The Cat – Arthur Miller (Telegram)" },
     { href: "https://t.me/Theater_Thakafy2", labelAr: "📚 مكتبة مسرحيات البرنامج الثقافي (تيليجرام)", labelEn: "📚 Cultural Programme plays library (Telegram)" },

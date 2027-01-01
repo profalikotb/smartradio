@@ -840,3 +840,30 @@ export const RELIGIOUS_TATR_SERIES = createYtSeries({
     { href: "/religious-tatr", labelAr: "🎬 تترات المسلسلات", labelEn: "🎬 Serial themes" },
   ],
 });
+
+/** Filmed stage plays (YouTube only). */
+export const PLAYS_YT_SERIES = createYtSeries({
+  slug: "playsyt",
+  route: "/plays-yt",
+  storeKey: "smart-radio:plays-yt:v1",
+  titleAr: "مسرحيات مصورة",
+  titleEn: "Filmed stage plays",
+  subAr: "عروض مسرحية مصرية على يوتيوب · الملك هو الملك",
+  subEn: "Egyptian stage plays on YouTube",
+  mark: "👑",
+  videos: [
+    { id: "yZY1M2_VY_Y", title: "الملك هو الملك – العرض المسرحي · تأليف سعد الله ونوس (قناة مبادرة «الثقافة بين إيديك» – وزارة الثقافة)" },
+    { id: "LDjTHl7SPqE", title: "الملك هو الملك – الفصل الثاني كاملاً · صلاح السعدني ومحمد منير وفايزة كمال وحسين الشربيني · إخراج مراد منير (قناة غير رسمية)" },
+    { id: "4FiIs0hS8LQ", title: "الملك هو الملك – أغاني المسرحية كاملة · محمد منير · أشعار أحمد فؤاد نجم · ألحان حمدي رؤوف (قناة غير رسمية)" },
+  ],
+  sourceUrl: "https://www.youtube.com/watch?v=yZY1M2_VY_Y",
+  sourceLabelAr: "يوتيوب (وزارة الثقافة وقنوات محبّي محمد منير)",
+  channelUrl: "https://www.youtube.com/watch?v=LDjTHl7SPqE",
+  channelLabelAr: "الفصل الثاني على يوتيوب",
+  grouped: true,
+  wordsAr: { item: "فيديو", group: "مسرحية", open: "اضغط على اسم المسرحية لعرض أجزائها" },
+  tabs: [
+    { href: "/thaqafi-plays", labelAr: "🎭 مسرحيات مسموعة", labelEn: "🎭 Audio plays" },
+    { href: "/plays-yt", labelAr: "📺 مسرحيات مصورة", labelEn: "📺 Filmed plays" },
+  ],
+});
