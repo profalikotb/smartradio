@@ -215,7 +215,7 @@ export default function Home() {
         </Link>
         <Link href="/autograph" className="dash-btn is-thaqafi">
           <span className="dash-ico" aria-hidden>✍️</span>
-          <span>{lang === "ar" ? "أوتوجراف – طارق حبيب" : "Autograph – Tarek Habib"}</span>
+          <span>{lang === "ar" ? "أوتوجراف – برامج طارق حبيب" : "Autograph – Tarek Habib"}</span>
         </Link>
         <Link href="/thaqafi-plays" className="dash-btn is-thaqafi">
           <span className="dash-ico" aria-hidden>🎭</span>
