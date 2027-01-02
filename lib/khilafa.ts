@@ -874,3 +874,31 @@ export const PLAYS_YT_SERIES = createYtSeries({
     { href: "/plays-yt", labelAr: "📺 مسرحيات مصورة", labelEn: "📺 Filmed plays" },
   ],
 });
+
+/** «أوتوجراف» — Tarek Habib's interview programme (Maspero Zaman uploads). */
+export const AUTOGRAPH_SERIES = createYtSeries({
+  slug: "autograph",
+  route: "/autograph",
+  storeKey: "smart-radio:autograph:v1",
+  titleAr: "أوتوجراف – طارق حبيب",
+  titleEn: "Autograph – Tarek Habib",
+  subAr: "البرنامج التليفزيوني «أوتوجراف» · إعداد وتقديم طارق حبيب · إخراج نبيل عبد العظيم · ماسبيرو زمان",
+  subEn: "Tarek Habib's classic TV interview programme (Maspero Zaman)",
+  mark: "✍️",
+  videos: [
+    { id: "QbCfmgb_wI0", title: "أوتوجراف – موسيقار الأجيال محمد عبد الوهاب" },
+    { id: "_PFiu_KTs2Y", title: "أوتوجراف – العندليب الأسمر عبد الحليم حافظ" },
+    { id: "mEqxrEq-9hk", title: "أوتوجراف – الشاعر أحمد رامي (بحضور عبد الفتاح مصطفى)" },
+    { id: "M8v5Nl9BLco", title: "أوتوجراف – صلاح جاهين (كاملة)" },
+    { id: "6fHvT-cYzRY", title: "أوتوجراف – القارئ الشيخ مصطفى إسماعيل (كاملة)" },
+    { id: "I0Xc_6AAMCY", title: "أوتوجراف – الفنان محمود المليجي" },
+    { id: "j7QsegYvZzI", title: "أوتوجراف – الفنان عبد الوارث عسر" },
+    { id: "I8STxyIGCKs", title: "أوتوجراف – الفنان التشكيلي صلاح طاهر" },
+    { id: "7A2x1PfCE4k", title: "أوتوجراف – السيدة جيهان السادات" },
+    { id: "LmiGQFaflUw", title: "أوتوجراف – الوزير إبراهيم شكري" },
+  ],
+  sourceUrl: "https://www.youtube.com/channel/UColf1L4k9OVGwzuwNkzEOLg/search?query=%D8%A3%D9%88%D8%AA%D9%88%D8%AC%D8%B1%D8%A7%D9%81",
+  sourceLabelAr: "ماسبيرو زمان على يوتيوب",
+  channelUrl: "https://www.youtube.com/channel/UColf1L4k9OVGwzuwNkzEOLg",
+  channelLabelAr: "قناة ماسبيرو زمان",
+});
