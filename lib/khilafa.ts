@@ -902,3 +902,32 @@ export const AUTOGRAPH_SERIES = createYtSeries({
   channelUrl: "https://www.youtube.com/channel/UColf1L4k9OVGwzuwNkzEOLg",
   channelLabelAr: "قناة ماسبيرو زمان",
 });
+
+/** Classic Egyptian Radio entertainment programmes (Taher Abu Zeid, El-Maamoun Abu Shousha) on YouTube. */
+export const RADIO_CLASSICS_SERIES = createYtSeries({
+  slug: "radioclassics",
+  route: "/radio-classics",
+  storeKey: "smart-radio:radio-classics:v1",
+  titleAr: "برامج الإذاعة زمان",
+  titleEn: "Classic radio programmes",
+  subAr: "جرب حظك ولقاءات طاهر أبو زيد · صواريخ للمأمون أبو شوشة",
+  subEn: "Taher Abu Zeid's «Garrab Hazzak» and El-Maamoun Abu Shousha's «Sawarikh»",
+  mark: "📻",
+  videos: [
+    { id: "zfQ5e9x6qcE", title: "جرب حظك ـ طاهر أبو زيد – الريس متقال القناوي والريس شمندي (قناة غير رسمية)" },
+    { id: "1AGu4L_T5Ng", title: "جرب حظك ـ طاهر أبو زيد – الفنان الشعبي أبو داع (قناة غير رسمية)" },
+    { id: "hy6ZfEnAlfw", title: "جرب حظك ـ طاهر أبو زيد – الشاعر أحمد رامي (16) (قناة غير رسمية)" },
+    { id: "VS-2ps4Kd-k", title: "لقاءات طاهر أبو زيد – حوار مع أم كلثوم – آخر حديث لها عن الفن (قناة غير رسمية)" },
+    { id: "r_nX6rJUE_s", title: "لقاءات طاهر أبو زيد – طاهر أبو زيد ضيف عواطف البدري في «أيام مع الميكروفون» (قناة غير رسمية)" },
+    { id: "N_kMn-IAN3c", title: "صواريخ ـ المأمون أبو شوشة – محمد فوزي (قناة غير رسمية)" },
+    { id: "xVFwI6RorMA", title: "صواريخ ـ المأمون أبو شوشة – عبد الفتاح القصري (قناة غير رسمية)" },
+    { id: "6ivEJOOko0M", title: "صواريخ ـ المأمون أبو شوشة – حسن فايق (قناة غير رسمية)" },
+    { id: "SUCZClJ1DNA", title: "صواريخ ـ المأمون أبو شوشة – ميمي شكيب (قناة غير رسمية)" },
+  ],
+  sourceUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
+  sourceLabelAr: "يوتيوب (قنوات محبّي الإذاعة)",
+  channelUrl: "https://www.youtube.com/channel/UCAQnc1YhLYYXa0JLhqRH01A",
+  channelLabelAr: "قناة الإذاعة المصرية الرسمية",
+  grouped: true,
+  wordsAr: { item: "حلقة", group: "برنامج", open: "اضغط على اسم البرنامج لعرض حلقاته" },
+});
